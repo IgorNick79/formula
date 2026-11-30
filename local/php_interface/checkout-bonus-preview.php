@@ -1,7 +1,7 @@
 <?php
 
 const FORMULA_CHECKOUT_BONUS_AMOUNT = 1000;
-const FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED = false;
+const FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED = true;
 
 // The fixed discount is a checkout preview. Logictim receives zero on every order path.
 AddEventHandler('sale', 'OnSaleComponentOrderCreated', static function ($order, $userResult, $request, $params): void {

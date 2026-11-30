@@ -1012,7 +1012,7 @@ margin-bottom: 10px;
     outline-offset: 2px;
 }
 .section-checkout .checkout__delivery-list :is(.checkout__tariffs, .radio-item[hidden])[hidden] { display: none; }
-.section-checkout .checkout__tariffs { padding-inline-start: 24px; margin-top: 16px; }
+.section-checkout .checkout__tariffs { margin-top: 16px; }
 .section-checkout .checkout__tariffs > label:first-child { padding-top: 16px; }
 .section-checkout #bx-soa-delivery .checkout__tariffs > .radio-item:has(+ .order-custom__getTimeSelector) {
     border-bottom: 0;
