@@ -299,13 +299,13 @@ if ($request->get('ORDER_ID') <> '') {
                         <div id="bx-soa-delivery"></div>
                         <div id="bx-soa-pickup"></div>
                         <div id="bx-soa-region"></div>
+                        <div id="bx-soa-comment"></div>
                     </div>
                 </section>
                 <section class="checkout__section">
                     <h2 class="checkout__label heading l">Получатель</h2>
                     <div class="checkout__content">
                         <div id="bx-soa-properties"></div>
-                        <div id="bx-soa-comment"></div>
                     </div>
                 </section>
                 <section class="checkout__section">
@@ -315,16 +315,6 @@ if ($request->get('ORDER_ID') <> '') {
                             <div class="bx-soa-section-content block-item"></div>
                         </div>
 
-                        <div class="checkout__bonus" data-checkout-bonus hidden>
-                            <div class="heading m">Бонусные баллы</div>
-                            <p class="body s">Доступно: <span data-bonus-balance></span></p>
-                            <label class="checkout__bonus-switch body m">
-                                <input type="checkbox" role="switch" data-bonus-toggle>
-                                <span>Списать баллы</span>
-                            </label>
-                            <p class="body s" data-bonus-preview-note hidden>Это предварительный расчёт. Выключите списание, чтобы оформить заказ.</p>
-                        </div>
-
                     </div>
                 </section>
             </div>
@@ -332,8 +322,8 @@ if ($request->get('ORDER_ID') <> '') {
                 <h2 class="heading l checkout__basket-heading">Ваш заказ</h2>
                 <div class="cart-items" id="bx-soa-basket"></div>
                 <details class="checkout__coupon-disclosure" data-checkout-coupon>
-                    <summary class="link-slide underline">У меня есть промокод</summary>
-                    <div class="checkout__coupon">
+                    <summary class="flex space-between ui m"><span>У меня есть промокод</span><svg class="icon s" aria-hidden="true"><use href="#arr-down"></use></svg></summary>
+                    <div class="promocode checkout__coupon">
                         <div class="inputbox"><input type="text" class="input body m" data-coupon-input
                             aria-label="Промокод" placeholder="Промокод" autocomplete="off" maxlength="255"></div>
                         <button type="button" class="button beige" data-coupon-apply aria-label="Применить"><span class="checkout__coupon-text">Применить</span><svg class="checkout__coupon-arrow" aria-hidden="true"><use href="#arr-down"></use></svg></button>
@@ -341,14 +331,31 @@ if ($request->get('ORDER_ID') <> '') {
                         <ul class="body s" data-coupon-list></ul>
                     </div>
                 </details>
+                <?php $showBonusPreview = true; // Set to false to hide the bonus preview for release. ?>
+                <div class="checkout__bonus" data-checkout-bonus<?= $showBonusPreview ? '' : ' data-preview-disabled' ?> hidden>
+                    <div class="heading s">Бонусные баллы</div>
+                    <p class="body s">Доступно: <span data-bonus-balance></span></p>
+                    <label class="checkout__bonus-switch body s">
+                        <input type="checkbox" role="switch" data-bonus-toggle>
+                        <span>Списать баллы</span>
+                    </label>
+                    <p class="body xs" data-bonus-preview-note hidden>Это предварительный расчёт. Выключите списание, чтобы оформить заказ.</p>
+                </div>
                 <div class="block-total flex-column" id="bx-soa-total"></div>
-                <div class="checkout__consent" data-checkout-consent></div>
+                <div class="checkout__consent">
+                    <label class="checkbox">
+                        <input type="checkbox" data-checkout-offer required>
+                        <span class="box top"></span>
+                        <span class="body xs">Принимаю условия <a href="/oferta/" class="und" target="_blank" rel="noopener">Публичной оферты</a></span>
+                    </label>
+                    <div data-checkout-consent></div>
+                </div>
                 <div class="bx-soa-cart-total-button-container order-custom__cartOrder" id="bx-soa-orderSave">
                     <div class="checkout__summary-error body s" data-summary-error role="alert" hidden>
                         Не удалось обновить итоги заказа.
                         <button type="button" class="und" data-summary-retry>Пересчитать заказ</button>
                     </div>
-                    <button type="button" class="button l btn-order-save" data-save-button="true">Перейти к оплате</button>
+                    <button type="button" class="button xl btn-order-save" data-save-button="true">Перейти к оплате</button>
                 </div>
                 <ul class="payment checkout__payment-marks" aria-hidden="true">
                     <?php foreach (['mir', 'yookassa', 'alpha', 'sber', 'yandex'] as $paymentMark): ?>

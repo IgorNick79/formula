@@ -279,13 +279,17 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             }
             street.value = this.addressDraft.street;
             street.placeholder = 'Улица и дом';
+            var streetLabel = street.labels[0];
+            if (streetLabel)
+                streetLabel.textContent = street.placeholder;
 
             var fields = this.addressParts.map(function (part) {
-                return BX.create('LABEL', {props: {className: 'inputbox'}, children: [
+                return BX.create('DIV', {props: {className: 'inputbox order-custom__input'}, children: [
                     BX.create('INPUT', {
-                        props: {type: 'text', className: 'input body m', value: this.addressDraft.parts[part[0]] || ''},
+                        props: {id: 'checkout-address-' + part[0], type: 'text', className: 'input body m', value: this.addressDraft.parts[part[0]] || ''},
                         attrs: {placeholder: part[1], 'aria-label': part[1], 'data-address-part': part[0], autocomplete: 'off'}
-                    })
+                    }),
+                    BX.create('LABEL', {attrs: {for: 'checkout-address-' + part[0]}, text: part[1]})
                 ]});
             }, this);
             var container = street.closest('.soa-property-container');
@@ -390,20 +394,18 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
                 count: 15,
 
-                onSelect: function (data) {
-
-                    // debugger;
-
-                    /*console.log(data)
-
-                    console.log($(this))
-
-                    if ($(this).closest("[data-cid=UF_CRM_1601995271]"))
-
-                        $("[name=UF_CRM_3758733025614]").val(JSON.stringify(data.data))*/
-
-
-
+                onSelect: function (suggestion) {
+                    var data = suggestion.data;
+                    var street = (data.street_with_type || data.settlement_with_type || '').trim();
+                    if (!street || !data.house)
+                        return;
+                    this.value = street;
+                    var container = this.closest('#bx-soa-order-form');
+                    [['house', data.house], ['building', data.block], ['apartment', data.flat]].forEach(function (part) {
+                        var field = container.querySelector('[data-address-part="' + part[0] + '"]');
+                        if (field && (part[0] !== 'apartment' || part[1]))
+                            field.value = part[1] || '';
+                    });
                 },
 
                 onInvalidateSelection: function (data) {
@@ -438,7 +440,8 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
         updateOrderSaveState: function () {
             var block = this.orderSaveBlockNode;
-            block.querySelector('[data-save-button]').disabled = Boolean(this.isCheckoutUpdating());
+            var offer = this.orderBlockNode.querySelector('[data-checkout-offer]');
+            block.querySelector('[data-save-button]').disabled = Boolean(this.isCheckoutUpdating() || (offer && !offer.checked));
             block.querySelector('[data-summary-error]').hidden = !this.summaryRefreshFailed || Boolean(this.basketSyncPending);
             block.querySelector('[data-summary-retry]').disabled = this.BXFormPosting;
             var busy = Boolean(this.BXFormPosting || this.basketSyncPending);
@@ -2097,6 +2100,19 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             this.fixLocationsStyle(this.propsBlockNode);
 
+            var locality = this.regionBlockNode.querySelector('.bx-ui-sls-fake');
+            if (locality) {
+                locality.placeholder = 'Регион / населённый пункт';
+                locality.id = locality.id || 'checkout-locality';
+                var locationInput = locality.closest('.bx-ui-sls-input-block');
+                if (locationInput && !locationInput.querySelector('.checkout__locality-label'))
+                    locationInput.appendChild(BX.create('LABEL', {
+                        props: {className: 'checkout__locality-label body xs'},
+                        attrs: {for: locality.id},
+                        text: locality.placeholder
+                    }));
+            }
+
 
 
             for (i in this.locations) {
@@ -3510,7 +3526,8 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             var bonus = this.result.LOGICTIM_BONUS;
             var bonusBlock = this.orderBlockNode.querySelector('[data-checkout-bonus]');
-            bonusBlock.hidden = !bonus || !(Number(bonus.USER_BONUS) > 0 && Number(bonus.MAX_BONUS) > 0);
+            bonusBlock.hidden = bonusBlock.hasAttribute('data-preview-disabled') || !bonus ||
+                !(Number(bonus.USER_BONUS) > 0 && Number(bonus.MAX_BONUS) > 0);
             if (bonusBlock.hidden)
                 this.bonusPreview = false;
             bonusBlock.querySelector('[data-bonus-balance]').textContent = bonus ? bonus.USER_BONUS : '';
@@ -4530,7 +4547,17 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             });
             var logo = this.getImageSources(item, 'PSA_LOGOTIP');
             var src = logo && (logo.src_1x || logo.src_orig);
-            if (src) {
+            if (/^ю[кk]assa$/i.test(item.NAME)) {
+                var marks = BX.create('UL', {props: {className: 'payment'}, attrs: {'aria-hidden': 'true'}});
+                ['mir', 'yookassa', 'alpha', 'sber', 'yandex'].forEach(function (mark) {
+                    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    var use = document.createElementNS(svg.namespaceURI, 'use');
+                    use.setAttribute('href', this.templateFolder.split('/components/')[0] + '/sprites/common.svg#' + mark);
+                    svg.appendChild(use);
+                    marks.appendChild(BX.create('LI', {children: [svg]}));
+                }, this);
+                row.appendChild(marks);
+            } else if (src) {
                 row.appendChild(BX.create('IMG', {
                     props: {className: 'checkout__payment-logo'},
                     attrs: {src: src, alt: ''}
@@ -5449,6 +5476,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             }
 
+            this.groupDeliveryModes(deliveryItems);
 
 
             let propsIterator = this.propertyCollection.getIterator(), property, settings,
@@ -5610,19 +5638,92 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             });
         },
 
+        groupDeliveryModes: function (list) {
+            var pickup = list.querySelector('input[name="DELIVERY_ID"][value="2"]');
+            var couriers = Array.from(list.querySelectorAll('input[name="DELIVERY_ID"]')).filter(function (input) {
+                return input !== pickup;
+            });
+            if (!pickup || !couriers.length)
+                return;
+
+            var checked = couriers.find(function (input) { return input.checked; });
+            if (checked)
+                this.checkoutCourierId = checked.value;
+            var lastCourier = couriers.find(function (input) {
+                return input.value === this.checkoutCourierId;
+            }, this) || couriers[0];
+            var tariffs = BX.create('DIV', {
+                props: {className: 'checkout__tariffs', hidden: pickup.checked},
+                attrs: {'aria-label': 'Тарифы курьерской доставки'}
+            });
+            couriers.forEach(function (input) { tariffs.appendChild(input.closest('label')); });
+            var pickupRow = pickup.closest('label');
+            pickupRow.hidden = true;
+
+            var modes = BX.create('DIV', {
+                props: {className: 'checkout__delivery-modes flex-column'},
+                attrs: {role: 'group', 'aria-label': 'Способ доставки'}
+            });
+            [[lastCourier, 'курьер', !pickup.checked], [pickup, 'самовывоз', pickup.checked]].forEach(function (option) {
+                modes.appendChild(BX.create('LABEL', {
+                    props: {className: 'radio radio-item flex' + (option[0] === pickup ? ' last' : ' first')},
+                    children: [
+                        BX.create('INPUT', {
+                            props: {type: 'radio', name: 'checkout_delivery_mode', value: option[0] === pickup ? 'pickup' : 'courier', checked: option[2]},
+                            events: {change: function () { option[0].click(); }}
+                        }),
+                        BX.create('SPAN', {props: {className: 'box'}}),
+                        BX.create('P', {props: {className: 'body s'}, text: option[1]})
+                    ]
+                }));
+            });
+            list.prepend(modes, tariffs);
+        },
+
+        checkoutIcon: function (path, size, filled) {
+            var namespace = 'http://www.w3.org/2000/svg';
+            var svg = document.createElementNS(namespace, 'svg');
+            var shape = document.createElementNS(namespace, 'path');
+            svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
+            svg.setAttribute('aria-hidden', 'true');
+            svg.setAttribute('class', 'icon s');
+            shape.setAttribute('d', path);
+            shape.setAttribute('fill', filled ? 'currentColor' : 'none');
+            if (!filled) {
+                shape.setAttribute('stroke', 'currentColor');
+                shape.setAttribute('stroke-width', '1.5');
+                shape.setAttribute('stroke-linecap', 'round');
+            }
+            svg.appendChild(shape);
+            return svg;
+        },
+
         createDeliveryRail: function (list, className) {
             var rail = BX.create('DIV', {props: {className: className + ' scrollable checkout__time-rail'}, children: [list]});
+            var update = function () {
+                const arrows = rail.querySelectorAll('.checkout__time-arrow');
+                arrows[0].hidden = list.scrollLeft <= 1;
+                arrows[1].hidden = list.scrollLeft + list.clientWidth >= list.scrollWidth - 1;
+            };
             [-1, 1].forEach(function (direction) {
                 var button = BX.create('BUTTON', {
-                    props: {type: 'button', className: 'checkout__time-arrow'},
+                    props: {type: 'button', className: 'scroll-arr checkout__time-arrow'},
                     attrs: {'aria-label': direction < 0 ? 'Прокрутить назад' : 'Прокрутить вперёд'},
-                    text: direction < 0 ? '‹' : '›'
+                    children: [this.checkoutIcon('M8.21973 3.29102C7.92688 2.99812 7.92685 2.52237 8.21973 2.22949C8.5126 1.93705 8.9875 1.93689 9.28027 2.22949L18.5254 11.4746L18.5762 11.5312C18.8008 11.8063 18.8006 12.2034 18.5762 12.4785L18.5254 12.5352L9.28027 21.7803C8.98743 22.0731 8.51263 22.073 8.21973 21.7803C7.92683 21.4874 7.92683 21.0126 8.21973 20.7197L16.9336 12.0059L8.21973 3.29102Z', 24, true)]
                 });
                 button.addEventListener('click', function () {
                     list.scrollBy({left: direction * list.clientWidth, behavior: 'smooth'});
                 });
                 rail.appendChild(button);
-            });
+            }, this);
+            list.addEventListener('scroll', update, {passive: true});
+            if (window.ResizeObserver) {
+                this.deliveryRailObserver = this.deliveryRailObserver || new ResizeObserver(function (entries) {
+                    entries.forEach(function (entry) { entry.target.dispatchEvent(new Event('scroll')); });
+                });
+                this.deliveryRailObserver.observe(list);
+            }
+            requestAnimationFrame(update);
             return rail;
         },
 
@@ -5630,13 +5731,13 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             var date = this.orderBlockNode.querySelector('[name="ORDER_PROP_10"]');
             if (!date || this.deliveryBlockNode.querySelector('.date-interval'))
                 return;
+            if (this.deliveryRailObserver)
+                this.deliveryRailObserver.disconnect();
             var delivery = this.orderBlockNode.querySelector('[name="DELIVERY_ID"]:checked');
             var draft = this.deliveryTimeDraft && delivery && this.deliveryTimeDraft[delivery.value];
-            if (this.deliveryDateDraft !== undefined)
-                date.value = this.deliveryDateDraft;
-
             var dateList = BX.create('UL');
             var now = new Date();
+            date.value = this.deliveryDateDraft || date.value || this.deliveryDateString(now);
             var anchor = new Date(now);
             var selectedParts = date.value.split('.');
             if (selectedParts.length === 3) {
@@ -5650,8 +5751,8 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                     props: {type: 'button'},
                     attrs: {'data-delivery-date': value, 'aria-label': value},
                     children: [
-                        BX.create('SPAN', {props: {className: 'heading m'}, text: String(day.getDate())}),
-                        BX.create('SPAN', {props: {className: 'label'}, text: day.toLocaleDateString('ru-RU', {weekday: 'short'})})
+                        BX.create('SPAN', {props: {className: 'editorial l'}, text: String(day.getDate())}),
+                        BX.create('SPAN', {props: {className: 'label beige'}, text: day.toLocaleDateString('ru-RU', {weekday: 'short'})})
                     ]
                 });
                 button.addEventListener('click', function () {
@@ -5680,7 +5781,13 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 ]});
                 date.setAttribute('aria-label', 'Дата доставки');
                 dateSection.appendChild(calendar);
-                timeOptions.before(dateSection);
+                var tariffs = this.deliveryBlockNode.querySelector('.checkout__tariffs');
+                if (tariffs && delivery && !tariffs.hidden) {
+                    tariffs.before(dateSection);
+                    delivery.closest('label').after(timeOptions);
+                } else {
+                    timeOptions.before(dateSection);
+                }
             } else {
                 date.after(this.createDeliveryRail(dateList, 'date-interval'));
             }
@@ -5702,12 +5809,16 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 select.dataset.buketTime = 'true';
                 if (draft && draft.date === date.value && Object.prototype.hasOwnProperty.call(draft.values, select.name))
                     select.value = draft.values[select.name];
-                var list = BX.create('UL', {props: {className: 'tags'}, attrs: {'data-time-list': select.name}});
+                var label = select.parentNode.querySelector('label');
+                var list = BX.create('UL', {
+                    props: {className: 'tags'},
+                    attrs: {'data-time-list': select.name, 'aria-label': label ? label.textContent : 'Время доставки'}
+                });
                 Array.from(select.options).filter(function (option) { return option.value !== ''; }).forEach(function (option) {
                     var button = BX.create('BUTTON', {
                         props: {type: 'button'},
                         attrs: {'data-time-value': option.value},
-                        text: option.textContent
+                        children: [BX.create('SPAN', {props: {className: 'body s'}, text: option.textContent})]
                     });
                     button.addEventListener('click', function () {
                         select.value = option.value;
@@ -6295,7 +6406,10 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                             input.id = input.id || 'soa-property-' + row.dataset.propertyIdRow;
                             label.htmlFor = input.id;
                             label.classList.add('checkbox');
-                            label.prepend(input, BX.create('SPAN', {props: {className: 'box'}, attrs: {'aria-hidden': 'true'}}));
+                            var labelText = BX.create('SPAN', {props: {className: 'body s'}});
+                            while (label.firstChild)
+                                labelText.appendChild(label.firstChild);
+                            label.append(input, BX.create('SPAN', {props: {className: 'box'}, attrs: {'aria-hidden': 'true'}}), labelText);
                         }
                     } else {
                         row.classList.add('inputbox');
@@ -8638,6 +8752,19 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
                     this.insertEnumProperty(property, div);
 
+                    var checkbox = div.querySelector('input[type=checkbox]');
+                    var consentLabel = div.querySelector('label');
+                    if (checkbox && consentLabel) {
+                        checkbox.id = 'soa-property-' + property.getId();
+                        consentLabel.htmlFor = checkbox.id;
+                        consentLabel.classList.add('checkbox');
+                        consentLabel.replaceChildren(checkbox, BX.create('SPAN', {props: {className: 'box top'}}),
+                            BX.create('SPAN', {props: {className: 'body xs'}, children: [
+                                document.createTextNode('Даю согласие на '),
+                                BX.create('A', {props: {href: '/politika_konfidencialnosti/', className: 'und', target: '_blank', rel: 'noopener'}, text: 'обработку персональных данных'}),
+                                document.createTextNode(' в соответствии с Политикой конфиденциальности')
+                            ]}));
+                    }
                     (consent || propsCommentContainer).appendChild(div);
 
                 }
@@ -8702,6 +8829,8 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 this.bonusPreview = event.target.checked;
                 this.sendRequest('refreshOrderAjax');
             }.bind(this));
+            BX.bind(this.orderBlockNode.querySelector('[data-checkout-offer]'), 'change', BX.proxy(this.updateOrderSaveState, this));
+            this.updateOrderSaveState();
 
             BX.bind(this.orderSaveBlockNode.querySelector('[data-save-button]'), 'click', BX.proxy(this.clickOrderSaveAction, this));
 
@@ -8738,6 +8867,10 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
         clickOrderSaveAction: function (event) {
             if (this.isCheckoutUpdating())
+                return BX.PreventDefault(event);
+
+            var offer = this.orderBlockNode.querySelector('[data-checkout-offer]');
+            if (offer && !offer.reportValidity())
                 return BX.PreventDefault(event);
 
             this.updateDeliveryTime();
@@ -8849,12 +8982,14 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 ]}));
             }
             children.push(BX.create('DIV', {props: {className: 'flex-grow'}, children: [
-                BX.create('DIV', {props: {className: 'heading s'}, text: data.NAME}),
-                BX.create('DIV', {props: {className: 'action flex space-between body s'}, children: [
+                BX.create('DIV', {props: {className: 'title flex'}, children: [
+                    BX.create('DIV', {props: {className: 'heading s'}, text: data.NAME})
+                ]}),
+                BX.create('DIV', {props: {className: 'action flex center space-between body s'}, children: [
                     BX.create('DIV', {props: {className: 'quantity flex center'}, children: [
-                        this.createBasketQuantityButton('dec', Number(data.QUANTITY) <= 1 ? 'Удалить из корзины' : 'Уменьшить количество', '−'),
-                        BX.create('SPAN', {props: {className: 'body s'}, attrs: {'data-basket-qty': ''}, text: String(data.QUANTITY)}),
-                        this.createBasketQuantityButton('inc', 'Увеличить количество', '+')
+                        this.createBasketQuantityButton('dec', Number(data.QUANTITY) <= 1 ? 'Удалить из корзины' : 'Уменьшить количество'),
+                        BX.create('SPAN', {props: {className: 'input body s'}, attrs: {'data-basket-qty': ''}, text: String(data.QUANTITY)}),
+                        this.createBasketQuantityButton('inc', 'Увеличить количество')
                     ]}),
                     BX.create('SPAN', {html: data.SUM})
                 ]})
@@ -8862,10 +8997,14 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             basketItemsNode.appendChild(BX.create('DIV', {props: {className: 'item'}, attrs: {'data-basket-item': item.id, 'data-current-quantity': data.QUANTITY}, children: children}));
         },
 
-        createBasketQuantityButton: function (direction, label, symbol) {
+        createBasketQuantityButton: function (direction, label) {
             var attrs = {'aria-label': label};
             attrs['data-qty-' + direction] = 'true';
-            return BX.create('BUTTON', {props: {type: 'button', className: 'qty-btn'}, attrs: attrs, text: symbol});
+            return BX.create('BUTTON', {
+                props: {type: 'button', className: 'qty-btn'},
+                attrs: attrs,
+                children: [this.checkoutIcon(direction === 'inc' ? 'M3 8H13M8 3V13' : 'M3 8H13', 16)]
+            });
         },
 
     };

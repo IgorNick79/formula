@@ -294,8 +294,18 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 8px 12px;
-    margin-block: 16px;
 }
+.section-checkout aside.cart-panel .checkout__coupon.promocode {
+    margin-block: 12px 0;
+    padding: 16px;
+}
+.checkout__coupon-disclosure > summary {
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--Warm);
+    padding-block: 8px;
+}
+.checkout__coupon-disclosure[open] > summary svg { transform: rotate(180deg); }
 .checkout__coupon .input { width: 100%; }
 .checkout__coupon [data-coupon-apply] { background: var(--Beige); color: #fff; }
 .checkout__coupon [data-coupon-apply]:disabled { opacity: .55; }
@@ -303,7 +313,13 @@
 .checkout__coupon [data-coupon-list] { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
 .checkout__coupon [data-coupon-list] { list-style: none; padding: 0; }
 .checkout__coupon li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.checkout__bonus:not([hidden]) { display: grid; gap: 8px; margin-block-start: 16px; }
+.checkout__bonus:not([hidden]) {
+    display: grid;
+    gap: 8px;
+    margin-block: 16px;
+    padding: 16px;
+    background: var(--WhiteWarm);
+}
 .checkout__bonus p { margin: 0; }
 .checkout__bonus-switch { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .checkout__bonus-switch input {
