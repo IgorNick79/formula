@@ -319,29 +319,30 @@ if ($request->get('ORDER_ID') <> '') {
             <aside class="cart-panel">
                 <h2 class="heading l checkout__basket-heading">Ваш заказ</h2>
                 <div class="cart-items" id="bx-soa-basket"></div>
+                <div class="checkout__bonus" data-checkout-bonus<?= FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED ? '' : ' data-preview-disabled' ?> hidden>
+                    <label class="checkout__bonus-switch flex space-between body s">
+                        <img src="<?=SITE_TEMPLATE_PATH?>/images/balls.svg" width="16" height="16" alt="">
+                        <span class="flex-grow">Списать <?= number_format(FORMULA_CHECKOUT_BONUS_AMOUNT, 0, '', ' ') ?> баллов</span>
+                        <input type="checkbox" role="switch" data-bonus-toggle disabled>
+                    </label>
+                </div>
                 <div class="checkout__coupon-block" data-checkout-coupon>
-                    <div data-coupon-entry>
+                    <button type="button" class="heading s link-slide underline dashed" data-coupon-open
+                        aria-expanded="false" aria-controls="checkout-coupon-entry">У меня есть промокод</button>
+                    <div id="checkout-coupon-entry" data-coupon-entry hidden>
                         <div class="flex checkout__coupon">
                             <div class="checkout__coupon-field">
-                                <label for="checkout-coupon-code">Промокод</label>
-                                <input id="checkout-coupon-code" type="text" class="input" data-coupon-input
-                                    placeholder="Промокод" autocomplete="off" maxlength="255" aria-describedby="checkout-coupon-message">
+                                <label for="checkout-coupon-code" class="label">Промокод</label>
+                                <input id="checkout-coupon-code" type="text" class="input body s" data-coupon-input
+                                    autocomplete="off" maxlength="255" aria-describedby="checkout-coupon-message">
                             </div>
-                            <button type="button" data-coupon-apply aria-label="Применить промокод">
-                                <svg class="icon s checkout__coupon-arrow" aria-hidden="true"><use href="#arr-down"></use></svg>
+                            <button type="button" class="button beige" data-coupon-apply aria-label="Применить промокод">
+                                <img src="<?=$templateFolder?>/images/coupon-arrow.svg" width="16" height="16" alt="">
                             </button>
                         </div>
                     </div>
                     <ul class="body s" data-coupon-list hidden></ul>
                     <p id="checkout-coupon-message" class="body xs" data-coupon-message role="status" hidden></p>
-                </div>
-                <?php $showBonusPreview = true; // Set to false to hide the bonus preview for release. ?>
-                <div class="checkout__bonus" data-checkout-bonus<?= $showBonusPreview ? '' : ' data-preview-disabled' ?> hidden>
-                    <label class="checkout__bonus-switch flex space-between body s">
-                        <svg class="icon" aria-hidden="true"><use href="#icon-flower"></use></svg>
-                        <span class="flex-grow">Списать <?= number_format(FORMULA_CHECKOUT_BONUS_AMOUNT, 0, '', ' ') ?> баллов</span>
-                        <input type="checkbox" role="switch" data-bonus-toggle disabled>
-                    </label>
                 </div>
                 <div class="block-total flex-column" id="bx-soa-total"></div>
                 <div class="checkout__consent">

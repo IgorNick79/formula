@@ -3586,6 +3586,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             var couponBlock = this.orderBlockNode.querySelector('[data-checkout-coupon]');
             var message = couponBlock.querySelector('[data-coupon-message]');
             var list = couponBlock.querySelector('[data-coupon-list]');
+            var disclosure = couponBlock.querySelector('[data-coupon-open]');
             var coupons = this.result.COUPON_LIST || [];
             var input = couponBlock.querySelector('[data-coupon-input]');
             var current = this.couponAttempt && coupons.find(function (coupon) {
@@ -3601,14 +3602,22 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             var invalid = Boolean(messageText && !pending);
             couponBlock.toggleAttribute('data-invalid', invalid);
             input.setAttribute('aria-invalid', String(invalid));
-            couponBlock.querySelector('[data-coupon-entry]').hidden = Boolean(applied.length);
+            if (applied.length)
+                this.couponExpanded = false;
+            disclosure.hidden = Boolean(applied.length || this.couponExpanded);
+            disclosure.setAttribute('aria-expanded', String(Boolean(this.couponExpanded)));
+            couponBlock.querySelector('[data-coupon-entry]').hidden = !this.couponExpanded;
             list.hidden = !applied.length;
             message.textContent = messageText;
             message.hidden = !messageText;
             BX.cleanNode(list);
+            var couponDiscount = applied.length === 1 && this.result.TOTAL.FORMULA_COUPON_DISCOUNT_FORMATED;
             applied.forEach(function (coupon) {
+                var details = [BX.create('SPAN', {text: 'Промокод ' + coupon.COUPON + ' применён'})];
+                if (couponDiscount)
+                    details.push(BX.create('SPAN', {props: {className: 'checkout__coupon-amount'}, html: '− ' + couponDiscount}));
                 list.appendChild(BX.create('LI', {children: [
-                    BX.create('P', {text: 'Промокод ' + coupon.COUPON + ' применён'}),
+                    BX.create('P', {children: details}),
                     BX.create('BUTTON', {
                         attrs: {type: 'button', 'data-coupon-remove': coupon.COUPON, className: 'link-slide underline dashed',
                             'aria-label': 'Убрать промокод ' + coupon.COUPON},
@@ -8979,6 +8988,11 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             var offers = this.orderBlockNode.querySelector('[data-checkout-coupon]');
             var input = offers.querySelector('[data-coupon-input]');
+            offers.querySelector('[data-coupon-open]').addEventListener('click', function () {
+                this.couponExpanded = true;
+                this.renderCheckoutOffers();
+                input.focus();
+            }.bind(this));
             input.addEventListener('input', function () {
                 if (this.BXFormPosting)
                     return;
@@ -8991,7 +9005,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                     return;
                 var code = input.value.trim();
                 if (!code || (this.result.COUPON_LIST || []).some(function (coupon) {
-                    return coupon.COUPON.toLowerCase() === code.toLowerCase();
+                    return coupon.JS_STATUS === 'APPLIED' && coupon.COUPON.toLowerCase() === code.toLowerCase();
                 })) {
                     this.couponFeedback = code ? 'Этот промокод уже введён.' : 'Введите промокод.';
                     this.renderCheckoutOffers();

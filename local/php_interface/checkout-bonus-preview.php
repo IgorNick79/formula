@@ -1,6 +1,7 @@
 <?php
 
 const FORMULA_CHECKOUT_BONUS_AMOUNT = 1000;
+const FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED = false;
 
 // The fixed discount is a checkout preview. Logictim receives zero on every order path.
 AddEventHandler('sale', 'OnSaleComponentOrderCreated', static function ($order, $userResult, $request, $params): void {
@@ -29,7 +30,8 @@ AddEventHandler('sale', 'OnSaleComponentOrderResultPrepared', static function (
     $before = (float)$result['ORDER_TOTAL_PRICE'];
     $currency = $order->getCurrency();
     $user = $GLOBALS['USER'];
-    $available = $currency === 'RUB' && $before >= FORMULA_CHECKOUT_BONUS_AMOUNT
+    $available = FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED
+        && $currency === 'RUB' && $before >= FORMULA_CHECKOUT_BONUS_AMOUNT
         && $user->IsAuthorized() && (int)$user->GetID() === (int)$order->getUserId()
         && \Bitrix\Main\Loader::includeModule('logictim.balls')
         && \Logictim\Balls\Helpers::UserBallance($order->getUserId()) >= FORMULA_CHECKOUT_BONUS_AMOUNT;
