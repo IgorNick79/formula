@@ -1,10 +1,12 @@
 <?php
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 $authModalPath = SITE_TEMPLATE_PATH . '/include/auth-modal';
+$accountReturn = \FormulaBuketa\AccountAuthNavigation::homeReturnTarget();
 ?>
 <link rel="stylesheet" href="<?= $authModalPath ?>/style.css">
 <script src="<?= $authModalPath ?>/script.js" defer></script>
-<dialog id="auth-modal" class="display page" aria-label="Вход и регистрация" data-auth-url="<?= SITE_DIR ?>auth/">
+<dialog id="auth-modal" class="display page" aria-label="Вход и регистрация" data-auth-url="<?= SITE_DIR ?>auth/"<?php if ($accountReturn !== null): ?>
+        data-account-return="<?= htmlspecialcharsbx($accountReturn) ?>"<?php endif; ?>>
     <div class="auth-modal-layout">
         <img class="auth-modal-photo" data-auth-photo-url="<?= $authModalPath ?>/assets/flowers.webp" alt="" loading="lazy">
         <div class="auth-modal-body">

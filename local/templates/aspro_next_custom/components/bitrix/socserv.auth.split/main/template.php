@@ -1,10 +1,13 @@
 <?
 if(!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true)
 	die();
-?>
-<?
-if($arResult['ERROR_MESSAGE'])
-	ShowMessage($arResult['ERROR_MESSAGE']);
+
+if (!empty($arResult['ERROR_MESSAGE'])) {
+    ShowMessage($arResult['ERROR_MESSAGE']);
+}
+if (empty($arResult["DB_SOCSERV_USER"])) {
+    return;
+}
 ?>
 <script type="text/javascript">
 	function ShowTwitDiv(){

@@ -5,7 +5,8 @@ global $APPLICATION;
 $bIncludedModule = \Bitrix\Main\Loader::includeModule("aspro.next");
 $isPrint = (isset($_REQUEST['print']));
 $isCheckoutPage = $APPLICATION->GetCurDir() === SITE_DIR . 'order/';
-$isAccountFavorites = $USER->IsAuthorized() && $APPLICATION->GetCurDir() === SITE_DIR . 'favorites/';
+$isFavoritesPage = $APPLICATION->GetCurDir() === SITE_DIR . 'favorites/';
+$isAccountFavorites = $USER->IsAuthorized() && $isFavoritesPage;
 ?>
 <?
 require_once __DIR__ . '/include/functions.php';
@@ -46,7 +47,7 @@ require_once __DIR__ . '/include/functions.php';
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
     
-    <?php if ($isAccountFavorites): ?>
+    <?php if ($isFavoritesPage): ?>
         <link rel="stylesheet" href="<?= SITE_TEMPLATE_PATH ?>/components/bitrix/sale.personal.section/custom/style.css">
     <?php endif; ?>
     <?php if ($isCheckoutPage): ?>

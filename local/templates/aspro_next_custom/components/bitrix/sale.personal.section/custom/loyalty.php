@@ -60,7 +60,7 @@ if (Loader::includeModule('logictim.balls')) {
             CIBlockElement::GetPropertyValuesArray($operations, $operationsIblock, [
                 'ID' => array_keys($operations),
                 '=PROPERTY_USER' => $userId,
-            ], ['CODE' => ['OPERATION_TYPE', 'OPERATION_SUM', 'BALLANCE_BEFORE', 'BALLANCE_AFTER', 'ADD_DETAIL']], ['GET_RAW_DATA' => 'Y']);
+            ], ['CODE' => ['OPERATION_SUM', 'BALLANCE_BEFORE', 'BALLANCE_AFTER']], ['GET_RAW_DATA' => 'Y']);
         }
     }
 }
@@ -103,22 +103,14 @@ $formatPoints = static fn(float $value): string => rtrim(rtrim(number_format($va
                             $after = $properties['BALLANCE_AFTER']['VALUE'] ?? null;
                             $amount = $properties['OPERATION_SUM']['VALUE'] ?? null;
                             $sign = is_numeric($before) && is_numeric($after) ? ((float)$after <=> (float)$before) : 0;
-                            $detail = ($properties['OPERATION_TYPE']['VALUE_XML_ID'] ?? '') === 'ADD_FROM_ORDER'
-                                ? ($properties['ADD_DETAIL']['VALUE'] ?? '')
-                                : '';
-                            if (is_array($detail)) {
-                                $detail = $detail['TEXT'] ?? '';
-                            }
-                            $detail = trim(strip_tags((string)$detail));
+                            $timestamp = MakeTimeStamp($operation['DATE_CREATE']);
                             ?>
                             <tr>
-                                <td class="body s"><?= htmlspecialcharsbx(FormatDate('d F Y', MakeTimeStamp($operation['DATE_CREATE']))) ?></td>
-                                <td class="body s">
-                                    <?= htmlspecialcharsbx($operation['NAME']) ?>
-                                    <?php if ($detail !== ''): ?>
-                                        <p class="body xs"><?= htmlspecialcharsbx($detail) ?></p>
-                                    <?php endif; ?>
+                                <td class="body s personal-loyalty-date">
+                                    <span><?= htmlspecialcharsbx(FormatDate('j F', $timestamp)) ?></span>
+                                    <span><?= htmlspecialcharsbx(FormatDate('Y', $timestamp)) ?></span>
                                 </td>
+                                <td class="body s"><?= htmlspecialcharsbx($operation['NAME']) ?></td>
                                 <td class="body s personal-loyalty-points">
                                     <?= is_numeric($amount) ? htmlspecialcharsbx(($sign > 0 ? '+ ' : ($sign < 0 ? '− ' : '')) . $formatPoints($sign === 0 ? (float)$amount : abs((float)$amount))) : '—' ?>
                                 </td>
@@ -126,9 +118,7 @@ $formatPoints = static fn(float $value): string => rtrim(rtrim(number_format($va
                         <?php endforeach; ?>
                     </tbody>
                 </table>
-                <?php if ($hasMore): ?>
-                    <a class="link-slide underline" href="<?= htmlspecialcharsbx($loyaltyUrl($filterType, true) . '#loyalty-history') ?>">Развернуть всю историю</a>
-                <?php elseif ($expanded && $history->NavPageCount > 1):
+                <?php if ($expanded && $history->NavPageCount > 1):
                     $page = (int)$history->NavPageNomer;
                     $pageUrl = static fn(int $number): string => $loyaltyUrl($filterType, true) . '&PAGEN_' . (int)$history->NavNum . '=' . $number . '#loyalty-history';
                     ?>
@@ -144,6 +134,11 @@ $formatPoints = static fn(float $value): string => rtrim(rtrim(number_format($va
         <?php else: ?>
             <p class="body m">История операций сейчас недоступна.</p>
         <?php endif; ?>
-        <p class="personal-loyalty-terms"><a class="link-slide underline" href="<?= SITE_DIR ?>help/loyality/">Подробные условия программы лояльности</a></p>
+        <div class="personal-loyalty-actions">
+            <?php if ($hasMore): ?>
+                <a class="button sm beige" href="<?= htmlspecialcharsbx($loyaltyUrl($filterType, true) . '#loyalty-history') ?>">Развернуть всю историю</a>
+            <?php endif; ?>
+            <a class="link-slide underline personal-loyalty-terms" href="<?= SITE_DIR ?>help/loyality/">Подробные условия программы лояльности</a>
+        </div>
     </section>
 </div>

@@ -1,6 +1,8 @@
 <?
 require_once __DIR__ . "/password-recovery-limiter.php";
 require_once __DIR__ . "/checkout-bonus-preview.php";
+require_once __DIR__ . "/account-auth-navigation.php";
+AddEventHandler('main', 'OnBeforeProlog', [\FormulaBuketa\AccountAuthNavigation::class, 'redirectGuest']);
 AddEventHandler("main", "OnBeforeUserSendPassword", [\FormulaBuketa\PasswordRecoveryLimiter::class, "beforeSend"]);
 
 // Local OSPanel compatibility for the legacy CrossSales query.

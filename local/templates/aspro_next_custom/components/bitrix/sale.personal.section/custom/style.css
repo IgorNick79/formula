@@ -80,7 +80,7 @@
 #personal .personal-settings .form-block-wr { max-width: 500px; }
 #personal .personal-settings .label_block { display: grid; gap: 6px; }
 #personal .personal-settings .label_block label { font-size: 12px; }
-#personal .personal-settings .form-control { margin-bottom: 16px; }
+#personal .personal-settings .form-control + .form-control { margin-top: 24px; }
 #personal .personal-settings .label_block input:not([type="hidden"]) {
     width: 100%;
     padding: 6px 0;
@@ -88,8 +88,9 @@
     border-bottom: 1px solid var(--Warm);
     background: none;
 }
-#personal .personal-settings .text_block { font-size: 13px; margin-top: 6px; }
-#personal .personal-settings-security { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--Warm); }
+#personal .personal-settings .text_block { font-size: 13px; margin-top: 8px; }
+#personal .personal-settings .but-r { margin-block: 32px; }
+#personal .personal-settings-security { margin-top: var(--block-gap, 48px); padding-top: 32px; border-top: 1px solid var(--Warm); }
 #personal .personal-loyalty p { margin: 0 0 8px; }
 @media (max-width: 767px) {
     #personal .container.col-3-8 { display: block; }
@@ -139,6 +140,7 @@
 .personal-favorites > .personal-favorites-nav { grid-area: 2 / 1; }
 .personal-favorites > .section-favorites { grid-area: 2 / 2; }
 .personal-favorites > .section-favorites > .wrap { margin-inline: 0; }
+.section-favorites .favorites-empty { gap: 24px; }
 
 .personal-loyalty { max-width: 840px; }
 .personal-loyalty-balance { margin-bottom: clamp(48px, 8vw, 144px); }
@@ -152,8 +154,18 @@
 .personal-loyalty-table :is(td, th):last-child { text-align: right; }
 .personal-loyalty-table td:nth-child(2) { overflow-wrap: anywhere; }
 .personal-loyalty-points { white-space: nowrap; }
-.personal-loyalty-history > .link-slide,
-.personal-loyalty-terms,
+#personal .personal-loyalty-filters { flex-wrap: nowrap; }
+.personal-loyalty-filters a, .personal-loyalty-date { white-space: nowrap; }
+.personal-loyalty-date span { display: block; }
+.personal-loyalty-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin-top: 24px;
+}
+.personal-loyalty-terms { margin-inline-start: auto; }
 .personal-loyalty-pages { margin-top: 24px; }
 .personal-loyalty-pages { display: flex; flex-wrap: wrap; gap: 16px; }
 
@@ -229,6 +241,10 @@ body:has(.personal-password-dialog[open]) { overflow: hidden; }
     #personal .order-content.sm .im { width: min(160px, calc((100% - 16px) / 3)); }
     #personal .order-bt { gap: 12px; }
     .personal-loyalty-table :is(td, th) { padding-inline: 4px; }
+    #personal .personal-loyalty-filters { gap: 8px; }
+    #personal .personal-loyalty-filters a { padding-inline: clamp(8px, 2.5vw, 20px); }
+    .personal-loyalty-actions { flex-direction: column; align-items: flex-start; }
+    .personal-loyalty-terms { margin-inline-start: 0; }
 }
 
 .personal-address-cards,

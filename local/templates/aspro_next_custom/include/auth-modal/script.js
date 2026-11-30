@@ -13,6 +13,7 @@
     const close = dialog.querySelector('.auth-modal-close');
     const authUrl = new URL(dialog.dataset.authUrl, location.origin);
     let opener;
+    let returnUrl;
     const wiredDocuments = new WeakSet();
 
     function busy(value) {
@@ -32,14 +33,26 @@
         const link = event.target.closest('a[data-auth-open]');
         if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
         event.preventDefault();
+        openLogin(link.href, link);
+    });
+
+    function openLogin(target, trigger) {
         if (dialog.open) return;
-        opener = link;
+        returnUrl = target;
+        opener = trigger;
         dialog.dataset.mode = 'login';
         busy(true);
         dialog.showModal();
         if (!photo.hasAttribute('src')) photo.src = photo.dataset.authPhotoUrl;
         frame.src = authUrl.href;
-    });
+    }
+
+    if (dialog.dataset.accountReturn) {
+        const homeUrl = new URL(location.href);
+        homeUrl.searchParams.delete('account_return');
+        history.replaceState(history.state, '', homeUrl);
+        openLogin(dialog.dataset.accountReturn);
+    }
 
     frame.addEventListener('load', () => {
         if (!dialog.open) return;
@@ -51,7 +64,7 @@
         const url = new URL(doc.URL);
         if (url.origin !== location.origin) return;
         if (!url.pathname.startsWith(authUrl.pathname)) {
-            if (url.pathname.startsWith('/personal/')) location.assign(opener.href);
+            if (url.pathname.startsWith('/personal/')) location.assign(returnUrl);
             else busy(false);
             return;
         }

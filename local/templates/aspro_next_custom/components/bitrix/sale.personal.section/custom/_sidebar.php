@@ -20,7 +20,7 @@ $loyalty = $currentPath === rtrim($base, '/') . '/' && ($_GET['section'] ?? '') 
             <li<?= $active ? ' class="active"' : '' ?>><a href="<?= htmlspecialcharsbx($url) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= htmlspecialcharsbx($label) ?></a></li>
         <?php endforeach ?>
         <li>
-            <form method="post" action="<?= htmlspecialcharsbx($base) ?>">
+            <form method="post" action="<?= htmlspecialcharsbx(SITE_DIR) ?>">
                 <?= bitrix_sessid_post() ?>
                 <input type="hidden" name="logout" value="yes">
                 <button class="heading s" type="submit">Выйти</button>
