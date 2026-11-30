@@ -6546,6 +6546,9 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 if (input)
                     this.customerDraft[name] = input.type === 'checkbox' ? input.checked : input.value;
             }, this);
+            var consent = this.orderBlockNode.querySelector('[data-checkout-consent] input[type="checkbox"]');
+            if (consent)
+                this.customerDraft[consent.name] = consent.checked;
         },
 
         mountCustomerFields: function () {
@@ -8958,8 +8961,13 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                     var consentLabel = div.querySelector('label');
                     if (checkbox && consentLabel) {
                         checkbox.id = 'soa-property-' + property.getId();
+                        checkbox.required = settings.REQUIRED === 'Y';
+                        if (this.customerDraft && Object.prototype.hasOwnProperty.call(this.customerDraft, checkbox.name))
+                            checkbox.checked = this.customerDraft[checkbox.name];
                         consentLabel.htmlFor = checkbox.id;
                         consentLabel.classList.add('checkbox');
+                        // Bitrix reads the last value. Keep the fallback N before the checkbox Y.
+                        checkbox.closest('.soa-property-container').appendChild(consentLabel);
                         consentLabel.replaceChildren(checkbox, BX.create('SPAN', {props: {className: 'box top'}}),
                             BX.create('SPAN', {props: {className: 'body xs'}, children: [
                                 document.createTextNode('Даю согласие на '),
@@ -9091,6 +9099,10 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             var offer = this.orderBlockNode.querySelector('[data-checkout-offer]');
             if (offer && !offer.reportValidity())
+                return BX.PreventDefault(event);
+
+            var consent = this.orderBlockNode.querySelector('[data-checkout-consent] input[type="checkbox"][required]');
+            if (consent && !consent.reportValidity())
                 return BX.PreventDefault(event);
 
             this.updateDeliveryTime();

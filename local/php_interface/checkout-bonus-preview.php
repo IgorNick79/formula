@@ -1,6 +1,9 @@
 <?php
 
-const FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED = true;
+// Бонусный блок скрыт до согласования с клиентом.
+// Чтобы вернуть блок и предпросмотр в checkout, поменяйте false на true в этой строке.
+// Фактическое списание подключается отдельно после проверки сохранения заказа и списания в Logictim.
+const FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED = false;
 
 function formulaCheckoutIsBonusPreview($order, $request): bool
 {
