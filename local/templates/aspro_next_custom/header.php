@@ -4,6 +4,7 @@
 global $APPLICATION;
 $bIncludedModule = \Bitrix\Main\Loader::includeModule("aspro.next");
 $isPrint = (isset($_REQUEST['print']));
+$isCheckoutPage = $APPLICATION->GetCurDir() === SITE_DIR . 'order/';
 $isAccountFavorites = $USER->IsAuthorized() && $APPLICATION->GetCurDir() === SITE_DIR . 'favorites/';
 ?>
 <?
@@ -47,6 +48,9 @@ require_once __DIR__ . '/include/functions.php';
     
     <?php if ($isAccountFavorites): ?>
         <link rel="stylesheet" href="<?= SITE_TEMPLATE_PATH ?>/components/bitrix/sale.personal.section/custom/style.css">
+    <?php endif; ?>
+    <?php if ($isCheckoutPage): ?>
+        <link rel="stylesheet" href="<?= SITE_TEMPLATE_PATH ?>/css/checkout-chrome.css">
     <?php endif; ?>
     <?$APPLICATION->ShowHead();?>
     <?$APPLICATION->AddHeadString('<script>BX.message('.CUtil::PhpToJSObject($MESS, false).')</script>', true);?>
@@ -179,7 +183,10 @@ window.setBasketStatusBtn = window.setBasketStatusBtn || function () {};
 </svg>
 <!--/noindex-->
 
-<header class="header">
+<header class="header<?= $isCheckoutPage ? ' checkout-header' : '' ?>">
+    <?php if ($isCheckoutPage): ?>
+        <?php include __DIR__ . '/include/checkout-header.php'; ?>
+    <?php else: ?>
     <div class="topline desktop-only">
         <div class="wrap">
             <div class="columns">
@@ -230,6 +237,7 @@ window.setBasketStatusBtn = window.setBasketStatusBtn || function () {};
             </div>
         </div>
     </div>
+    <?php endif; ?>
     <div class="mb-main mobile-only">
         <button type="button" class="burger" aria-label="Открыть меню" aria-controls="mobile-navigation" aria-expanded="false">
             <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">

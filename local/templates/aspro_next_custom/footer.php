@@ -16,7 +16,7 @@
 </a>
 -->
 
-<footer class="footer">
+<footer class="footer<?= $isCheckoutPage ? ' checkout-footer' : '' ?>">
     <div class="container">
     	<div class="columns space-between">
 			<div class="col-left">
@@ -118,6 +118,7 @@
 						<li><a href="/contacts/#feedback-contact" class="link-slide underline"><span>Задать вопрос</span></a></li>
 					</ul>
 				</div>
+                <?php if (!$isCheckoutPage): ?>
 				<div class="column">
 					<div class="heading s">Формула букета</div>
 					<ul class="ui m links-slides underline">
@@ -176,6 +177,7 @@
 						<li><a href="/help/faq/">FAQ</a></li>
 					</ul>
 				</div>
+                <?php endif; ?>
 			</nav>
 		</div>
 
