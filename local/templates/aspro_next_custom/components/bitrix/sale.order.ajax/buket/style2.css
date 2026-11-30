@@ -395,6 +395,11 @@
 .checkout__bonus-switch input:checked::after,
 .checkout__bonus-switch input:focus-visible::after { content: none; }
 .section-checkout .checkout__bonus-switch input:checked::before { transform: translateX(16px); background: #fff; }
+#checkout-error-result[hidden],
+#checkout-error-result [data-order-result-return][hidden],
+#checkout-page-head[hidden],
+#bx-soa-order-form[hidden] { display: none; }
+#checkout-error-result .order-result > h1 { font-family: var(--TTquaris); }
 @media (max-width: 767px) {
   .order-result.container { padding-inline: 16px; }
 }

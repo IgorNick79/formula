@@ -995,8 +995,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 } else {
                     if (result.ERROR && Object.keys(result.ERROR).length && !result.ID) {
                         this.markOrderSubmission(false);
-                        this.showErrors(result.ERROR, true, true);
-                        this.showOrderResultError(false);
+                        this.showOrderResultError(false, result.ERROR);
                         return;
                     }
 
@@ -1028,13 +1027,14 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             } catch (_) {}
         },
 
-        showOrderResultError: function (unknown) {
+        showOrderResultError: function (unknown, errors) {
             this.orderResultUnknown = unknown;
             this.endLoader();
             this.disallowOrderSave();
             var result = BX('checkout-error-result');
             if (!result) return;
             var form = BX('bx-soa-order-form');
+            var heading = BX('checkout-page-head');
             var message = result.querySelector('[data-order-result-message]');
             message.textContent = unknown
                 ? 'Не удалось подтвердить результат. Заказ мог быть создан. Уточните его статус в личном кабинете или у нас перед повторной попыткой.'
@@ -1045,9 +1045,16 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             back.onclick = function () {
                 result.hidden = true;
                 form.hidden = false;
-                form.scrollIntoView();
-            };
+                if (heading)
+                    heading.hidden = false;
+                if (errors)
+                    this.showErrors(errors, true, true);
+                else
+                    form.scrollIntoView();
+            }.bind(this);
             form.hidden = true;
+            if (heading)
+                heading.hidden = true;
             result.hidden = false;
             result.scrollIntoView();
             result.querySelector('h1').focus({preventScroll: true});

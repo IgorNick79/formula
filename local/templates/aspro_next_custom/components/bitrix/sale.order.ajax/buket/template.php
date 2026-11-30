@@ -267,7 +267,7 @@ if ($request->get('ORDER_ID') <> '') {
     ?>
     <div id="checkout-error-result" hidden><?php require __DIR__ . '/result-error.php'; ?></div>
         <div id="bx-soa-order"></div>
-    <section class="section-head checkout-page-head">
+    <section class="section-head checkout-page-head" id="checkout-page-head">
         <div class="container">
             <a class="back ui m beige" href="/" data-checkout-back>Вернуться назад</a>
             <h1 class="display page">Оформление заказа</h1>
