@@ -248,7 +248,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
 
 
-            this.suggestion('load');
+            this.suggestion();
 
 
 
@@ -261,13 +261,54 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
 
         addressParts: [
-            ['house', 'Дом', 'д.', /^(?:дом|д\.)\s*/i],
-            ['building', 'Корпус', 'корп.', /^(?:корпус|корп\.|к\.)\s*/i],
             ['apartment', 'Кв./офис', 'кв.', /^(?:квартира|кв\.|офис|оф\.)\s*/i],
+            ['intercom', 'Домофон', 'домофон', /^домофон\s*:?\s*/i],
             ['entry', 'Подъезд', 'под.', /^(?:подъезд|под\.)\s*/i],
-            ['floor', 'Этаж', 'эт.', /^(?:этаж|эт\.)\s*/i],
-            ['intercom', 'Домофон', 'домофон', /^домофон\s*:?\s*/i]
+            ['floor', 'Этаж', 'эт.', /^(?:этаж|эт\.)\s*/i]
         ],
+
+        isCheckoutPickup: function () {
+            var delivery = this.deliveryBlockNode.querySelector('[name="DELIVERY_ID"]:checked');
+            return delivery && delivery.value === '2';
+        },
+
+        getCheckoutPickupStores: function () {
+            this.checkoutPickupStores = this.checkoutPickupStores || JSON.parse(BX('checkout-pickup-stores').textContent);
+            return this.checkoutPickupStores;
+        },
+
+        renderPickupStores: function () {
+            var pickup = this.isCheckoutPickup();
+            this.regionBlockNode.hidden = Boolean(pickup);
+            var address = this.orderBlockNode.querySelector('#soa-property-7');
+            if (address)
+                address.disabled = Boolean(pickup);
+            if (address && address.closest('[data-property-id-row="7"]'))
+                address.closest('[data-property-id-row="7"]').hidden = Boolean(pickup);
+            BX.cleanNode(this.pickUpBlockNode);
+            if (!pickup)
+                return;
+
+            var stores = this.getCheckoutPickupStores();
+            var options = BX.create('DIV', {props: {className: 'block-item checkout__pickup'}, children: [
+                BX.create('DIV', {props: {className: 'heading s'}, text: 'Магазин самовывоза'})
+            ]});
+            Object.keys(stores).forEach(function (key, index, keys) {
+                options.appendChild(BX.create('LABEL', {
+                    props: {className: 'radio radio-item flex' + (index === 0 ? ' first' : index === keys.length - 1 ? ' last' : '')},
+                    children: [
+                        BX.create('INPUT', {
+                            props: {type: 'radio', name: 'formula_pickup_store', value: key,
+                                checked: key === (this.checkoutPickupStore || 'liteyny')},
+                            events: {change: function () { this.checkoutPickupStore = key; }.bind(this)}
+                        }),
+                        BX.create('SPAN', {props: {className: 'box'}}),
+                        BX.create('P', {props: {className: 'body s'}, text: stores[key]})
+                    ]
+                }));
+            }, this);
+            this.pickUpBlockNode.appendChild(options);
+        },
 
         mountAddressFields: function () {
             var street = this.orderBlockNode.querySelector('#soa-property-7[name="ORDER_PROP_7"]');
@@ -335,10 +376,47 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             return segments.join(', ');
         },
 
-        suggestion: function (source) {
-            this.mountAddressFields();
+        checkoutSuggestionsToken: "7f602b5aa496b2ced9c89bf5d969f6b5caa87e44",
 
-            var token = "7f602b5aa496b2ced9c89bf5d969f6b5caa87e44";
+        mountCheckoutRegion: function (locality, locationInput) {
+            var wrapper = locationInput && locationInput.closest('.bx-sls');
+            if (!wrapper || wrapper.parentNode.classList.contains('checkout-localities'))
+                return;
+            var row = BX.create('DIV', {props: {className: 'checkout-localities columns'}});
+            var region = BX.create('INPUT', {
+                props: {id: 'checkout-region', type: 'text', className: 'input body m'},
+                attrs: {placeholder: 'Регион', autocomplete: 'off'}
+            });
+            var route = (locality.title || '').split(',').map(function (part) { return part.trim(); });
+            var fallback = route.find(function (part) { return /область|край|республика|округ/i.test(part); });
+            if (/^(?:Москва|Санкт-Петербург|Севастополь)$/i.test(route[0]))
+                fallback = route[0];
+            region.value = this.regionDraft === undefined ? (fallback || route[0] || '') : this.regionDraft;
+            wrapper.before(row);
+            row.append(BX.create('DIV', {props: {className: 'inputbox order-custom__input'}, children: [
+                region, BX.create('LABEL', {attrs: {for: region.id}, text: 'Регион'})
+            ]}), wrapper);
+            region.addEventListener('input', function () {
+                this.regionDraft = region.value;
+                this.regionFilter = '';
+            }.bind(this));
+            if (typeof jQuery.fn.suggestions === 'function') {
+                jQuery(region).suggestions({
+                    token: this.checkoutSuggestionsToken, type: 'ADDRESS', bounds: 'region', hint: false,
+                    onSelect: function (item) {
+                        this.regionDraft = region.value;
+                        this.regionFilter = item.data.region_fias_id || '';
+                        this.suggestion();
+                    }.bind(this)
+                });
+            }
+        },
+
+        suggestion: function () {
+            this.mountAddressFields();
+            this.renderPickupStores();
+
+            var token = this.checkoutSuggestionsToken;
 
 
 
@@ -352,7 +430,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             var city = false;
 
-            if (source == 'refresh') {
+            if (this.regionBlockNode.querySelector('.bx-ui-sls-fake')) {
 
                 city = jQuery(".bx-ui-sls-fake").attr("title");
 
@@ -388,7 +466,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
                     // ограничиваем поиск Москвой
 
-                    locations: { city: city }
+                    locations: this.regionFilter ? {region_fias_id: this.regionFilter, city: city} : {city: city}
 
                 },
 
@@ -399,13 +477,12 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                     var street = (data.street_with_type || data.settlement_with_type || '').trim();
                     if (!street || !data.house)
                         return;
-                    this.value = street;
-                    var container = this.closest('#bx-soa-order-form');
-                    [['house', data.house], ['building', data.block], ['apartment', data.flat]].forEach(function (part) {
-                        var field = container.querySelector('[data-address-part="' + part[0] + '"]');
-                        if (field && (part[0] !== 'apartment' || part[1]))
-                            field.value = part[1] || '';
-                    });
+                    var house = (data.house_type || 'д').replace(/\.$/, '') + '. ' + data.house;
+                    var block = data.block ? (data.block_type || 'корп').replace(/\.$/, '') + '. ' + data.block : '';
+                    this.value = [street, house, block].filter(Boolean).join(', ');
+                    var apartment = this.closest('#bx-soa-order-form').querySelector('[data-address-part="apartment"]');
+                    if (apartment && data.flat)
+                        apartment.value = data.flat;
                 },
 
                 onInvalidateSelection: function (data) {
@@ -530,7 +607,9 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             if (eventArgs.action === 'saveOrderAjax') {
                 this.updateDeliveryTime();
-                var savedAddress = this.collectAddress();
+                var savedAddress = this.isCheckoutPickup()
+                    ? this.getCheckoutPickupStores()[this.checkoutPickupStore || 'liteyny']
+                    : this.collectAddress();
 
                 form = BX('bx-soa-order-form');
 
@@ -744,8 +823,11 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
 
             var address = this.collectAddress();
-            if (address !== null && prepared.data)
+            if (this.isCheckoutPickup()) {
+                delete prepared.data.ORDER_PROP_7;
+            } else if (address !== null && prepared.data) {
                 prepared.data.ORDER_PROP_7 = address;
+            }
 
             return !!prepared && prepared.data ? prepared.data : {};
 
@@ -844,7 +926,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
                 BX.saleOrderAjax && BX.saleOrderAjax.initDeferredControl();
 
-                this.suggestion('refresh');
+                this.suggestion();
 
             }
 
@@ -2102,7 +2184,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             var locality = this.regionBlockNode.querySelector('.bx-ui-sls-fake');
             if (locality) {
-                locality.placeholder = 'Регион / населённый пункт';
+                locality.placeholder = 'Город / населённый пункт';
                 locality.id = locality.id || 'checkout-locality';
                 var locationInput = locality.closest('.bx-ui-sls-input-block');
                 if (locationInput && !locationInput.querySelector('.checkout__locality-label'))
@@ -2111,6 +2193,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                         attrs: {for: locality.id},
                         text: locality.placeholder
                     }));
+                this.mountCheckoutRegion(locality, locationInput);
             }
 
 
@@ -2453,9 +2536,9 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             this.editBasketBlock();
 
-            this.editPaySystemBlock();
-
             this.editDeliveryBlock();
+
+            this.editPaySystemBlock();
 
             //this.editPickUpBlock(active);
 
@@ -3501,8 +3584,6 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             var coupons = this.result.COUPON_LIST || [];
             message.textContent = this.couponFeedback || '';
             message.hidden = !message.textContent;
-            if (coupons.length || this.couponFeedback)
-                couponBlock.open = true;
             BX.cleanNode(list);
             coupons.forEach(function (coupon) {
                 var status = coupon.JS_STATUS;
@@ -3530,7 +3611,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 !(Number(bonus.USER_BONUS) > 0 && Number(bonus.MAX_BONUS) > 0);
             if (bonusBlock.hidden)
                 this.bonusPreview = false;
-            bonusBlock.querySelector('[data-bonus-balance]').textContent = bonus ? bonus.USER_BONUS : '';
+            bonusBlock.querySelector('[data-bonus-balance]').textContent = bonus ? bonus.MAX_BONUS : '';
             bonusBlock.querySelector('[data-bonus-toggle]').checked = Boolean(this.bonusPreview);
             bonusBlock.querySelector('[data-bonus-preview-note]').hidden = !this.bonusPreview;
         },
@@ -4528,6 +4609,14 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             }, this);
         },
 
+        checkoutPaymentLabel: function (name) {
+            if (/^ю[кk]assa$/i.test(name))
+                return 'картой';
+            if (/^наличными курьеру$/i.test(name))
+                return this.isCheckoutPickup() ? 'наличными/картой в магазине' : 'наличными курьеру';
+            return name;
+        },
+
         createPaySystemItem: function (item, first, last) {
             var id = 'ID_PAY_SYSTEM_ID_' + item.ID;
             var row = BX.create('DIV', {
@@ -4541,7 +4630,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                             events: {change: BX.proxy(this.selectPaySystem, this)}
                         }),
                         BX.create('SPAN', {props: {className: 'box'}}),
-                        BX.create('P', {props: {className: 'body s'}, text: item.NAME})
+                        BX.create('P', {props: {className: 'body s'}, text: this.checkoutPaymentLabel(item.NAME)})
                     ]
                 })]
             });
@@ -4557,6 +4646,10 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                     marks.appendChild(BX.create('LI', {children: [svg]}));
                 }, this);
                 row.appendChild(marks);
+            } else if (this.isCheckoutPickup() && /^наличными курьеру$/i.test(item.NAME)) {
+                row.appendChild(BX.create('UL', {props: {className: 'payment'}, attrs: {'aria-hidden': 'true'}, children: [
+                    BX.create('LI', {children: [this.checkoutSymbol('checkout-cash')]})
+                ]}));
             } else if (src) {
                 row.appendChild(BX.create('IMG', {
                     props: {className: 'checkout__payment-logo'},
@@ -5832,6 +5925,17 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 }
             }, this);
             this.updateDeliveryTime();
+            this.deliveryBlockNode.querySelectorAll('[data-time-list]').forEach(function (list) {
+                var selected = list.querySelector('li.active');
+                if (!selected)
+                    return;
+                requestAnimationFrame(function () {
+                    var active = selected.getBoundingClientRect();
+                    var viewport = list.getBoundingClientRect();
+                    if (list.isConnected && active.right > viewport.right)
+                        list.scrollLeft += active.left - viewport.left - Math.min(80, viewport.width * .2);
+                });
+            });
         },
 
         editDeliveryInfo: function (deliveryItemsContainer) {
@@ -8997,13 +9101,23 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             basketItemsNode.appendChild(BX.create('DIV', {props: {className: 'item'}, attrs: {'data-basket-item': item.id, 'data-current-quantity': data.QUANTITY}, children: children}));
         },
 
+        checkoutSymbol: function (id) {
+            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            var use = document.createElementNS(svg.namespaceURI, 'use');
+            svg.setAttribute('class', 'icon s');
+            svg.setAttribute('aria-hidden', 'true');
+            use.setAttribute('href', '#' + id);
+            svg.appendChild(use);
+            return svg;
+        },
+
         createBasketQuantityButton: function (direction, label) {
             var attrs = {'aria-label': label};
             attrs['data-qty-' + direction] = 'true';
             return BX.create('BUTTON', {
-                props: {type: 'button', className: 'qty-btn'},
+                props: {type: 'button', className: 'qty-btn ' + (direction === 'inc' ? 'qty-plus' : label === 'Удалить из корзины' ? 'qty-remove' : 'qty-minus')},
                 attrs: attrs,
-                children: [this.checkoutIcon(direction === 'inc' ? 'M3 8H13M8 3V13' : 'M3 8H13', 16)]
+                children: [this.checkoutSymbol(direction === 'inc' ? 'icon-plus' : label === 'Удалить из корзины' ? 'checkout-trash' : 'checkout-minus')]
             });
         },
 

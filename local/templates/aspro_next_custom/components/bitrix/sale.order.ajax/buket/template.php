@@ -321,23 +321,21 @@ if ($request->get('ORDER_ID') <> '') {
             <aside class="cart-panel">
                 <h2 class="heading l checkout__basket-heading">Ваш заказ</h2>
                 <div class="cart-items" id="bx-soa-basket"></div>
-                <details class="checkout__coupon-disclosure" data-checkout-coupon>
-                    <summary class="flex space-between ui m"><span>У меня есть промокод</span><svg class="icon s" aria-hidden="true"><use href="#arr-down"></use></svg></summary>
-                    <div class="promocode checkout__coupon">
-                        <div class="inputbox"><input type="text" class="input body m" data-coupon-input
+                <div class="checkout__coupon-block" data-checkout-coupon>
+                    <div class="flex round-clip md promocode checkout__coupon">
+                        <div class="flex-grow inputbox"><input type="text" class="input body m" data-coupon-input
                             aria-label="Промокод" placeholder="Промокод" autocomplete="off" maxlength="255"></div>
-                        <button type="button" class="button beige" data-coupon-apply aria-label="Применить"><span class="checkout__coupon-text">Применить</span><svg class="checkout__coupon-arrow" aria-hidden="true"><use href="#arr-down"></use></svg></button>
-                        <p class="body s" data-coupon-message role="status" hidden></p>
-                        <ul class="body s" data-coupon-list></ul>
+                        <button type="button" class="button white" data-coupon-apply aria-label="Применить промокод"><svg class="icon s checkout__coupon-arrow" aria-hidden="true"><use href="#arr-down"></use></svg></button>
                     </div>
-                </details>
+                    <p class="body s" data-coupon-message role="status" hidden></p>
+                    <ul class="body s" data-coupon-list></ul>
+                </div>
                 <?php $showBonusPreview = true; // Set to false to hide the bonus preview for release. ?>
                 <div class="checkout__bonus" data-checkout-bonus<?= $showBonusPreview ? '' : ' data-preview-disabled' ?> hidden>
-                    <div class="heading s">Бонусные баллы</div>
-                    <p class="body s">Доступно: <span data-bonus-balance></span></p>
-                    <label class="checkout__bonus-switch body s">
+                    <label class="checkout__bonus-switch flex space-between body s">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-flower"></use></svg>
+                        <span class="flex-grow">Списать <span data-bonus-balance></span> бонусов</span>
                         <input type="checkbox" role="switch" data-bonus-toggle>
-                        <span>Списать баллы</span>
                     </label>
                     <p class="body xs" data-bonus-preview-note hidden>Это предварительный расчёт. Выключите списание, чтобы оформить заказ.</p>
                 </div>
@@ -365,6 +363,23 @@ if ($request->get('ORDER_ID') <> '') {
             </aside>
         </div>
     </form>
+<svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+<symbol id="checkout-cash" width="43" height="26" viewBox="0 0 43 26" fill="none">
+<rect x="0.5" y="0.5" width="42" height="25" rx="4.5" fill="white" stroke="#C2C2C2"/>
+<path d="M15.75 13V19.875H28.25V13M20.125 19.875V16.125H23.875V19.875M14.5 10.5L15.75 6.125H28.25L29.5 10.5C29.5 11.875 28.375 13 27 13C25.625 13 24.5 11.875 24.5 10.5C24.5 11.875 23.375 13 22 13C20.625 13 19.5 11.875 19.5 10.5C19.5 11.875 18.375 13 17 13C15.625 13 14.5 11.875 14.5 10.5Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#333333"/>
+</symbol>
+    <symbol id="checkout-minus" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="checkout-trash" viewBox="0 0 16 16" fill="none">
+        <path d="M2.66675 4H13.3334L12.28 13.4806C12.205 14.1558 11.6342 14.6667 10.9548 14.6667H5.04532C4.36592 14.6667 3.79517 14.1558 3.72015 13.4806L2.66675 4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4.89661 2.09778C5.11671 1.63091 5.58649 1.33301 6.10264 1.33301H9.89733C10.4135 1.33301 10.8833 1.63091 11.1034 2.09778L12 3.99967H4L4.89661 2.09778Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M1.33325 4H14.6666" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M6.66675 7.33301V10.6663" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9.33325 7.33301V10.6663" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+</svg>
+    <script type="application/json" id="checkout-pickup-stores"><?= \Bitrix\Main\Web\Json::encode(\FormulaBuketa\CheckoutPickup::STORES) ?></script>
 
     <div style="display: none">
         <?

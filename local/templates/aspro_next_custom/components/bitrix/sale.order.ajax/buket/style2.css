@@ -290,57 +290,72 @@
   height: 16px;
 }
 .checkout__coupon {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 8px 12px;
 }
 .section-checkout aside.cart-panel .checkout__coupon.promocode {
-    margin-block: 12px 0;
-    padding: 16px;
+    margin: 0;
+    padding: 16px 24px;
 }
-.checkout__coupon-disclosure > summary {
-    align-items: center;
-    gap: 8px;
-    border-bottom: 1px solid var(--Warm);
-    padding-block: 8px;
-}
-.checkout__coupon-disclosure[open] > summary svg { transform: rotate(180deg); }
 .checkout__coupon .input { width: 100%; }
-.checkout__coupon [data-coupon-apply] { background: var(--Beige); color: #fff; }
+.section-checkout .checkout__coupon .input::placeholder { opacity: 1; }
+.section-checkout .checkout__coupon .input:focus {
+    outline: 0;
+    border-bottom-color: var(--Beige);
+}
+.checkout__coupon .inputbox { min-width: 0; }
+.section-checkout aside.cart-panel .checkout__coupon [data-coupon-apply] {
+    display: grid;
+    place-items: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    background: #fff;
+    color: var(--Black);
+}
 .checkout__coupon [data-coupon-apply]:disabled { opacity: .55; }
-.checkout__coupon [data-coupon-message],
-.checkout__coupon [data-coupon-list] { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
-.checkout__coupon [data-coupon-list] { list-style: none; padding: 0; }
-.checkout__coupon li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.checkout__coupon-block :is([data-coupon-message], [data-coupon-list]) { margin: 8px 0 0; overflow-wrap: anywhere; }
+.checkout__coupon-block [data-coupon-list] { list-style: none; padding: 0; }
+.checkout__coupon-block li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .checkout__bonus:not([hidden]) {
     display: grid;
     gap: 8px;
     margin-block: 16px;
-    padding: 16px;
+    padding: 16px 24px;
     background: var(--WhiteWarm);
+    border-radius: 4px;
 }
 .checkout__bonus p { margin: 0; }
-.checkout__bonus-switch { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.checkout__bonus-switch { align-items: center; gap: 12px; cursor: pointer; }
+.checkout__bonus-switch svg { width: 24px; height: 24px; color: var(--Beige); }
 .checkout__bonus-switch input {
     appearance: none;
     flex: 0 0 36px;
     height: 20px;
     padding: 2px;
+    margin: 0;
     border: 1px solid var(--Warm);
     border-radius: 20px;
+    background: #fff;
     cursor: pointer;
 }
-.checkout__bonus-switch input::before {
+.section-checkout .checkout__bonus-switch input::before {
     content: '';
     display: block;
+    position: static;
     width: 14px;
     height: 14px;
+    border: 0;
     border-radius: 50%;
     background: var(--Beige);
+    box-shadow: none;
 }
 .checkout__bonus-switch input:checked { background: var(--Beige); }
-.checkout__bonus-switch input:checked::before { transform: translateX(16px); background: #fff; }
+.checkout__bonus-switch input:focus-visible { outline: 2px solid var(--Beige); outline-offset: 2px; }
+.checkout__bonus-switch input:checked::after,
+.checkout__bonus-switch input:focus-visible::after { content: none; }
+.section-checkout .checkout__bonus-switch input:checked::before { transform: translateX(16px); background: #fff; }
 @media (max-width: 767px) {
   .order-result.container { padding-inline: 16px; }
 }
@@ -369,11 +384,8 @@
 }
 
 
-.checkout__coupon-arrow { display: none; }
+.checkout__coupon-arrow { display: block; width: 16px; height: 16px; transform: rotate(-90deg); }
 @media (min-width: 1000px) {
-    .checkout__coupon .checkout__coupon-text { display: none; }
-    .checkout__coupon [data-coupon-apply] { width: 40px; padding-inline: 0; }
-    .checkout__coupon-arrow { display: block; width: 16px; height: 16px; transform: rotate(-90deg); }
     .order-result[data-order-result="payment-error"] .order-result__body { width: min(100%, 836px); }
     .order-result[data-order-result="payment-error"] .order-result__body > p:first-child { text-align: center; margin-top: 32px; }
     .order-result[data-order-result="payment-error"] .order-result__links { justify-content: center; }

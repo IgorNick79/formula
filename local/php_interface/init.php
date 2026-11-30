@@ -1,6 +1,7 @@
 <?
 require_once __DIR__ . "/password-recovery-limiter.php";
 require_once __DIR__ . "/checkout-bonus-preview.php";
+require_once __DIR__ . "/checkout-pickup.php";
 require_once __DIR__ . "/account-auth-navigation.php";
 AddEventHandler('main', 'OnBeforeProlog', [\FormulaBuketa\AccountAuthNavigation::class, 'redirectPublicNavigation']);
 AddEventHandler("main", "OnBeforeUserSendPassword", [\FormulaBuketa\PasswordRecoveryLimiter::class, "beforeSend"]);
