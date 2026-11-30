@@ -3612,25 +3612,17 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             var bonus = this.result.LOGICTIM_BONUS;
             var bonusBlock = this.orderBlockNode.querySelector('[data-checkout-bonus]');
             var authorized = bonusBlock.dataset.customerAuthorized === 'Y';
-            var balance = authorized && bonus ? Number(bonus.USER_BONUS) || 0 : 0;
-            var maximum = bonus ? Number(bonus.MAX_BONUS) : 0;
-            var canApply = balance > 0 && maximum > 0 && maximum >= (Number(bonus.MIN_BONUS) || 0);
+            var amount = Number(bonusBlock.dataset.bonusAmount);
+            var canApply = authorized && bonus && !bonus.FORMULA_FIXED_BONUS_REJECTED &&
+                Number(bonus.USER_BONUS) >= amount && Number(bonus.MAX_BONUS) >= amount &&
+                (Number(bonus.MIN_BONUS) || 0) <= amount;
             var toggle = bonusBlock.querySelector('[data-bonus-toggle]');
-            bonusBlock.hidden = bonusBlock.hasAttribute('data-preview-disabled');
-            if (bonusBlock.hidden || !canApply)
+            bonusBlock.hidden = bonusBlock.hasAttribute('data-preview-disabled') || !canApply;
+            if (bonusBlock.hidden)
                 this.bonusPreview = false;
-            var amount = canApply ? maximum : balance;
-            var word = {one: 'бонус', few: 'бонуса', many: 'бонусов', other: 'бонуса'}[new Intl.PluralRules('ru').select(amount)];
-            bonusBlock.querySelector('[data-bonus-label]').textContent = authorized
-                ? (canApply ? 'Списать ' : 'На балансе ') + amount.toLocaleString('ru-RU') + ' ' + word
-                : 'Списать баллы';
             toggle.checked = Boolean(this.bonusPreview);
             toggle.dataset.unavailable = canApply ? 'N' : 'Y';
             toggle.disabled = !canApply || Boolean(this.BXFormPosting || this.basketSyncPending);
-            var unavailable = bonusBlock.querySelector('[data-bonus-unavailable]');
-            unavailable.hidden = canApply;
-            unavailable.textContent = authorized ? 'Баллы недоступны для этого заказа.' : 'Доступно после входа в аккаунт.';
-            bonusBlock.querySelector('[data-bonus-preview-note]').hidden = !this.bonusPreview;
         },
 
         editTotalBlock: function () {
@@ -3644,9 +3636,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             this.renderCheckoutOffers();
             var bonus = this.result.LOGICTIM_BONUS;
             if (this.bonusPreview && bonus && Number(bonus.PAY_BONUS) > 0) {
-                var bonusRow = this.createSummaryRow('Бонусы', '− ' + bonus.PAY_BONUS_FORMATED, 'bonus');
-                bonusRow.setAttribute('aria-label', 'Бонусы, предварительный расчёт');
-                this.totalBlockNode.appendChild(bonusRow);
+                this.totalBlockNode.appendChild(this.createSummaryRow('Бонусы', '− ' + bonus.PAY_BONUS_FORMATED, 'bonus'));
             }
             if (total.FORMULA_COUPON_DISCOUNT_FORMATED)
                 this.totalBlockNode.appendChild(this.createSummaryRow('Промокод', '− ' + total.FORMULA_COUPON_DISCOUNT_FORMATED, 'coupon'));

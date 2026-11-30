@@ -320,14 +320,13 @@ if ($request->get('ORDER_ID') <> '') {
                 <h2 class="heading l checkout__basket-heading">Ваш заказ</h2>
                 <div class="cart-items" id="bx-soa-basket"></div>
                 <?php $showBonusPreview = true; // Set to false to hide the bonus preview for release. ?>
-                <div class="checkout__bonus" data-checkout-bonus data-customer-authorized="<?= $GLOBALS['USER']->IsAuthorized() ? 'Y' : 'N' ?>"<?= $showBonusPreview ? '' : ' data-preview-disabled hidden' ?>>
+                <div class="checkout__bonus" data-checkout-bonus data-bonus-amount="<?= FORMULA_CHECKOUT_BONUS_AMOUNT ?>"
+                     data-customer-authorized="<?= $GLOBALS['USER']->IsAuthorized() ? 'Y' : 'N' ?>"<?= $showBonusPreview ? '' : ' data-preview-disabled' ?> hidden>
                     <label class="checkout__bonus-switch flex space-between body s">
                         <svg class="icon" aria-hidden="true"><use href="#icon-flower"></use></svg>
-                        <span class="flex-grow" data-bonus-label>Списать баллы</span>
+                        <span class="flex-grow">Списать <?= number_format(FORMULA_CHECKOUT_BONUS_AMOUNT, 0, '', ' ') ?> баллов</span>
                         <input type="checkbox" role="switch" data-bonus-toggle disabled>
                     </label>
-                    <p class="body xs" data-bonus-unavailable hidden>Баллы недоступны для этого заказа.</p>
-                    <p class="body xs" data-bonus-preview-note hidden>Это предварительный расчёт. Выключите списание, чтобы оформить заказ.</p>
                 </div>
                 <div class="checkout__coupon-block" data-checkout-coupon>
                     <div data-coupon-entry>
