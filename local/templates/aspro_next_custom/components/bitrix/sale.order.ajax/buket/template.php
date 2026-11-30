@@ -327,13 +327,13 @@ if ($request->get('ORDER_ID') <> '') {
                                 <input id="checkout-coupon-code" type="text" class="input" data-coupon-input
                                     placeholder="Промокод" autocomplete="off" maxlength="255" aria-describedby="checkout-coupon-message">
                             </div>
-                            <button type="button" class="button beige" data-coupon-apply aria-label="Применить промокод">
+                            <button type="button" data-coupon-apply aria-label="Применить промокод">
                                 <svg class="icon s checkout__coupon-arrow" aria-hidden="true"><use href="#arr-down"></use></svg>
                             </button>
                         </div>
-                        <p id="checkout-coupon-message" class="body xs" data-coupon-message role="status" hidden></p>
                     </div>
                     <ul class="body s" data-coupon-list hidden></ul>
+                    <p id="checkout-coupon-message" class="body xs" data-coupon-message role="status" hidden></p>
                 </div>
                 <?php $showBonusPreview = true; // Set to false to hide the bonus preview for release. ?>
                 <div class="checkout__bonus" data-checkout-bonus<?= $showBonusPreview ? '' : ' data-preview-disabled' ?> hidden>
@@ -358,6 +358,7 @@ if ($request->get('ORDER_ID') <> '') {
                         <button type="button" class="und" data-summary-retry>Пересчитать заказ</button>
                     </div>
                     <button type="button" class="button xl btn-order-save" data-save-button="true">Перейти к оплате</button>
+                    <button type="button" class="button xl" data-bonus-continue hidden>Продолжить без баллов</button>
                 </div>
                 <ul class="payment checkout__payment-marks" aria-hidden="true">
                     <?php foreach (['mir', 'yookassa', 'alpha', 'sber', 'yandex'] as $paymentMark): ?>

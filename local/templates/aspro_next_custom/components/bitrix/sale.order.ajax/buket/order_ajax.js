@@ -521,10 +521,15 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
         updateOrderSaveState: function () {
             var block = this.orderSaveBlockNode;
             var offer = this.orderBlockNode.querySelector('[data-checkout-offer]');
-            block.querySelector('[data-save-button]').disabled = Boolean(this.isCheckoutUpdating() || (offer && !offer.checked));
+            var save = block.querySelector('[data-save-button]');
+            var continueWithoutBonus = block.querySelector('[data-bonus-continue]');
+            var busy = Boolean(this.BXFormPosting || this.basketSyncPending);
+            save.hidden = Boolean(this.bonusPreview);
+            save.disabled = Boolean(this.isCheckoutUpdating() || (offer && !offer.checked));
+            continueWithoutBonus.hidden = !this.bonusPreview || Boolean(this.orderResultUnknown);
+            continueWithoutBonus.disabled = busy;
             block.querySelector('[data-summary-error]').hidden = !this.summaryRefreshFailed || Boolean(this.basketSyncPending);
             block.querySelector('[data-summary-retry]').disabled = this.BXFormPosting;
-            var busy = Boolean(this.BXFormPosting || this.basketSyncPending);
             this.orderBlockNode.querySelectorAll('[data-coupon-apply], [data-coupon-remove], [data-bonus-toggle]').forEach(function (control) {
                 control.disabled = busy || control.dataset.unavailable === 'Y';
             });
@@ -3596,7 +3601,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             var invalid = Boolean(messageText && !pending);
             couponBlock.toggleAttribute('data-invalid', invalid);
             input.setAttribute('aria-invalid', String(invalid));
-            couponBlock.querySelector('[data-coupon-entry]').hidden = Boolean(applied.length && !messageText);
+            couponBlock.querySelector('[data-coupon-entry]').hidden = Boolean(applied.length);
             list.hidden = !applied.length;
             message.textContent = messageText;
             message.hidden = !messageText;
@@ -3636,8 +3641,10 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             this.totalBlockNode.appendChild(this.createSummaryRow('Товары', total.PRICE_WITHOUT_DISCOUNT || total.ORDER_PRICE_FORMATED, 'products'));
             this.totalBlockNode.appendChild(this.createSummaryRow('Доставка', total.DELIVERY_PRICE_FORMATED, 'delivery'));
 
-            this.renderCheckoutOffers();
             var bonus = this.result.LOGICTIM_BONUS;
+            if (this.bonusPreview && !(bonus && Number(bonus.PAY_BONUS) > 0))
+                this.bonusPreview = false;
+            this.renderCheckoutOffers();
             if (this.bonusPreview && bonus && Number(bonus.PAY_BONUS) > 0) {
                 this.totalBlockNode.appendChild(this.createSummaryRow('Бонусы', '− ' + bonus.PAY_BONUS_FORMATED, 'bonus'));
             }
@@ -5705,11 +5712,33 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             if (!date)
                 return;
             var now = new Date();
-            var selectedDate = date.value || this.deliveryDateString(now);
+            var today = this.deliveryDateString(now);
             var delivery = this.orderBlockNode.querySelector('[name="DELIVERY_ID"]:checked');
             var deliveryId = delivery ? delivery.value : '';
+            var dates = Array.from(this.deliveryBlockNode.querySelectorAll('[data-delivery-date]'));
+            var selects = Array.from(this.deliveryBlockNode.querySelectorAll('select[data-buket-time]'));
+            var hasTime = function (value) {
+                return selects.every(function (select) {
+                    return Array.from(select.options).some(function (option) {
+                        return this.isDeliveryTimeAvailable(select.name, option.value, value, now, deliveryId);
+                    }, this);
+                }, this);
+            }.bind(this);
+            var todayAvailable = hasTime(today);
+            dates.forEach(function (button) {
+                button.parentNode.hidden = button.dataset.deliveryDate === today && !todayAvailable;
+            });
+            if (!dates.some(function (button) {
+                return !button.parentNode.hidden && button.dataset.deliveryDate === date.value;
+            })) {
+                var next = dates.find(function (button) {
+                    return !button.parentNode.hidden && hasTime(button.dataset.deliveryDate);
+                }) || dates.find(function (button) { return !button.parentNode.hidden; });
+                date.value = next ? next.dataset.deliveryDate : '';
+            }
+            var selectedDate = date.value || today;
             var controls = {};
-            this.deliveryBlockNode.querySelectorAll('select[data-buket-time]').forEach(function (select) {
+            selects.forEach(function (select) {
                 var available = Array.from(select.options).filter(function (option) {
                     option.disabled = !this.isDeliveryTimeAvailable(select.name, option.value, selectedDate, now, deliveryId);
                     return !option.disabled;
@@ -5719,7 +5748,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 controls[select.name] = {select: select, available: available};
             }, this);
             this.renderDeliveryTimes(controls);
-            this.orderBlockNode.querySelectorAll('[data-delivery-date]').forEach(function (button) {
+            dates.forEach(function (button) {
                 var active = button.dataset.deliveryDate === date.value;
                 button.setAttribute('aria-pressed', String(active));
                 button.parentNode.classList.toggle('active', active);
@@ -5967,7 +5996,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                     attrs: {'data-time-list': 'available', 'aria-label': 'Доступное время доставки'}
                 });
                 timeOptions.append(this.createDeliveryRail(list, 'time-interval'), BX.create('P', {
-                    props: {className: 'body s', hidden: true},
+                    props: {className: 'body s checkout__no-delivery-times', hidden: true},
                     text: 'На эту дату доступного времени нет. Выберите другую дату.'
                 }));
             }
@@ -8989,10 +9018,16 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 this.renderCheckoutOffers();
                 this.sendRequest('removeCoupon', remove.dataset.couponRemove);
             }.bind(this));
-            this.orderBlockNode.querySelector('[data-bonus-toggle]').addEventListener('change', function (event) {
-                this.bonusPreview = event.target.checked;
+            var updateBonusPreview = function (enabled) {
+                this.bonusPreview = enabled;
                 this.sendRequest('refreshOrderAjax');
-            }.bind(this));
+            }.bind(this);
+            this.orderBlockNode.querySelector('[data-bonus-toggle]').addEventListener('change', function (event) {
+                updateBonusPreview(event.target.checked);
+            });
+            this.orderSaveBlockNode.querySelector('[data-bonus-continue]').addEventListener('click', function () {
+                updateBonusPreview(false);
+            });
             BX.bind(this.orderBlockNode.querySelector('[data-checkout-offer]'), 'change', BX.proxy(this.updateOrderSaveState, this));
             this.updateOrderSaveState();
 

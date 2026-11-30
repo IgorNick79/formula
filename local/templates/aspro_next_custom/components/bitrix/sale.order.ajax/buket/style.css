@@ -727,7 +727,7 @@ margin-bottom: 10px;
   min-width: 0;
 }
 
-.section-checkout aside.cart-panel .btn-order-save {
+.section-checkout aside.cart-panel :is(.btn-order-save, [data-bonus-continue]) {
   background: var(--Beige);
   color: #fff;
 }
@@ -895,11 +895,15 @@ margin-bottom: 10px;
 .section-checkout .checkout__summary-prices { flex-wrap: wrap; justify-content: flex-end; }
 .section-checkout .checkout__summary-prices > * { white-space: nowrap; }
 
-.section-checkout #bx-soa-orderSave [data-save-button] {
+.section-checkout #bx-soa-orderSave :is([data-save-button], [data-bonus-continue]) {
     width: 100%;
 }
 
-.section-checkout #bx-soa-orderSave [data-save-button]:disabled {
+.section-checkout #bx-soa-orderSave :is([data-save-button], [data-bonus-continue])[hidden] {
+    display: none;
+}
+
+.section-checkout #bx-soa-orderSave :is([data-save-button], [data-bonus-continue]):disabled {
     background: #eaeaea;
     color: #717171;
     cursor: not-allowed;
@@ -936,6 +940,7 @@ margin-bottom: 10px;
 .section-checkout .date-interval li .heading { padding: 0; }
 .section-checkout .date-interval { height: 80px; margin-block: 0 16px; }
 .section-checkout .date-interval li { width: 80px; }
+.section-checkout .date-interval li[hidden] { display: none; }
 .section-checkout .date-interval li button {
     display: grid;
     place-content: center;
@@ -990,7 +995,7 @@ margin-bottom: 10px;
 .section-checkout .checkout__coupon-block :is([data-coupon-apply], .checkout__coupon-arrow) { margin: 0; }
 .section-checkout .checkout__consent:not(:empty) { margin-top: 24px; }
 .section-checkout .checkout__consent .order-custom__inputCheckbox { margin: 0; }
-.section-checkout aside.cart-panel .btn-order-save { margin: 24px 0; }
+.section-checkout aside.cart-panel :is(.btn-order-save, [data-bonus-continue]) { margin: 24px 0; }
 .section-checkout [data-checkout-consent] label.checkbox {
     display: flex;
     flex-wrap: nowrap;
@@ -1099,6 +1104,7 @@ margin-bottom: 10px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
 }
+.section-checkout .checkout__no-delivery-times { margin: 16px 0 0; }
 .section-checkout .checkout__time-rail {
     contain: inline-size;
     max-inline-size: 100%;
