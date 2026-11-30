@@ -254,8 +254,6 @@ $APPLICATION->SetAdditionalCSS('https://netdna.bootstrapcdn.com/font-awesome/3.2
 $APPLICATION->SetAdditionalCSS($templateFolder . '/style.css', true);
 $APPLICATION->SetAdditionalCSS($templateFolder . '/style2.css', true);
 $this->addExternalJs($templateFolder . '/order_ajax.js');
-$this->addExternalJs($templateFolder . '/bootstrap-datepicker.js');
-$this->addExternalJs($templateFolder . '/bootstrap-datepicker.ru.js');
 \Bitrix\Sale\PropertyValueCollection::initJs();
 $this->addExternalJs($templateFolder . '/script.js');
 
@@ -322,21 +320,28 @@ if ($request->get('ORDER_ID') <> '') {
                 <h2 class="heading l checkout__basket-heading">Ваш заказ</h2>
                 <div class="cart-items" id="bx-soa-basket"></div>
                 <div class="checkout__coupon-block" data-checkout-coupon>
-                    <div class="flex round-clip md promocode checkout__coupon">
-                        <div class="flex-grow inputbox"><input type="text" class="input body m" data-coupon-input
-                            aria-label="Промокод" placeholder="Промокод" autocomplete="off" maxlength="255"></div>
-                        <button type="button" class="button white" data-coupon-apply aria-label="Применить промокод"><svg class="icon s checkout__coupon-arrow" aria-hidden="true"><use href="#arr-down"></use></svg></button>
-                    </div>
-                    <p class="body s" data-coupon-message role="status" hidden></p>
-                    <ul class="body s" data-coupon-list></ul>
+                    <details class="checkout__coupon-entry" data-coupon-entry>
+                        <summary class="ui m und">Промокод</summary>
+                        <div class="flex checkout__coupon">
+                            <div class="flex-grow inputbox">
+                                <input id="checkout-coupon-code" type="text" class="input body m" data-coupon-input
+                                    placeholder="Промокод" autocomplete="off" maxlength="255">
+                                <label class="form-label" for="checkout-coupon-code">Промокод</label>
+                            </div>
+                            <button type="button" data-coupon-apply aria-label="Применить промокод"><svg class="icon s checkout__coupon-arrow" aria-hidden="true"><use href="#arr-down"></use></svg></button>
+                        </div>
+                        <p class="body s" data-coupon-message role="status" hidden></p>
+                    </details>
+                    <ul class="body s" data-coupon-list hidden></ul>
                 </div>
                 <?php $showBonusPreview = true; // Set to false to hide the bonus preview for release. ?>
                 <div class="checkout__bonus" data-checkout-bonus<?= $showBonusPreview ? '' : ' data-preview-disabled' ?> hidden>
                     <label class="checkout__bonus-switch flex space-between body s">
                         <svg class="icon" aria-hidden="true"><use href="#icon-flower"></use></svg>
-                        <span class="flex-grow">Списать <span data-bonus-balance></span> бонусов</span>
+                        <span class="flex-grow" data-bonus-label></span>
                         <input type="checkbox" role="switch" data-bonus-toggle>
                     </label>
+                    <p class="body xs" data-bonus-unavailable hidden>Баллы недоступны для этого заказа.</p>
                     <p class="body xs" data-bonus-preview-note hidden>Это предварительный расчёт. Выключите списание, чтобы оформить заказ.</p>
                 </div>
                 <div class="block-total flex-column" id="bx-soa-total"></div>

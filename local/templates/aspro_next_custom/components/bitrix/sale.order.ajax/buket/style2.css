@@ -291,33 +291,45 @@
 }
 .checkout__coupon {
     align-items: center;
+    gap: 8px;
 }
-.section-checkout aside.cart-panel .checkout__coupon.promocode {
-    margin: 0;
-    padding: 16px 24px;
-}
+.checkout__coupon-entry { min-height: 51px; padding-block: 16px; }
+.checkout__coupon-entry > summary { cursor: pointer; }
+.checkout__coupon-entry > summary::marker { content: ''; }
+.checkout__coupon-entry > summary::-webkit-details-marker { display: none; }
+.checkout__coupon-entry[open] { min-height: 65px; }
+.checkout__coupon-entry[open] > summary { position: absolute; clip-path: inset(50%); }
 .checkout__coupon .input { width: 100%; }
 .section-checkout .checkout__coupon .input::placeholder { opacity: 1; }
 .section-checkout .checkout__coupon .input:focus {
     outline: 0;
     border-bottom-color: var(--Beige);
 }
-.checkout__coupon .inputbox { min-width: 0; }
+.checkout__coupon .flex-grow { min-width: 0; }
+.section-checkout .checkout__coupon .form-label {
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    pointer-events: none;
+}
 .section-checkout aside.cart-panel .checkout__coupon [data-coupon-apply] {
     display: grid;
     place-items: center;
-    flex: 0 0 32px;
-    width: 32px;
-    height: 32px;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     margin: 0;
-    background: #fff;
+    border: 0;
+    background: transparent;
     color: var(--Black);
 }
 .checkout__coupon [data-coupon-apply]:disabled { opacity: .55; }
 .checkout__coupon-block :is([data-coupon-message], [data-coupon-list]) { margin: 8px 0 0; overflow-wrap: anywhere; }
 .checkout__coupon-block [data-coupon-list] { list-style: none; padding: 0; }
-.checkout__coupon-block li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.checkout__coupon-block li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-block: 8px; }
+.checkout__coupon-block li button { border: 0; background: none; color: inherit; padding: 0; }
 .checkout__bonus:not([hidden]) {
     display: grid;
     gap: 8px;
