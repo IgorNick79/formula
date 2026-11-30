@@ -271,7 +271,7 @@ if ($request->get('ORDER_ID') <> '') {
         <div id="bx-soa-order"></div>
     <section class="section-head checkout-page-head">
         <div class="container">
-            <a class="back ui m beige" href="<?=htmlspecialcharsbx($arParams['PATH_TO_BASKET'])?>">вернуться в корзину</a>
+            <a class="back ui m beige" href="/" data-checkout-back>Вернуться назад</a>
             <h1 class="display page">Оформление заказа</h1>
         </div>
     </section>

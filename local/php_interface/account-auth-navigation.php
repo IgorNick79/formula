@@ -4,19 +4,77 @@ namespace FormulaBuketa;
 
 final class AccountAuthNavigation
 {
-    public static function redirectGuest(): void
+    public static function redirectPublicNavigation(): void
     {
         global $USER;
 
-        if ($USER->IsAuthorized() || !in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)
-            || ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET'
+            || strcasecmp($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '', 'XMLHttpRequest') === 0
+            || in_array(strtolower((string)(is_scalar($_GET['ajax'] ?? null) ? $_GET['ajax'] : '')), ['y', 'yes', '1'], true)) {
             return;
         }
 
-        $target = self::accountPath($_SERVER['REQUEST_URI'] ?? null);
-        if ($target !== null) {
-            LocalRedirect(SITE_DIR . '?' . http_build_query(['account_return' => $target], '', '&', PHP_QUERY_RFC3986));
+        $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+        $path = rtrim((string)parse_url($requestUri, PHP_URL_PATH), '/') . '/';
+        if ($path === SITE_DIR . 'basket/' && $_GET === []) {
+            LocalRedirect(SITE_DIR . '?basket_panel=1');
         }
+
+        $mode = self::authMode($path);
+        if ($mode !== null && ($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '') !== 'iframe'
+            && self::isPublicAuthRequest($mode)) {
+            if ($USER->IsAuthorized()) {
+                LocalRedirect(SITE_DIR);
+            }
+            $target = self::accountPath($_GET['backurl'] ?? null);
+            $params = ['auth_popup' => $mode];
+            if ($target !== null) {
+                $params['account_return'] = $target;
+            }
+            LocalRedirect(SITE_DIR . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986));
+        }
+
+        $target = !$USER->IsAuthorized() ? self::accountPath($requestUri) : null;
+        if ($target !== null) {
+            LocalRedirect(SITE_DIR . '?' . http_build_query(['auth_popup' => 'login', 'account_return' => $target], '', '&', PHP_QUERY_RFC3986));
+        }
+    }
+
+    public static function homePopupMode(): ?string
+    {
+        if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== SITE_DIR) {
+            return null;
+        }
+
+        $mode = $_GET['auth_popup'] ?? null;
+        return in_array($mode, ['login', 'registration', 'recovery'], true) ? $mode : null;
+    }
+
+    private static function authMode(string $path): ?string
+    {
+        return match ($path) {
+            SITE_DIR . 'auth/' => 'login',
+            SITE_DIR . 'auth/registration/' => 'registration',
+            SITE_DIR . 'auth/forgot-password/' => 'recovery',
+            default => null,
+        };
+    }
+
+    private static function isPublicAuthRequest(string $mode): bool
+    {
+        $action = ['registration' => 'register', 'recovery' => 'forgot_password'][$mode] ?? null;
+        foreach ($_GET as $name => $value) {
+            if ($name === $action && is_string($value) && strcasecmp($value, 'yes') === 0) {
+                continue;
+            }
+            if ($name === 'backurl' && ($value === SITE_DIR . 'auth/' || self::accountPath($value) !== null)) {
+                continue;
+            }
+
+            // POST continuations, callback parameters, tokens and the embedded form stay on Bitrix routes.
+            return false;
+        }
+        return true;
     }
 
     public static function homeReturnTarget(): ?string

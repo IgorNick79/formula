@@ -12,7 +12,7 @@ $frame->setBrowserStorage(true);
 <?if(!$USER->IsAuthorized()):?>
 	<div class="module-enter no-have-user">
 		<!--noindex-->
-			<a class="avtorization-call icon" rel="nofollow" href="<?=SITE_DIR;?>auth/"><span><?=GetMessage("AUTH_LOGIN_ENTER");?></span></a>
+			<a class="avtorization-call icon" rel="nofollow" href="<?=SITE_DIR;?>auth/" data-auth-open="login"><span><?=GetMessage("AUTH_LOGIN_ENTER");?></span></a>
 			<a class="register" rel="nofollow" href="<?=$arParams["REGISTER_URL"];?>"><span><?=GetMessage("AUTH_LOGIN_REGISTER");?></span></a>
 		<!--/noindex-->
 	</div>

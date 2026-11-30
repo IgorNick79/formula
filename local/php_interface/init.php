@@ -2,8 +2,10 @@
 require_once __DIR__ . "/password-recovery-limiter.php";
 require_once __DIR__ . "/checkout-bonus-preview.php";
 require_once __DIR__ . "/account-auth-navigation.php";
-AddEventHandler('main', 'OnBeforeProlog', [\FormulaBuketa\AccountAuthNavigation::class, 'redirectGuest']);
+AddEventHandler('main', 'OnBeforeProlog', [\FormulaBuketa\AccountAuthNavigation::class, 'redirectPublicNavigation']);
 AddEventHandler("main", "OnBeforeUserSendPassword", [\FormulaBuketa\PasswordRecoveryLimiter::class, "beforeSend"]);
+
+include_once($_SERVER["DOCUMENT_ROOT"]."/bitrix/modules/wsrubi.smtp/classes/general/wsrubismtp.php");
 
 // Local OSPanel compatibility for the legacy CrossSales query.
 if (strcasecmp(str_replace('\\', '/', __DIR__), 'C:/OSPanel_new/home/formula.local/www/local/php_interface') === 0) {

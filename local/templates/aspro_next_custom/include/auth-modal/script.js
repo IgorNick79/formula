@@ -12,6 +12,12 @@
     const status = dialog.querySelector('[role=status]');
     const close = dialog.querySelector('.auth-modal-close');
     const authUrl = new URL(dialog.dataset.authUrl, location.origin);
+    const paths = {login: '', registration: 'registration/', recovery: 'forgot-password/'};
+    const isAuthRoute = url => url.origin === authUrl.origin && url.pathname.startsWith(authUrl.pathname);
+    const embeddedUrl = url => {
+        url.searchParams.set('auth_frame', '1');
+        return url.href;
+    };
     let opener;
     let returnUrl;
     const wiredDocuments = new WeakSet();
@@ -33,25 +39,29 @@
         const link = event.target.closest('a[data-auth-open]');
         if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
         event.preventDefault();
-        openLogin(link.href, link);
+        const url = new URL(link.href);
+        const mode = link.dataset.authOpen || 'login';
+        openAuth(mode, isAuthRoute(url) ? null : link.href, link);
     });
 
-    function openLogin(target, trigger) {
-        if (dialog.open) return;
+    function openAuth(mode, target, trigger) {
+        if (dialog.open || !Object.hasOwn(paths, mode)) return;
         returnUrl = target;
         opener = trigger;
-        dialog.dataset.mode = 'login';
+        dialog.dataset.mode = mode === 'registration' ? 'registration' : 'login';
         busy(true);
         dialog.showModal();
         if (!photo.hasAttribute('src')) photo.src = photo.dataset.authPhotoUrl;
-        frame.src = authUrl.href;
+        frame.src = embeddedUrl(new URL(paths[mode], authUrl));
     }
 
-    if (dialog.dataset.accountReturn) {
+    if (dialog.dataset.autoMode) {
         const homeUrl = new URL(location.href);
         homeUrl.searchParams.delete('account_return');
+        homeUrl.searchParams.delete('auth_popup');
+        homeUrl.searchParams.delete('basket_panel');
         history.replaceState(history.state, '', homeUrl);
-        openLogin(dialog.dataset.accountReturn);
+        openAuth(dialog.dataset.autoMode, dialog.dataset.accountReturn);
     }
 
     frame.addEventListener('load', () => {
@@ -64,8 +74,13 @@
         const url = new URL(doc.URL);
         if (url.origin !== location.origin) return;
         if (!url.pathname.startsWith(authUrl.pathname)) {
-            if (url.pathname.startsWith('/personal/')) location.assign(returnUrl);
-            else busy(false);
+            if (url.pathname.startsWith('/personal/')) {
+                const target = returnUrl || url.href;
+                dialog.close();
+                location.assign(target);
+            } else {
+                busy(false);
+            }
             return;
         }
 
@@ -98,7 +113,7 @@
             links.className = 'auth-modal-links';
             const action = doc.createElement('a');
             action.className = 'link-slide underline';
-            action.href = page ? authUrl.href : new URL('registration/', authUrl).href;
+            action.href = embeddedUrl(new URL(page ? paths.login : paths.registration, authUrl));
             const caption = doc.createElement('span');
             caption.textContent = page ? 'Войти' : 'Зарегистрироваться в один клик';
             if (!page || register) {
@@ -144,6 +159,10 @@
         main.querySelectorAll('form :is(input, button)[type="submit"]').forEach(button => {
             button.classList.remove('btn', 'btn-default', 'bold', 'short', 'vbig_btn', 'wides');
             button.classList.add('button', 'beige', 'l', 'auth-submit');
+        });
+        main.querySelectorAll('a[href]').forEach(link => {
+            const target = new URL(link.href, doc.URL);
+            if (isAuthRoute(target)) link.href = embeddedUrl(target);
         });
         main.querySelectorAll('a.forgot, .licence_block a').forEach(link => {
             link.classList.add('link-slide', 'underline');

@@ -773,6 +773,34 @@ $(function () {
     }
 
     $(function () {
+        var url = new URL(window.location.href);
+        if (url.pathname === '/' && url.searchParams.get('basket_panel') === '1') {
+            url.searchParams.delete('basket_panel');
+            window.history.replaceState(window.history.state, '', url);
+            open();
+        }
+        var checkoutBack = document.querySelector('[data-checkout-back]');
+        if (checkoutBack) {
+            var previous = window.history.state?.checkoutReturn || document.referrer;
+            if (previous) {
+                try {
+                    var target = new URL(previous, window.location.origin);
+                    var route = decodeURIComponent(target.pathname);
+                    var technical = /^\/(?:order|basket|auth|ajax|bitrix|local|_site|upload)(?:\/|$)/i;
+                    var stateAction = [...target.searchParams.keys()].some(function (key) {
+                        return /^(?:action|logout|sessid|copy_order|del_id|ajax|soa-action)$/i.test(key);
+                    });
+                    if (target.origin === window.location.origin && !technical.test(route)
+                        && !/\.php(?:\/|$)/i.test(route) && !/[\x00-\x20\\]/.test(route)
+                        && !route.startsWith('//') && !stateAction) {
+                        checkoutBack.href = target.href;
+                        window.history.replaceState({...window.history.state, checkoutReturn: target.href}, '');
+                    }
+                } catch (_) {
+                    // Keep the link to the homepage if the previous URL is unavailable.
+                }
+            }
+        }
         if (document.getElementById('formula-basket-empty')) {
             setBasketCount(0);
         } else if (document.getElementById('basket-root')) {
@@ -830,7 +858,7 @@ $(function () {
             BX.onCustomEvent('OnBasketChange', [{source: 'cart-panel'}]);
             if (checkout && result.IS_EMPTY) {
                 redirecting = true;
-                window.location.assign(checkout.params.PATH_TO_BASKET || '/basket/');
+                window.location.assign('/?basket_panel=1');
             } else if (document.getElementById('basket-root') || document.getElementById('formula-basket-empty')) {
                 redirecting = true;
                 window.location.reload();

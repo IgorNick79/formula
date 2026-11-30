@@ -125,7 +125,7 @@ foreach ($arResult['PAYMENT'] ?? [] as $payment) {
                 <svg class="icon" aria-hidden="true"><use href="#icon-flower"></use></svg>
                 <p class="heading s">Личный кабинет</p>
                 <p class="body s">Зарегистрируйтесь, чтобы пользоваться личным кабинетом.</p>
-                <a href="<?= SITE_DIR ?>auth/registration/" class="button beige">Завершить регистрацию</a>
+                <a href="<?= SITE_DIR ?>auth/registration/" data-auth-open="registration" class="button beige">Завершить регистрацию</a>
             </div>
         <?php endif; ?>
         <?php if ($paymentFailed) require __DIR__ . '/result-support.php'; ?>
