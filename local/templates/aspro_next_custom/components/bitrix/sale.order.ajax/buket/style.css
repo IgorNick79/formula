@@ -885,6 +885,15 @@ margin-bottom: 10px;
 .section-checkout #bx-soa-total .total {
     padding: 8px 0 12px;
 }
+.section-checkout #bx-soa-total :is([data-summary-row="bonus"], [data-summary-row="coupon"]) {
+    color: var(--Beige);
+    font-weight: 700;
+}
+.section-checkout #bx-soa-total :is([data-summary-row="bonus"], [data-summary-row="coupon"]) .body {
+    font-weight: inherit;
+}
+.section-checkout .checkout__summary-prices { flex-wrap: wrap; justify-content: flex-end; }
+.section-checkout .checkout__summary-prices > * { white-space: nowrap; }
 
 .section-checkout #bx-soa-orderSave [data-save-button] {
     width: 100%;
@@ -995,8 +1004,12 @@ margin-bottom: 10px;
 .section-checkout .checkout__delivery-list :is(.checkout__tariffs, .radio-item[hidden])[hidden] { display: none; }
 .section-checkout .checkout__tariffs { padding-inline-start: 24px; margin-top: 16px; }
 .section-checkout .checkout__tariffs > label:first-child { padding-top: 16px; }
-.section-checkout .checkout__tariffs > label:has(+ .order-custom__getTimeSelector) { border-bottom: 0; padding-bottom: 0; }
+.section-checkout #bx-soa-delivery .checkout__tariffs > .radio-item:has(+ .order-custom__getTimeSelector) {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
 .section-checkout .checkout__tariffs > .order-custom__getTimeSelector { border-bottom: 1px solid var(--Warm); padding-bottom: 12px; }
+.section-checkout #bx-soa-delivery .checkout__tariffs > :last-child { border-bottom: 0; }
 .section-checkout .checkout__customer-field > .inputbox { margin-bottom: 0; }
 .section-checkout .checkout__customer-field:has(input[type=checkbox]) { margin-block: 20px 0; }
 .section-checkout .checkout__customer-field:has(input[type=checkbox]) .checkbox { color: inherit; font: inherit; }
@@ -1031,7 +1044,6 @@ margin-bottom: 10px;
 }
 .section-checkout #bx-soa-paysystem .radio-item { gap: 8px 16px; flex-wrap: wrap; }
 .section-checkout #bx-soa-paysystem .radio-item .payment { margin-inline-start: auto; }
-.section-checkout #bx-soa-basket [data-basket-qty] { display: grid; place-items: center; }
 
 @media (max-width: 1320px) {
     .section-checkout { --checkout-gap: 48px; }
@@ -1137,14 +1149,17 @@ margin-bottom: 10px;
 .section-checkout #bx-soa-region .bx-ui-sls-clear svg { pointer-events: none; }
 .section-checkout #bx-soa-comment .order-custom__stepTitle { display: none; }
 .section-checkout .checkout__content > #bx-soa-comment:not(:empty) { margin-top: 0; }
+.section-checkout #bx-soa-pickup:not(:empty) ~ #bx-soa-comment:not(:empty) { margin-top: 24px; }
 .section-checkout :is(.checkout__time-rail, .order-custom__inputDate, [data-property-id-row="21"])[hidden] { display: none; }
 .section-checkout .checkout__pickup label.radio { width: 100%; }
 .section-checkout [hidden]:is(#bx-soa-region, [data-property-id-row="7"]) { display: none; }
 .section-checkout #bx-soa-basket [data-basket-qty] {
+    display: grid;
+    place-items: center;
+    width: 24px;
     height: 24px;
     align-self: center;
-    padding: 0;
-    line-height: 1;
+    line-height: 24px;
 }
 .section-checkout #bx-soa-basket .im > a { display: block; height: 100%; }
 .section-checkout .checkout__customer + .checkout__customer .checkout__customer-field:has(input[type=checkbox]) {

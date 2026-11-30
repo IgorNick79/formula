@@ -684,7 +684,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                                 this.finishOrderRefresh(true);
                             } else if (typeof result === 'string') {
                                 // Scalar responses contain no totals or coupon list. Read the session state again.
-                                this.couponFeedback = action === 'enterCoupon' ? 'Проверьте промокод.' : '';
+                                this.couponFeedback = action === 'enterCoupon' ? 'Промокод не найден или срок действия истёк' : '';
                                 this.endLoader();
                                 this.sendRequest('refreshOrderAjax');
                             } else {
@@ -3549,16 +3549,23 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
 
 
-        createSummaryRow: function (label, value, kind) {
+        createSummaryRow: function (label, value, kind, originalValue) {
+            var amount = BX.create('DIV', {
+                props: {className: kind === 'total' ? 'data price-s' : 'body s'},
+                html: value
+            });
+            if (originalValue) {
+                amount = BX.create('DIV', {props: {className: 'flex center checkout__summary-prices'}, children: [
+                    BX.create('SPAN', {props: {className: 'body s muted'}, html: originalValue}),
+                    amount
+                ]});
+            }
             return BX.create('DIV', {
-                props: {className: 'item flex space-between' + (kind === 'discount' ? ' beige' : kind === 'total' ? ' total' : '')},
+                props: {className: 'item flex space-between' + (kind === 'total' ? ' total' : '')},
                 attrs: {'data-summary-row': kind},
                 children: [
                     BX.create('DIV', {props: {className: 'label strong'}, text: label}),
-                    BX.create('DIV', {
-                        props: {className: kind === 'total' ? 'data price-s' : 'body s'},
-                        html: value
-                    })
+                    amount
                 ]
             });
         },
@@ -3568,49 +3575,61 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             var message = couponBlock.querySelector('[data-coupon-message]');
             var list = couponBlock.querySelector('[data-coupon-list]');
             var coupons = this.result.COUPON_LIST || [];
-            var applied = coupons.some(function (coupon) { return coupon.JS_STATUS === 'APPLIED'; });
-            couponBlock.querySelector('[data-coupon-entry]').hidden = applied && !this.couponFeedback;
-            list.hidden = !coupons.length;
-            message.textContent = this.couponFeedback || '';
-            message.hidden = !message.textContent;
+            var input = couponBlock.querySelector('[data-coupon-input]');
+            var current = this.couponAttempt && coupons.find(function (coupon) {
+                return coupon.COUPON.toLowerCase() === this.couponAttempt.toLowerCase();
+            }, this);
+            var applied = coupons.filter(function (coupon) { return coupon.JS_STATUS === 'APPLIED'; });
+            var messageText = this.couponFeedback || '';
+            var pending = messageText === 'Проверяем промокод…' || messageText === 'Удаляем промокод…';
+            if (!pending && current && current.JS_STATUS !== 'APPLIED') {
+                messageText = current.JS_STATUS === 'ENTERED' ? 'Промокод не применим к текущей корзине'
+                    : 'Промокод не найден или срок действия истёк';
+            }
+            var invalid = Boolean(messageText && !pending);
+            couponBlock.toggleAttribute('data-invalid', invalid);
+            input.setAttribute('aria-invalid', String(invalid));
+            couponBlock.querySelector('[data-coupon-entry]').hidden = Boolean(applied.length && !messageText);
+            list.hidden = !applied.length;
+            message.textContent = messageText;
+            message.hidden = !messageText;
             BX.cleanNode(list);
-            coupons.forEach(function (coupon) {
-                var status = coupon.JS_STATUS;
-                var description = status === 'APPLIED' ? 'Промокод применён'
-                    : status === 'ENTERED' ? 'Промокод не применим к текущей корзине'
-                    : coupon.JS_CHECK_CODE || 'Промокод недействителен';
+            applied.forEach(function (coupon) {
                 list.appendChild(BX.create('LI', {children: [
-                    BX.create('SPAN', {text: coupon.COUPON + ' · ' + description}),
+                    BX.create('P', {text: 'Промокод ' + coupon.COUPON + ' применён'}),
                     BX.create('BUTTON', {
-                        attrs: {type: 'button', 'data-coupon-remove': coupon.COUPON, className: 'und'},
-                        text: 'Удалить'
+                        attrs: {type: 'button', 'data-coupon-remove': coupon.COUPON, className: 'link-slide underline dashed',
+                            'aria-label': 'Убрать промокод ' + coupon.COUPON},
+                        text: 'убрать'
                     })
                 ]}));
             });
-            if (this.couponAttempt && coupons.some(function (coupon) {
-                return coupon.COUPON.toLowerCase() === this.couponAttempt.toLowerCase();
-            }, this)) {
-                couponBlock.querySelector('[data-coupon-input]').value = '';
+            if (current && current.JS_STATUS === 'APPLIED') {
+                input.value = '';
                 this.couponAttempt = '';
             }
 
             var bonus = this.result.LOGICTIM_BONUS;
             var bonusBlock = this.orderBlockNode.querySelector('[data-checkout-bonus]');
-            var balance = bonus ? Number(bonus.USER_BONUS) : 0;
+            var authorized = bonusBlock.dataset.customerAuthorized === 'Y';
+            var balance = authorized && bonus ? Number(bonus.USER_BONUS) || 0 : 0;
             var maximum = bonus ? Number(bonus.MAX_BONUS) : 0;
-            var canApply = maximum > 0 && maximum >= (Number(bonus.MIN_BONUS) || 0);
+            var canApply = balance > 0 && maximum > 0 && maximum >= (Number(bonus.MIN_BONUS) || 0);
             var toggle = bonusBlock.querySelector('[data-bonus-toggle]');
-            bonusBlock.hidden = bonusBlock.hasAttribute('data-preview-disabled') || !(balance > 0);
+            bonusBlock.hidden = bonusBlock.hasAttribute('data-preview-disabled');
             if (bonusBlock.hidden || !canApply)
                 this.bonusPreview = false;
             var amount = canApply ? maximum : balance;
             var word = {one: 'бонус', few: 'бонуса', many: 'бонусов', other: 'бонуса'}[new Intl.PluralRules('ru').select(amount)];
-            bonusBlock.querySelector('[data-bonus-label]').textContent = (canApply ? 'Списать ' : 'На балансе ') +
-                amount.toLocaleString('ru-RU') + ' ' + word;
+            bonusBlock.querySelector('[data-bonus-label]').textContent = authorized
+                ? (canApply ? 'Списать ' : 'На балансе ') + amount.toLocaleString('ru-RU') + ' ' + word
+                : 'Списать баллы';
             toggle.checked = Boolean(this.bonusPreview);
             toggle.dataset.unavailable = canApply ? 'N' : 'Y';
             toggle.disabled = !canApply || Boolean(this.BXFormPosting || this.basketSyncPending);
-            bonusBlock.querySelector('[data-bonus-unavailable]').hidden = canApply;
+            var unavailable = bonusBlock.querySelector('[data-bonus-unavailable]');
+            unavailable.hidden = canApply;
+            unavailable.textContent = authorized ? 'Баллы недоступны для этого заказа.' : 'Доступно после входа в аккаунт.';
             bonusBlock.querySelector('[data-bonus-preview-note]').hidden = !this.bonusPreview;
         },
 
@@ -3619,21 +3638,22 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             BX.cleanNode(this.totalBlockNode);
 
             var total = this.result.TOTAL;
-            this.totalBlockNode.appendChild(this.createSummaryRow('Товары', total.ORDER_PRICE_FORMATED, 'products'));
+            this.totalBlockNode.appendChild(this.createSummaryRow('Товары', total.PRICE_WITHOUT_DISCOUNT || total.ORDER_PRICE_FORMATED, 'products'));
             this.totalBlockNode.appendChild(this.createSummaryRow('Доставка', total.DELIVERY_PRICE_FORMATED, 'delivery'));
-
-            if (Number(total.DISCOUNT_PRICE) > 0 && total.DISCOUNT_PRICE_FORMATED) {
-                this.totalBlockNode.appendChild(this.createSummaryRow('Учтённая скидка', total.DISCOUNT_PRICE_FORMATED, 'discount'));
-            }
 
             this.renderCheckoutOffers();
             var bonus = this.result.LOGICTIM_BONUS;
             if (this.bonusPreview && bonus && Number(bonus.PAY_BONUS) > 0) {
-                this.totalBlockNode.appendChild(this.createSummaryRow('Баллы к списанию (предварительно)', bonus.PAY_BONUS_FORMATED, 'bonus'));
-                this.totalBlockNode.appendChild(this.createSummaryRow('Итого с баллами (предварительно)', total.ORDER_TOTAL_PRICE_FORMATED, 'total'));
-            } else {
-                this.totalBlockNode.appendChild(this.createSummaryRow('Итого', total.ORDER_TOTAL_PRICE_FORMATED, 'total'));
+                var bonusRow = this.createSummaryRow('Бонусы', '− ' + bonus.PAY_BONUS_FORMATED, 'bonus');
+                bonusRow.setAttribute('aria-label', 'Бонусы, предварительный расчёт');
+                this.totalBlockNode.appendChild(bonusRow);
             }
+            if (total.FORMULA_COUPON_DISCOUNT_FORMATED)
+                this.totalBlockNode.appendChild(this.createSummaryRow('Промокод', '− ' + total.FORMULA_COUPON_DISCOUNT_FORMATED, 'coupon'));
+
+            var original = Number(total.FORMULA_ORIGINAL_TOTAL) > Number(total.ORDER_TOTAL_PRICE)
+                ? total.FORMULA_ORIGINAL_TOTAL_FORMATED : '';
+            this.totalBlockNode.appendChild(this.createSummaryRow('Итого', total.ORDER_TOTAL_PRICE_FORMATED, 'total', original));
         },
 
 
@@ -8937,11 +8957,13 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             var offers = this.orderBlockNode.querySelector('[data-checkout-coupon]');
             var input = offers.querySelector('[data-coupon-input]');
-            var couponEntry = offers.querySelector('[data-coupon-entry]');
-            couponEntry.addEventListener('toggle', function () {
-                if (couponEntry.open)
-                    input.focus();
-            });
+            input.addEventListener('input', function () {
+                if (this.BXFormPosting)
+                    return;
+                this.couponAttempt = '';
+                this.couponFeedback = '';
+                this.renderCheckoutOffers();
+            }.bind(this));
             var apply = function () {
                 if (this.BXFormPosting || this.basketSyncPending)
                     return;
@@ -8963,9 +8985,6 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 if (event.key === 'Enter') {
                     event.preventDefault();
                     apply();
-                } else if (event.key === 'Escape') {
-                    couponEntry.open = false;
-                    couponEntry.querySelector('summary').focus();
                 }
             });
             offers.addEventListener('click', function (event) {
@@ -9149,10 +9168,10 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 BX.create('DIV', {props: {className: 'action flex center space-between body s'}, children: [
                     BX.create('DIV', {props: {className: 'quantity flex center'}, children: [
                         this.createBasketQuantityButton('dec', Number(data.QUANTITY) <= 1 ? 'Удалить из корзины' : 'Уменьшить количество'),
-                        BX.create('SPAN', {props: {className: 'input body s'}, attrs: {'data-basket-qty': ''}, text: String(data.QUANTITY)}),
+                        BX.create('SPAN', {props: {className: 'body s'}, attrs: {'data-basket-qty': 'true'}, text: String(data.QUANTITY)}),
                         this.createBasketQuantityButton('inc', 'Увеличить количество')
                     ]}),
-                    BX.create('SPAN', {html: data.SUM})
+                    BX.create('SPAN', {html: data.SUM_BASE_FORMATED || data.SUM})
                 ]})
             ]}));
             basketItemsNode.appendChild(BX.create('DIV', {props: {className: 'item'}, attrs: {'data-basket-item': item.id, 'data-current-quantity': data.QUANTITY}, children: children}));

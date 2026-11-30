@@ -1,6 +1,7 @@
 @media (min-width: 1000px) {
     .checkout-header {
         --checkout-header-size: 118px;
+        --checkout-header-icon: 64px;
         background: #fff;
         border-bottom: 1px solid var(--Warm);
     }
@@ -20,7 +21,12 @@
         width: min(26vw, 420px);
         color: var(--Grey30);
     }
-    .checkout-header .delivery .item > svg { flex-shrink: 0; width: clamp(40px, 3.34vw, 64px); height: auto; }
+    .checkout-header .delivery .item > svg {
+        flex: 0 0 var(--checkout-header-icon);
+        width: var(--checkout-header-icon);
+        height: var(--checkout-header-icon);
+        transition: none;
+    }
     .checkout-header .delivery .heading { margin-bottom: 8px; }
 
     .checkout-footer .columns { padding-block: 64px; }
@@ -29,11 +35,11 @@
     .checkout-footer .col-left > :is(.social, .payment) { display: none; }
 }
 @media (min-width: 1000px) and (max-width: 1840px) {
-    .checkout-header { --checkout-header-size: 96px; }
+    .checkout-header { --checkout-header-size: 96px; --checkout-header-icon: 48px; }
     .checkout-footer .columns { padding-block: 48px; }
 }
 @media (min-width: 1000px) and (max-width: 1320px) {
-    .checkout-header { --checkout-header-size: 80px; }
+    .checkout-header { --checkout-header-size: 80px; --checkout-header-icon: 40px; }
     .checkout-header-inner { padding-block: 12px; }
     .checkout-footer .columns { padding-block: 40px; }
 }

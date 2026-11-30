@@ -289,47 +289,75 @@
   width: 16px;
   height: 16px;
 }
+.checkout__coupon-block {
+    background: #fff;
+    --checkout-coupon-error: #c8375a;
+}
 .checkout__coupon {
-    align-items: center;
-    gap: 8px;
+    align-items: end;
+    gap: 16px;
 }
-.checkout__coupon-entry { min-height: 51px; padding-block: 16px; }
-.checkout__coupon-entry > summary { cursor: pointer; }
-.checkout__coupon-entry > summary::marker { content: ''; }
-.checkout__coupon-entry > summary::-webkit-details-marker { display: none; }
-.checkout__coupon-entry[open] { min-height: 65px; }
-.checkout__coupon-entry[open] > summary { position: absolute; clip-path: inset(50%); }
-.checkout__coupon .input { width: 100%; }
-.section-checkout .checkout__coupon .input::placeholder { opacity: 1; }
-.section-checkout .checkout__coupon .input:focus {
+.checkout__coupon-field {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 40px;
+    flex-direction: column;
+    justify-content: end;
+    gap: 4px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--Black);
+}
+.checkout__coupon-field label {
+    color: #999;
+    font: 400 11px/1.2 var(--PTSans);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+.section-checkout .checkout__coupon-field .input {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
     outline: 0;
-    border-bottom-color: var(--Beige);
+    background: transparent;
+    color: var(--Black);
+    font: 400 16px/1.2 var(--PTSans);
 }
-.checkout__coupon .flex-grow { min-width: 0; }
-.section-checkout .checkout__coupon .form-label {
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    pointer-events: none;
-}
+.checkout__coupon-field:focus-within { border-color: var(--Beige); }
+.checkout__coupon-block[data-invalid] .checkout__coupon-field { border-color: var(--checkout-coupon-error); }
+.checkout__coupon-block[data-invalid] .checkout__coupon-field label { color: var(--checkout-coupon-error); }
 .section-checkout aside.cart-panel .checkout__coupon [data-coupon-apply] {
     display: grid;
     place-items: center;
-    flex: 0 0 24px;
-    width: 24px;
-    height: 24px;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     margin: 0;
-    border: 0;
-    background: transparent;
-    color: var(--Black);
+    background: var(--Beige);
+    color: #fff;
 }
 .checkout__coupon [data-coupon-apply]:disabled { opacity: .55; }
-.checkout__coupon-block :is([data-coupon-message], [data-coupon-list]) { margin: 8px 0 0; overflow-wrap: anywhere; }
-.checkout__coupon-block [data-coupon-list] { list-style: none; padding: 0; }
-.checkout__coupon-block li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-block: 8px; }
-.checkout__coupon-block li button { border: 0; background: none; color: inherit; padding: 0; }
+.checkout__coupon-block button:focus-visible { outline: 2px solid var(--Beige); outline-offset: 2px; }
+.checkout__coupon-block [data-coupon-message] { margin: 8px 0 0; overflow-wrap: anywhere; }
+.checkout__coupon-block[data-invalid] [data-coupon-message] {
+    padding: 4px 8px;
+    background: rgba(200, 55, 90, .07);
+    color: var(--checkout-coupon-error);
+}
+.checkout__coupon-block [data-coupon-list] { list-style: none; padding: 0; margin: 0; }
+.checkout__coupon-block li { overflow-wrap: anywhere; }
+.checkout__coupon-block li + li { margin-top: 8px; }
+.checkout__coupon-block li button {
+    border: 0;
+    background: none;
+    color: inherit;
+    padding: 2px 0;
+    margin-top: 8px;
+    font-size: 14px;
+}
 .checkout__bonus:not([hidden]) {
     display: grid;
     gap: 8px;
@@ -364,6 +392,7 @@
     box-shadow: none;
 }
 .checkout__bonus-switch input:checked { background: var(--Beige); }
+.checkout__bonus-switch input:disabled { cursor: default; opacity: .65; }
 .checkout__bonus-switch input:focus-visible { outline: 2px solid var(--Beige); outline-offset: 2px; }
 .checkout__bonus-switch input:checked::after,
 .checkout__bonus-switch input:focus-visible::after { content: none; }
@@ -396,7 +425,6 @@
 }
 
 
-.checkout__coupon-arrow { display: block; width: 16px; height: 16px; transform: rotate(-90deg); }
 @media (min-width: 1000px) {
     .order-result[data-order-result="payment-error"] .order-result__body { width: min(100%, 836px); }
     .order-result[data-order-result="payment-error"] .order-result__body > p:first-child { text-align: center; margin-top: 32px; }
