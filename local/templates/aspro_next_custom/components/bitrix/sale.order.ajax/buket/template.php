@@ -1,0 +1,510 @@
+<? if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) die();
+
+use Bitrix\Main;
+use Bitrix\Main\Localization\Loc;
+
+/** @var array $arParams */
+/** @var array $arResult */
+/** @global CMain $APPLICATION */
+/** @global CUser $USER */
+/** @global CDatabase $DB */
+/** @var CBitrixComponentTemplate $this */
+/** @var string $templateName */
+/** @var string $templateFile */
+/** @var string $templateFolder */
+/** @var string $componentPath */
+/** @var CBitrixComponent $component */
+
+$context = Main\Application::getInstance()->getContext();
+$request = $context->getRequest();
+
+?>
+<link href="https://cdn.jsdelivr.net/npm/suggestions-jquery@20.3.0/dist/css/suggestions.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/suggestions-jquery@20.3.0/dist/js/jquery.suggestions.min.js"></script>
+<?$city = explode(" - ", $arResult['ORDER_PROP']['PRINT'][6]['VALUE']);
+$city = $city[count($city)-1];
+?>
+<div class="city_location" data-name="<?=$city;?>"></div>
+<?
+$arParams['ALLOW_USER_PROFILES'] = $arParams['ALLOW_USER_PROFILES'] === 'Y' ? 'Y' : 'N';
+$arParams['SKIP_USELESS_BLOCK'] = $arParams['SKIP_USELESS_BLOCK'] === 'N' ? 'N' : 'Y';
+
+if (!isset($arParams['SHOW_ORDER_BUTTON'])) {
+    $arParams['SHOW_ORDER_BUTTON'] = 'final_step';
+}
+
+$arParams['HIDE_ORDER_DESCRIPTION'] = isset($arParams['HIDE_ORDER_DESCRIPTION']) && $arParams['HIDE_ORDER_DESCRIPTION'] === 'Y' ? 'Y' : 'N';
+$arParams['SHOW_TOTAL_ORDER_BUTTON'] = $arParams['SHOW_TOTAL_ORDER_BUTTON'] === 'Y' ? 'Y' : 'N';
+$arParams['SHOW_PAY_SYSTEM_LIST_NAMES'] = $arParams['SHOW_PAY_SYSTEM_LIST_NAMES'] === 'N' ? 'N' : 'Y';
+$arParams['SHOW_PAY_SYSTEM_INFO_NAME'] = $arParams['SHOW_PAY_SYSTEM_INFO_NAME'] === 'N' ? 'N' : 'Y';
+$arParams['SHOW_DELIVERY_LIST_NAMES'] = $arParams['SHOW_DELIVERY_LIST_NAMES'] === 'N' ? 'N' : 'Y';
+$arParams['SHOW_DELIVERY_INFO_NAME'] = $arParams['SHOW_DELIVERY_INFO_NAME'] === 'N' ? 'N' : 'Y';
+$arParams['SHOW_DELIVERY_PARENT_NAMES'] = $arParams['SHOW_DELIVERY_PARENT_NAMES'] === 'N' ? 'N' : 'Y';
+$arParams['SHOW_STORES_IMAGES'] = $arParams['SHOW_STORES_IMAGES'] === 'N' ? 'N' : 'Y';
+
+if (!isset($arParams['BASKET_POSITION']) || !in_array($arParams['BASKET_POSITION'], array('before', 'after'))) {
+    $arParams['BASKET_POSITION'] = 'after';
+}
+
+$arParams['EMPTY_BASKET_HINT_PATH'] = isset($arParams['EMPTY_BASKET_HINT_PATH']) ? (string)$arParams['EMPTY_BASKET_HINT_PATH'] : '/';
+$arParams['SHOW_BASKET_HEADERS'] = $arParams['SHOW_BASKET_HEADERS'] === 'Y' ? 'Y' : 'N';
+$arParams['HIDE_DETAIL_PAGE_URL'] = isset($arParams['HIDE_DETAIL_PAGE_URL']) && $arParams['HIDE_DETAIL_PAGE_URL'] === 'Y' ? 'Y' : 'N';
+$arParams['DELIVERY_FADE_EXTRA_SERVICES'] = $arParams['DELIVERY_FADE_EXTRA_SERVICES'] === 'Y' ? 'Y' : 'N';
+
+$arParams['SHOW_COUPONS'] = isset($arParams['SHOW_COUPONS']) && $arParams['SHOW_COUPONS'] === 'N' ? 'N' : 'Y';
+
+if ($arParams['SHOW_COUPONS'] === 'N') {
+    $arParams['SHOW_COUPONS_BASKET'] = 'N';
+    $arParams['SHOW_COUPONS_DELIVERY'] = 'N';
+    $arParams['SHOW_COUPONS_PAY_SYSTEM'] = 'N';
+} else {
+    $arParams['SHOW_COUPONS_BASKET'] = isset($arParams['SHOW_COUPONS_BASKET']) && $arParams['SHOW_COUPONS_BASKET'] === 'N' ? 'N' : 'Y';
+    $arParams['SHOW_COUPONS_DELIVERY'] = isset($arParams['SHOW_COUPONS_DELIVERY']) && $arParams['SHOW_COUPONS_DELIVERY'] === 'N' ? 'N' : 'Y';
+    $arParams['SHOW_COUPONS_PAY_SYSTEM'] = isset($arParams['SHOW_COUPONS_PAY_SYSTEM']) && $arParams['SHOW_COUPONS_PAY_SYSTEM'] === 'N' ? 'N' : 'Y';
+}
+
+$arParams['SHOW_NEAREST_PICKUP'] = $arParams['SHOW_NEAREST_PICKUP'] === 'Y' ? 'Y' : 'N';
+$arParams['DELIVERIES_PER_PAGE'] = isset($arParams['DELIVERIES_PER_PAGE']) ? intval($arParams['DELIVERIES_PER_PAGE']) : 9;
+$arParams['PAY_SYSTEMS_PER_PAGE'] = isset($arParams['PAY_SYSTEMS_PER_PAGE']) ? intval($arParams['PAY_SYSTEMS_PER_PAGE']) : 9;
+$arParams['PICKUPS_PER_PAGE'] = isset($arParams['PICKUPS_PER_PAGE']) ? intval($arParams['PICKUPS_PER_PAGE']) : 5;
+$arParams['SHOW_PICKUP_MAP'] = $arParams['SHOW_PICKUP_MAP'] === 'N' ? 'N' : 'Y';
+$arParams['SHOW_MAP_IN_PROPS'] = $arParams['SHOW_MAP_IN_PROPS'] === 'Y' ? 'Y' : 'N';
+$arParams['USE_YM_GOALS'] = $arParams['USE_YM_GOALS'] === 'Y' ? 'Y' : 'N';
+$arParams['USE_ENHANCED_ECOMMERCE'] = isset($arParams['USE_ENHANCED_ECOMMERCE']) && $arParams['USE_ENHANCED_ECOMMERCE'] === 'Y' ? 'Y' : 'N';
+$arParams['DATA_LAYER_NAME'] = isset($arParams['DATA_LAYER_NAME']) ? trim($arParams['DATA_LAYER_NAME']) : 'dataLayer';
+$arParams['BRAND_PROPERTY'] = isset($arParams['BRAND_PROPERTY']) ? trim($arParams['BRAND_PROPERTY']) : '';
+
+$useDefaultMessages = !isset($arParams['USE_CUSTOM_MAIN_MESSAGES']) || $arParams['USE_CUSTOM_MAIN_MESSAGES'] != 'Y';
+
+if ($useDefaultMessages || !isset($arParams['MESS_AUTH_BLOCK_NAME'])) {
+    $arParams['MESS_AUTH_BLOCK_NAME'] = Loc::getMessage('AUTH_BLOCK_NAME_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_REG_BLOCK_NAME'])) {
+    $arParams['MESS_REG_BLOCK_NAME'] = Loc::getMessage('REG_BLOCK_NAME_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_BASKET_BLOCK_NAME'])) {
+    $arParams['MESS_BASKET_BLOCK_NAME'] = Loc::getMessage('BASKET_BLOCK_NAME_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_REGION_BLOCK_NAME'])) {
+    $arParams['MESS_REGION_BLOCK_NAME'] = Loc::getMessage('REGION_BLOCK_NAME_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_PAYMENT_BLOCK_NAME'])) {
+    $arParams['MESS_PAYMENT_BLOCK_NAME'] = Loc::getMessage('PAYMENT_BLOCK_NAME_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_DELIVERY_BLOCK_NAME'])) {
+    $arParams['MESS_DELIVERY_BLOCK_NAME'] = Loc::getMessage('DELIVERY_BLOCK_NAME_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_BUYER_BLOCK_NAME'])) {
+    $arParams['MESS_BUYER_BLOCK_NAME'] = Loc::getMessage('BUYER_BLOCK_NAME_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_BACK'])) {
+    $arParams['MESS_BACK'] = Loc::getMessage('BACK_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_FURTHER'])) {
+    $arParams['MESS_FURTHER'] = Loc::getMessage('FURTHER_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_EDIT'])) {
+    $arParams['MESS_EDIT'] = Loc::getMessage('EDIT_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_ORDER'])) {
+    $arParams['MESS_ORDER'] = $arParams['~MESS_ORDER'] = Loc::getMessage('ORDER_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_PRICE'])) {
+    $arParams['MESS_PRICE'] = Loc::getMessage('PRICE_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_PERIOD'])) {
+    $arParams['MESS_PERIOD'] = Loc::getMessage('PERIOD_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_NAV_BACK'])) {
+    $arParams['MESS_NAV_BACK'] = Loc::getMessage('NAV_BACK_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_NAV_FORWARD'])) {
+    $arParams['MESS_NAV_FORWARD'] = Loc::getMessage('NAV_FORWARD_DEFAULT');
+}
+
+$useDefaultMessages = !isset($arParams['USE_CUSTOM_ADDITIONAL_MESSAGES']) || $arParams['USE_CUSTOM_ADDITIONAL_MESSAGES'] != 'Y';
+
+if ($useDefaultMessages || !isset($arParams['MESS_PRICE_FREE'])) {
+    $arParams['MESS_PRICE_FREE'] = Loc::getMessage('PRICE_FREE_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_ECONOMY'])) {
+    $arParams['MESS_ECONOMY'] = Loc::getMessage('ECONOMY_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_REGISTRATION_REFERENCE'])) {
+    $arParams['MESS_REGISTRATION_REFERENCE'] = Loc::getMessage('REGISTRATION_REFERENCE_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_AUTH_REFERENCE_1'])) {
+    $arParams['MESS_AUTH_REFERENCE_1'] = Loc::getMessage('AUTH_REFERENCE_1_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_AUTH_REFERENCE_2'])) {
+    $arParams['MESS_AUTH_REFERENCE_2'] = Loc::getMessage('AUTH_REFERENCE_2_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_AUTH_REFERENCE_3'])) {
+    $arParams['MESS_AUTH_REFERENCE_3'] = Loc::getMessage('AUTH_REFERENCE_3_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_ADDITIONAL_PROPS'])) {
+    $arParams['MESS_ADDITIONAL_PROPS'] = Loc::getMessage('ADDITIONAL_PROPS_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_USE_COUPON'])) {
+    $arParams['MESS_USE_COUPON'] = Loc::getMessage('USE_COUPON_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_COUPON'])) {
+    $arParams['MESS_COUPON'] = Loc::getMessage('COUPON_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_PERSON_TYPE'])) {
+    $arParams['MESS_PERSON_TYPE'] = Loc::getMessage('PERSON_TYPE_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_SELECT_PROFILE'])) {
+    $arParams['MESS_SELECT_PROFILE'] = Loc::getMessage('SELECT_PROFILE_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_REGION_REFERENCE'])) {
+    $arParams['MESS_REGION_REFERENCE'] = Loc::getMessage('REGION_REFERENCE_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_PICKUP_LIST'])) {
+    $arParams['MESS_PICKUP_LIST'] = Loc::getMessage('PICKUP_LIST_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_NEAREST_PICKUP_LIST'])) {
+    $arParams['MESS_NEAREST_PICKUP_LIST'] = Loc::getMessage('NEAREST_PICKUP_LIST_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_SELECT_PICKUP'])) {
+    $arParams['MESS_SELECT_PICKUP'] = Loc::getMessage('SELECT_PICKUP_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_INNER_PS_BALANCE'])) {
+    $arParams['MESS_INNER_PS_BALANCE'] = Loc::getMessage('INNER_PS_BALANCE_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_ORDER_DESC'])) {
+    $arParams['MESS_ORDER_DESC'] = Loc::getMessage('ORDER_DESC_DEFAULT');
+}
+
+$useDefaultMessages = !isset($arParams['USE_CUSTOM_ERROR_MESSAGES']) || $arParams['USE_CUSTOM_ERROR_MESSAGES'] != 'Y';
+
+if ($useDefaultMessages || !isset($arParams['MESS_PRELOAD_ORDER_TITLE'])) {
+    $arParams['MESS_PRELOAD_ORDER_TITLE'] = Loc::getMessage('PRELOAD_ORDER_TITLE_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_SUCCESS_PRELOAD_TEXT'])) {
+    $arParams['MESS_SUCCESS_PRELOAD_TEXT'] = Loc::getMessage('SUCCESS_PRELOAD_TEXT_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_FAIL_PRELOAD_TEXT'])) {
+    $arParams['MESS_FAIL_PRELOAD_TEXT'] = Loc::getMessage('FAIL_PRELOAD_TEXT_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_DELIVERY_CALC_ERROR_TITLE'])) {
+    $arParams['MESS_DELIVERY_CALC_ERROR_TITLE'] = Loc::getMessage('DELIVERY_CALC_ERROR_TITLE_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_DELIVERY_CALC_ERROR_TEXT'])) {
+    $arParams['MESS_DELIVERY_CALC_ERROR_TEXT'] = Loc::getMessage('DELIVERY_CALC_ERROR_TEXT_DEFAULT');
+}
+
+if ($useDefaultMessages || !isset($arParams['MESS_PAY_SYSTEM_PAYABLE_ERROR'])) {
+    $arParams['MESS_PAY_SYSTEM_PAYABLE_ERROR'] = Loc::getMessage('PAY_SYSTEM_PAYABLE_ERROR_DEFAULT');
+}
+
+$scheme = $request->isHttps() ? 'https' : 'http';
+
+switch (LANGUAGE_ID) {
+    case 'ru':
+        $locale = 'ru-RU';
+        break;
+    case 'ua':
+        $locale = 'ru-UA';
+        break;
+    case 'tk':
+        $locale = 'tr-TR';
+        break;
+    default:
+        $locale = 'en-US';
+        break;
+}
+
+//$this->addExternalCss('/bitrix/css/main/bootstrap.css');
+$APPLICATION->SetAdditionalCSS('https://netdna.bootstrapcdn.com/font-awesome/3.2.1/css/font-awesome.css');
+$APPLICATION->SetAdditionalCSS($templateFolder . '/style.css', true);
+$APPLICATION->SetAdditionalCSS($templateFolder . '/style2.css', true);
+$this->addExternalJs($templateFolder . '/order_ajax.js');
+$this->addExternalJs($templateFolder . '/bootstrap-datepicker.js');
+$this->addExternalJs($templateFolder . '/bootstrap-datepicker.ru.js');
+\Bitrix\Sale\PropertyValueCollection::initJs();
+$this->addExternalJs($templateFolder . '/script.js');
+
+?>
+<?
+if ($request->get('ORDER_ID') <> '') {
+    include(Main\Application::getDocumentRoot() . $templateFolder . '/confirm.php');
+} elseif ($arParams['DISABLE_BASKET_REDIRECT'] === 'Y' && $arResult['SHOW_EMPTY_BASKET']) {
+    include(Main\Application::getDocumentRoot() . $templateFolder . '/empty.php');
+} else {
+    ?>
+    <div id="checkout-error-result" hidden><?php require __DIR__ . '/result-error.php'; ?></div>
+        <div id="bx-soa-order"></div>
+    <section class="section-head checkout-page-head">
+        <div class="container">
+            <a class="back ui m beige" href="<?=htmlspecialcharsbx($arParams['PATH_TO_BASKET'])?>">вернуться в корзину</a>
+            <h1 class="display page">Оформление заказа</h1>
+        </div>
+    </section>
+    <form action="<?= POST_FORM_ACTION_URI ?>" method="POST" name="ORDER_FORM"
+          id="bx-soa-order-form" enctype="multipart/form-data" class="form js-ajax-order section-checkout">
+
+        <?
+        echo bitrix_sessid_post();
+        ?>
+        <input type="hidden" name="<?= $arParams['ACTION_VARIABLE'] ?>" value="saveOrderAjax">
+        <input type="hidden" name="location_type" value="code">
+        <input type="hidden" name="BUYER_STORE" id="BUYER_STORE"
+               value="<?= $arResult['BUYER_STORE'] ?>">
+
+        <div id="bx-soa-order-buket" class="container grid-gap bx-blue order-custom">
+            <div class="checkout__main bx-soa">
+                <div id="bx-soa-main-notifications">
+                    <div class="alert alert-danger" style="display:none"></div>
+                    <div data-type="informer" style="display:none"></div>
+                </div>
+
+                <section class="checkout__section">
+                    <h2 class="checkout__label heading l">Адрес</h2>
+                    <div class="checkout__content">
+                        <div id="bx-soa-delivery"></div>
+                        <div id="bx-soa-pickup"></div>
+                        <div id="bx-soa-region"></div>
+                    </div>
+                </section>
+                <section class="checkout__section">
+                    <h2 class="checkout__label heading l">Получатель</h2>
+                    <div class="checkout__content">
+                        <div id="bx-soa-properties"></div>
+                        <div id="bx-soa-comment"></div>
+                    </div>
+                </section>
+                <section class="checkout__section">
+                    <h2 class="checkout__label heading l">Способ оплаты</h2>
+                    <div class="checkout__content">
+                        <div id="bx-soa-paysystem">
+                            <div class="bx-soa-section-content block-item"></div>
+                        </div>
+
+                        <div class="checkout__bonus" data-checkout-bonus hidden>
+                            <div class="heading m">Бонусные баллы</div>
+                            <p class="body s">Доступно: <span data-bonus-balance></span></p>
+                            <label class="checkout__bonus-switch body m">
+                                <input type="checkbox" role="switch" data-bonus-toggle>
+                                <span>Списать баллы</span>
+                            </label>
+                            <p class="body s" data-bonus-preview-note hidden>Это предварительный расчёт. Выключите списание, чтобы оформить заказ.</p>
+                        </div>
+
+                    </div>
+                </section>
+            </div>
+            <aside class="cart-panel">
+                <h2 class="heading l checkout__basket-heading">Ваш заказ</h2>
+                <div class="cart-items" id="bx-soa-basket"></div>
+                <details class="checkout__coupon-disclosure" data-checkout-coupon>
+                    <summary class="link-slide underline">У меня есть промокод</summary>
+                    <div class="checkout__coupon">
+                        <div class="inputbox"><input type="text" class="input body m" data-coupon-input
+                            aria-label="Промокод" placeholder="Промокод" autocomplete="off" maxlength="255"></div>
+                        <button type="button" class="button beige" data-coupon-apply aria-label="Применить"><span class="checkout__coupon-text">Применить</span><svg class="checkout__coupon-arrow" aria-hidden="true"><use href="#arr-down"></use></svg></button>
+                        <p class="body s" data-coupon-message role="status" hidden></p>
+                        <ul class="body s" data-coupon-list></ul>
+                    </div>
+                </details>
+                <div class="block-total flex-column" id="bx-soa-total"></div>
+                <div class="checkout__consent" data-checkout-consent></div>
+                <div class="bx-soa-cart-total-button-container order-custom__cartOrder" id="bx-soa-orderSave">
+                    <div class="checkout__summary-error body s" data-summary-error role="alert" hidden>
+                        Не удалось обновить итоги заказа.
+                        <button type="button" class="und" data-summary-retry>Пересчитать заказ</button>
+                    </div>
+                    <button type="button" class="button l btn-order-save" data-save-button="true">Перейти к оплате</button>
+                </div>
+                <ul class="payment checkout__payment-marks" aria-hidden="true">
+                    <?php foreach (['mir', 'yookassa', 'alpha', 'sber', 'yandex'] as $paymentMark): ?>
+                        <li><svg><use href="<?=SITE_TEMPLATE_PATH?>/sprites/common.svg#<?=$paymentMark?>"></use></svg></li>
+                    <?php endforeach; ?>
+                </ul>
+            </aside>
+        </div>
+    </form>
+
+    <div style="display: none">
+        <?
+        // we need to have all styles for sale.location.selector.steps, but RestartBuffer() cuts off document head with styles in it
+        $APPLICATION->IncludeComponent(
+            'bitrix:sale.location.selector.steps',
+            '.default',
+            array(),
+            false
+        );
+        $APPLICATION->IncludeComponent(
+            'bitrix:sale.location.selector.search',
+            '.default',
+            array(),
+            false
+        );
+        ?>
+    </div>
+
+    <?
+    $signer = new Main\Security\Sign\Signer;
+    $signedParams = $signer->sign(base64_encode(serialize($arParams)), 'sale.order.ajax');
+    $messages = Loc::loadLanguageFile(__FILE__);
+
+    //CBitrixLocationSelectorSearchComponent::processSearchRequestV2();
+
+    ?>
+    <script>
+        BX.message(<?=CUtil::PhpToJSObject($messages)?>);
+        BX.Sale.OrderAjaxComponent.init({
+            result: <?=CUtil::PhpToJSObject($arResult['JS_DATA'])?>,
+            locations: <?=CUtil::PhpToJSObject($arResult['LOCATIONS'])?>,
+            params: <?=CUtil::PhpToJSObject($arParams)?>,
+            signedParamsString: '<?=CUtil::JSEscape($signedParams)?>',
+            siteID: '<?=CUtil::JSEscape($component->getSiteId())?>',
+            ajaxUrl: '<?=CUtil::JSEscape($component->getPath() . '/ajax.php')?>',
+            templateFolder: '<?=CUtil::JSEscape($templateFolder)?>',
+            yamapsKey: '<?=CUtil::JSEscape(Main\Config\Option::get('fileman', 'yandex_map_api_key', ''))?>',
+            propertyValidation: true,
+            showWarnings: true,
+            pickUpMap: {
+                defaultMapPosition: {
+                    lat: 55.76,
+                    lon: 37.64,
+                    zoom: 7
+                },
+                secureGeoLocation: false,
+                geoLocationMaxTime: 5000,
+                minToShowNearestBlock: 3,
+                nearestPickUpsToShow: 3
+            },
+            propertyMap: {
+                defaultMapPosition: {
+                    lat: 55.76,
+                    lon: 37.64,
+                    zoom: 7
+                }
+            },
+            orderBlockId: 'bx-soa-order-buket',
+            authBlockId: 'bx-soa-auth',
+            basketBlockId: 'bx-soa-basket',
+            regionBlockId: 'bx-soa-region',
+            paySystemBlockId: 'bx-soa-paysystem',
+            deliveryBlockId: 'bx-soa-delivery',
+            pickUpBlockId: 'bx-soa-pickup',
+            propsBlockId: 'bx-soa-properties',
+            commentBlockId: 'bx-soa-comment',
+            totalBlockId: 'bx-soa-total'
+        });
+    </script>
+    <script>
+        <?
+        // spike: for children of cities we place this prompt
+        $city = \Bitrix\Sale\Location\TypeTable::getList(array('filter' => array('=CODE' => 'CITY'), 'select' => array('ID')))->fetch();
+        ?>
+        BX.saleOrderAjax.init(<?=CUtil::PhpToJSObject(array(
+            'source' => $component->getPath() . '/get.php',
+            'cityTypeId' => intval($city['ID']),
+            'messages' => array(
+                'otherLocation' => '--- ' . Loc::getMessage('SOA_OTHER_LOCATION'),
+                'moreInfoLocation' => '--- ' . Loc::getMessage('SOA_NOT_SELECTED_ALT'), // spike: for children of cities we place this prompt
+                'notFoundPrompt' => '<div class="-bx-popup-special-prompt">' . Loc::getMessage('SOA_LOCATION_NOT_FOUND') . '.<br />' . Loc::getMessage('SOA_LOCATION_NOT_FOUND_PROMPT', array(
+                        '#ANCHOR#' => '<a href="javascript:void(0)" class="-bx-popup-set-mode-add-loc">',
+                        '#ANCHOR_END#' => '</a>'
+                    )) . '</div>'
+            )
+        ))?>);
+    </script>
+    <?
+    if ($arParams['SHOW_PICKUP_MAP'] === 'Y' || $arParams['SHOW_MAP_IN_PROPS'] === 'Y') {
+        $mapScripts = dirname($templateFolder) . '/v1/scripts/';
+        if ($arParams['PICKUP_MAP_TYPE'] === 'yandex') {
+            $this->addExternalJs($mapScripts . 'yandex_maps.js');
+            $apiKey = htmlspecialcharsbx(Main\Config\Option::get('fileman', 'yandex_map_api_key', ''));
+            ?>
+            <script src="<?= $scheme ?>://api-maps.yandex.ru/2.1.50/?apikey=<?= $apiKey ?>&load=package.full&lang=<?= $locale ?>"></script>
+            <script>
+                (function bx_ymaps_waiter() {
+                    if (typeof ymaps !== 'undefined' && BX.Sale && BX.Sale.OrderAjaxComponent)
+                        ymaps.ready(BX.proxy(BX.Sale.OrderAjaxComponent.initMaps, BX.Sale.OrderAjaxComponent));
+                    else
+                        setTimeout(bx_ymaps_waiter, 100);
+                })();
+            </script>
+            <?
+        }
+
+        if ($arParams['PICKUP_MAP_TYPE'] === 'google') {
+            $this->addExternalJs($mapScripts . 'google_maps.js');
+            $apiKey = htmlspecialcharsbx(Main\Config\Option::get('fileman', 'google_map_api_key', ''));
+            ?>
+            <script async defer
+                    src="<?= $scheme ?>://maps.googleapis.com/maps/api/js?key=<?= $apiKey ?>&callback=bx_gmaps_waiter">
+            </script>
+            <script>
+                function bx_gmaps_waiter() {
+                    if (BX.Sale && BX.Sale.OrderAjaxComponent)
+                        BX.Sale.OrderAjaxComponent.initMaps();
+                    else
+                        setTimeout(bx_gmaps_waiter, 100);
+                }
+            </script>
+            <?
+        }
+    }
+
+    if ($arParams['USE_YM_GOALS'] === 'Y') {
+        ?>
+        <script>
+            (function bx_counter_waiter(i) {
+                i = i || 0;
+                if (i > 50)
+                    return;
+
+                if (typeof window['yaCounter<?=$arParams['YM_GOALS_COUNTER']?>'] !== 'undefined')
+                    BX.Sale.OrderAjaxComponent.reachGoal('initialization');
+                else
+                    setTimeout(function () {
+                        bx_counter_waiter(++i)
+                    }, 100);
+            })();
+        </script>
+        <?
+    }
+    ?>
+    <?
+}
+
+
+?>

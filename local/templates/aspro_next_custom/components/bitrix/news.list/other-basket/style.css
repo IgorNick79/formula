@@ -1,0 +1,86 @@
+.pp-slide {
+    position: relative;
+    padding: 1.5px;
+}
+
+.pp-image {
+    position: relative;
+    padding-bottom: 100%;
+    width: 100%;
+}
+
+.pp-image img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pp-item-info {
+    padding: 10px 10px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.pp-item-title {
+    overflow: hidden;
+    -text-overflow: ellipsis;
+    -white-space: nowrap;
+}
+
+.pp-item-price {
+    white-space: nowrap;
+    font-weight: 600;
+    margin-left: 10px;
+}
+
+.pp-slider .slick-arrow {
+    width: 20px;
+    height: 40px;
+    top: calc(50% - 40px);
+    background: transparent;
+    border: none;
+    font-size: 36px;
+    position: absolute;
+}
+
+.pp-slider .slick-arrow.slick-next {
+    right: -30px;
+}
+
+.pp-slider .slick-arrow.slick-prev {
+    left: -30px;
+}
+
+.pp-bordered {
+    border: 1px solid #f2f2f2;
+    padding: 19px 32px;
+}
+
+.pp-pagetitle {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.pp-bordered .pp-slider .slick-arrow.slick-prev {
+    left: -26px;
+}
+
+.pp-bordered .pp-slider .slick-arrow.slick-next {
+    right: -26px;
+}
+
+@media screen and (max-width: 768px) {
+    .pp-bordered {
+        padding: 19px 0;
+        border: none !important;
+    }
+    .sp-image,
+    .pp-image {width: 80vw; height: 80vw; padding: 0;}
+    .sp-slider,
+    .pp-slider {white-space: nowrap; overflow: hidden; overflow-x: scroll; margin: 0px -15px;}
+    .sp-slide,
+    .pp-slide {display: inline-block}
+}

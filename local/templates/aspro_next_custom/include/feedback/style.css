@@ -1,0 +1,18 @@
+#feedback-dialog {
+    width: min(520px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    border: 0;
+    padding: 24px;
+    background: #fff;
+    color: var(--Black);
+}
+#feedback-dialog::backdrop { background: rgba(0, 0, 0, .48); }
+body:has(#feedback-dialog[open]) { overflow: hidden; }
+#feedback-title { padding-right: 32px; margin-bottom: 8px; }
+#feedback-dialog .feedback-close { position: absolute; top: 16px; right: 16px; cursor: pointer; }
+#feedback-dialog .form { display: grid; gap: 16px; margin-top: 20px; }
+#feedback-dialog .form .flex-column { gap: 12px; }
+#feedback-dialog .form .input { width: 100%; }
+#feedback-dialog .buttons { gap: 12px; flex-wrap: wrap; }
+[data-feedback-status]:not([hidden]) { margin-block: 12px; overflow-wrap: anywhere; }

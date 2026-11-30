@@ -1,0 +1,11 @@
+.formula-basket-page { padding-inline: max(24px, calc((100vw - 1440px) / 2)); }
+.formula-basket-page > h1 { text-align: center; margin: 0; padding-block: 32px; }
+.formula-basket-page .cart-empty { align-items: center; gap: 16px; }
+.formula-basket-page [aria-busy="true"] [data-basket-item] button { pointer-events: none; }
+.formula-basket-page .basket-item-amount-btn-minus,
+.formula-basket-page .basket-item-amount-btn-plus,
+.formula-basket-page .basket-item-actions-remove { border: 0; }
+@media (max-width: 767px) {
+    .formula-basket-page { padding-inline: 16px; }
+    .formula-basket-page > h1 { padding-block: 24px; }
+}

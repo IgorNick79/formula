@@ -1,0 +1,45 @@
+.one_click_buy_frame.popup {
+    position: fixed;
+    /* The Aspro load callback writes top and margin-left for its absolute pop-ups. */
+    top: 50% !important;
+    left: 50%;
+    margin-left: 0 !important;
+    transform: translate(-50%, -50%);
+    width: min(100% - 32px, 520px);
+    min-width: 0;
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    padding: 24px;
+    background: #fff;
+}
+.one_click_buy_frame .jqmClose {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    cursor: pointer;
+}
+.one_click_buy_frame .popup-intro { margin: 0 32px 16px 0; }
+.one_click_buy_frame .pop-up-title { padding: 0; }
+.one_click_buy_frame .form-control { margin-bottom: 16px; }
+.one_click_buy_frame .description { display: block; margin-bottom: 4px; }
+.one_click_buy_frame .input { width: 100%; }
+.one_click_buy_frame .one_click_buy_result,
+.one_click_buy_frame .one_click_buy_result_success,
+.one_click_buy_frame .one_click_buy_result_fail { display: none; }
+body:has(.one_click_buy_frame.show) { overflow: hidden; }
+body:has(.one_click_buy_frame.show) .jqmOverlay { background: #000; }
+
+
+@media (max-width: 999px) {
+    .one_click_buy_frame.popup {
+        inset: 32px 0 0 !important;
+        transform: none;
+        width: 100%;
+        max-height: calc(100dvh - 32px);
+        padding: 16px;
+    }
+
+    .one_click_buy_frame #one_click_buy_form_button {
+        width: 100%;
+    }
+}

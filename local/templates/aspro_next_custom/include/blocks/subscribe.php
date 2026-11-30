@@ -1,0 +1,19 @@
+	<section class="section-subscribe indent-null" id="newsletter">
+		<div class="container grid-gap mb-column">
+			<div class="flex col-7 display s beige">Подпишитесь на нашу рассылку, чтобы <br>быть в курсе наших новинок и акций!</div>
+            <form action="/local/ajax/newsletter.php" method="post" class="form col-5" data-feedback-form>
+                <?= bitrix_sessid_post() ?>
+                <div class="flex mb-column">
+                	<label class="hidden" for="email">Email для подписки</label>
+                    <div class="inputbox"><input type="email" id="email" name="EMAIL" class="input body m" placeholder="Ваш email" autocomplete="email" maxlength="255" required></div>
+                    <button type="submit" class="button beige">Подписаться</button>
+                </div>
+                <label class="checkbox">
+                    <input type="checkbox" name="agree" value="Y" required>
+                    <span class="box top"></span>
+                    <p class="body xs">Нажимая кнопку «Подписаться», я подтверждаю ознакомление и согласие с Политикой конфиденциальности, а также даю Cогласие на обработку персональных данных и получение информационно-рекламных рассылок.</p>
+                </label>
+                <p data-feedback-status role="status" hidden></p>
+            </form>
+		</div>
+	</section>

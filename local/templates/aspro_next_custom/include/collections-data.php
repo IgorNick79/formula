@@ -1,0 +1,238 @@
+<?php
+if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
+
+use Bitrix\Main\Data\Cache;
+use Bitrix\Main\Application;
+
+if (!defined('CATALOG_IBLOCK_ID')) {
+    define('CATALOG_IBLOCK_ID', 18);
+}
+
+/**
+ * Единственная точка получения данных о коллекциях.
+ * Кэш на диск (тег iblock_id_18) + in-memory на время хита.
+ */
+function collections(bool $refresh = false): array
+{
+    static $data = null;
+    if ($data !== null && !$refresh) return $data;
+
+    $cacheId  = 'collections_v2_' . CATALOG_IBLOCK_ID;
+    $cacheDir = '/collections_data/';
+    $cache    = Cache::createInstance();
+    $tagged   = Application::getInstance()->getTaggedCache();
+
+    if (!$refresh) {
+        $tagged->startTagCache($cacheDir);
+        if ($cache->initCache(3600, $cacheId, $cacheDir)) {
+            $data = $cache->getVars();
+            $tagged->endTagCache();
+            return $data;
+        }
+        if (!$cache->startDataCache()) {
+            $tagged->endTagCache();
+            return $data = collectionsEmpty();
+        }
+        $tagged->registerTag('iblock_id_' . CATALOG_IBLOCK_ID);
+    }
+
+    $data = collectionsBuild();
+
+    if (!$refresh) {
+        empty($data['FLAT']) ? $cache->abortDataCache() : $cache->endDataCache($data);
+        $tagged->endTagCache();
+    }
+
+    return $data;
+}
+
+function collectionsEmpty(): array
+{
+    return [
+        'TREE'             => [],
+        'FLAT'             => [],
+        'BY_ID'            => [],
+        'BY_CODE'          => [],
+        'GROUPS'           => [],
+        'INDEX_BLOCKS'     => [1 => [], 2 => [], 3 => []],
+        'COLLECTIONS_PAGE' => [],
+    ];
+}
+
+function collectionsBuild(): array
+{
+    \CModule::IncludeModule('iblock');
+    $r = collectionsEmpty();
+
+    // ── Разделы ────────────────────────────────────────
+    $rs = \CIBlockSection::GetList(
+        ['LEFT_MARGIN' => 'ASC'],
+        ['IBLOCK_ID' => CATALOG_IBLOCK_ID, 'ACTIVE' => 'Y', 'GLOBAL_ACTIVE' => 'Y'],
+        false,
+        [
+            'ID','CODE','NAME','PICTURE','DETAIL_PICTURE','DESCRIPTION',
+            'DEPTH_LEVEL','IBLOCK_SECTION_ID','SORT',
+            'UF_GROUP','UF_INDEX_BLOCK','UF_INDEX_ANONS',
+        ]
+    );
+
+    $flat = [];
+    while ($s = $rs->Fetch()) {
+        $id  = (int)$s['ID'];
+        $url = SITE_DIR . 'catalog/';
+        $nav = \CIBlockSection::GetNavChain(CATALOG_IBLOCK_ID, $id, ['ID','CODE']);
+        while ($n = $nav->Fetch()) {
+            if (strlen($n['CODE'])) $url .= $n['CODE'] . '/';
+        }
+
+        $groupRaw = $s['UF_GROUP'];
+        if (is_array($groupRaw)) $groupRaw = reset($groupRaw);
+        $group = ($groupRaw === null || $groupRaw === '' || $groupRaw === false)
+                    ? null : (int)$groupRaw;
+
+        $blockRaw = $s['UF_INDEX_BLOCK'];
+        if (is_array($blockRaw)) $blockRaw = reset($blockRaw);
+        $block = ($blockRaw === null || $blockRaw === '' || $blockRaw === false)
+                    ? null : (int)$blockRaw;
+
+        $flat[$id] = [
+            'ID'          => $id,
+            'CODE'        => (string)$s['CODE'],
+            'NAME'        => (string)$s['NAME'],
+            'URL'         => $url,
+            'ANONS'       => (string)($s['UF_INDEX_ANONS'] ?: ($s['DESCRIPTION'] ?? '')),
+            'PICTURE'     => !empty($s['PICTURE'])
+                                ? \CFile::GetPath($s['PICTURE'])
+                                : SITE_TEMPLATE_PATH . '/images/no-photo.webp',
+            'BIG_PICTURE' => !empty($s['DETAIL_PICTURE'])
+                                ? \CFile::GetPath($s['DETAIL_PICTURE'])
+                                : '',
+            'DEPTH_LEVEL' => (int)$s['DEPTH_LEVEL'],
+            'PARENT_ID'   => (int)$s['IBLOCK_SECTION_ID'],
+            'SORT'        => (int)$s['SORT'],
+            'GROUP'       => $group,
+            'BLOCK'       => $block,
+            'CHILDREN'    => [],
+        ];
+    }
+
+    // ── Дерево ─────────────────────────────────────────
+    foreach ($flat as &$item) {
+        if ($item['DEPTH_LEVEL'] === 1 || !isset($flat[$item['PARENT_ID']])) {
+            $r['TREE'][$item['ID']] = &$item;
+        } else {
+            $flat[$item['PARENT_ID']]['CHILDREN'][$item['ID']] = &$item;
+        }
+    }
+    unset($item);
+
+    $r['FLAT'] = array_values($flat);
+    foreach ($flat as $item) {
+        $r['BY_ID'][$item['ID']]     = $item;
+        $r['BY_CODE'][$item['CODE']] = $item;
+    }
+
+    // ── Разделы 1-го уровня, по SORT ───────────────────
+    $topLevel = array_values(array_filter(
+        $r['FLAT'],
+        static fn($s) => (int)$s['DEPTH_LEVEL'] === 1
+    ));
+    usort($topLevel, static function ($a, $b) {
+        return ($a['SORT'] <=> $b['SORT']) ?: strcmp($a['NAME'], $b['NAME']);
+    });
+
+    $r['GROUPS']           = collectionsGroups();
+    $r['INDEX_BLOCKS']     = collectionsBuildIndexBlocks($topLevel);
+    $r['COLLECTIONS_PAGE'] = collectionsBuildPage($topLevel, $r['GROUPS']);
+
+    return $r;
+}
+
+/**
+ * Упорядоченные группы из enum UF_GROUP (порядок = SORT enum).
+ * code/anchor = XML_ID; если пуст — транслит из VALUE.
+ */
+function collectionsGroups(): array
+{
+    $out = [];
+    $rs  = \CUserFieldEnum::GetList(
+        ['SORT' => 'ASC', 'ID' => 'ASC'],
+        [
+            'USER_FIELD_NAME'      => 'UF_GROUP',
+            'USER_FIELD_ENTITY_ID' => 'IBLOCK_' . CATALOG_IBLOCK_ID . '_SECTION',
+        ]
+    );
+    while ($e = $rs->Fetch()) {
+        $id    = (int)$e['ID'];
+        $label = (string)$e['VALUE'];
+        $code  = trim((string)$e['XML_ID']);
+
+        if ($code === '') {
+            $code = \CUtil::translit($label ?: ('group-' . $id), 'ru', [
+                'replace_space' => '-',
+                'replace_other' => '-',
+            ]);
+            $code = trim(preg_replace('/-+/', '-', strtolower($code)), '-');
+        }
+        if ($code === '') $code = 'group-' . $id;
+
+        $out[] = [
+            'enum_id' => $id,
+            'code'    => $code,
+            'anchor'  => 'collection-' . $code,
+            'label'   => $label,
+        ];
+    }
+    return $out;
+}
+
+/**
+ * Три блока главной. Метки enum UF_INDEX_BLOCK: 19 / 20 / 21.
+ * Лимиты 2 / 2 / 6. Добор из немаркированных по SORT.
+ */
+function collectionsBuildIndexBlocks(array $topLevel): array
+{
+    $enum   = [1 => 19, 2 => 20, 3 => 21];
+    $limit  = [1 => 2, 2 => 2, 3 => 6];
+    $blocks = [1 => [], 2 => [], 3 => []];
+    $used   = [];
+    $free   = [];
+
+    foreach ($topLevel as $s) {
+        $placed = false;
+        foreach ($enum as $num => $enumId) {
+            if ($s['BLOCK'] === $enumId) { $blocks[$num][] = $s; $placed = true; break; }
+        }
+        if (!$placed) $free[] = $s;
+    }
+
+    foreach ([1, 2, 3] as $num) {
+        $blocks[$num] = array_slice($blocks[$num], 0, $limit[$num]);
+        foreach ($blocks[$num] as $s) $used[$s['ID']] = true;
+    }
+    foreach ([1, 2, 3] as $num) {
+        foreach ($free as $s) {
+            if (count($blocks[$num]) >= $limit[$num]) break;
+            if (isset($used[$s['ID']])) continue;
+            $blocks[$num][] = $s;
+            $used[$s['ID']] = true;
+        }
+    }
+    return $blocks;
+}
+
+/**
+ * Группировка для /collections/. Порядок групп = порядок $groups.
+ * Пустые группы остаются (шаблон сам их отфильтрует).
+ */
+function collectionsBuildPage(array $topLevel, array $groups): array
+{
+    $byEnum = [];
+    foreach ($groups as $g) $byEnum[$g['enum_id']] = $g + ['items' => []];
+    foreach ($topLevel as $s) {
+        if ($s['GROUP'] !== null && isset($byEnum[$s['GROUP']])) {
+            $byEnum[$s['GROUP']]['items'][] = $s;
+        }
+    }
+    return array_values($byEnum);
+}

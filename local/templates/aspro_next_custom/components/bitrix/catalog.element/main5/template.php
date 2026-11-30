@@ -1,0 +1,457 @@
+<?if(!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED!==true)die();?>
+<?
+$this->setFrameMode(true);
+
+/* ─────────────────────────────────────────────────────
+   СЛУЖЕБНЫЕ ДАННЫЕ (нужны для корзины, избранного, JS)
+   ───────────────────────────────────────────────────── */
+$currencyList = '';
+if (!empty($arResult['CURRENCIES'])) {
+    $templateLibrary[] = 'currency';
+    $currencyList = CUtil::PhpToJSObject($arResult['CURRENCIES'], false, true, true);
+}
+
+$strMainID = $this->GetEditAreaId($arResult['ID']);
+$arResult["strMainID"] = $strMainID;
+$strObName = 'ob'.preg_replace("/[^a-zA-Z0-9_]/", "x", $strMainID);
+$arItemIDs = CNext::GetItemsIDs($arResult, "Y");
+
+$totalCount     = CNext::GetTotalCount($arResult, $arParams);
+$arQuantityData = CNext::GetQuantityArray($totalCount, $arItemIDs["ALL_ITEM_IDS"], "Y");
+
+$strMeasure = '';
+
+$arAddToBasketData = CNext::GetAddToBasketArray(
+    $arResult,
+    $totalCount,
+    $arParams["DEFAULT_COUNT"],
+    $arParams["BASKET_URL"],
+    true,
+    $arItemIDs["ALL_ITEM_IDS"],
+    'btn-lg w_icons',
+    $arParams
+);
+
+// Начальное состояние «Избранного» — из cookie
+$wishlistIds = [];
+if (!empty($_COOKIE['WISHLIST'])) {
+    $decoded = json_decode($_COOKIE['WISHLIST'], true);
+    if (is_array($decoded)) {
+        $wishlistIds = array_map('intval', $decoded);
+    }
+}
+$isWished = in_array((int)$arResult['ID'], $wishlistIds, true);
+
+/* ─────────────────────────────────────────────────────
+   «НЕДАВНО СМОТРЕЛИ» — данные для setViewedProduct
+   ───────────────────────────────────────────────────── */
+$arFirstPhoto = reset($arResult['MORE_PHOTO']);
+$arItemPrices = $arResult['MIN_PRICE'];
+
+if (isset($arResult['PRICE_MATRIX']) && $arResult['PRICE_MATRIX']) {
+    $priceSelected = $arResult['ITEM_PRICE_SELECTED'];
+    if (isset($arResult['FIX_PRICE_MATRIX']) && $arResult['FIX_PRICE_MATRIX']) {
+        $priceSelected = $arResult['FIX_PRICE_MATRIX']['PRICE_SELECT'];
+    }
+    $arItemPrices = $arResult['ITEM_PRICES'][$priceSelected];
+    $arItemPrices['VALUE']                = $arItemPrices['BASE_PRICE'];
+    $arItemPrices['PRINT_VALUE']          = \Aspro\Functions\CAsproItem::getCurrentPrice('BASE_PRICE', $arItemPrices);
+    $arItemPrices['DISCOUNT_VALUE']       = $arItemPrices['PRICE'];
+    $arItemPrices['PRINT_DISCOUNT_VALUE'] = \Aspro\Functions\CAsproItem::getCurrentPrice('PRICE', $arItemPrices);
+}
+
+$arViewedData = [
+    'PRODUCT_ID'            => $arResult['ID'],
+    'IBLOCK_ID'             => $arResult['IBLOCK_ID'],
+    'NAME'                  => $arResult['NAME'],
+    'DETAIL_PAGE_URL'       => $arResult['DETAIL_PAGE_URL'],
+    'PICTURE_ID'            => $arResult['PREVIEW_PICTURE']
+                                ? $arResult['PREVIEW_PICTURE']['ID']
+                                : ($arFirstPhoto ? $arFirstPhoto['ID'] : false),
+    'CATALOG_MEASURE_NAME'  => $arResult['CATALOG_MEASURE_NAME'],
+    'MIN_PRICE'             => $arItemPrices,
+    'CAN_BUY'               => $arResult['CAN_BUY'] ? 'Y' : 'N',
+    'IS_OFFER'              => 'N',
+    'WITH_OFFERS'           => 'N',
+];
+
+/* ─────────────────────────────────────────────────────
+   БЕЙДЖИ / СТИКЕРЫ (Хит, Новинка, Акция)
+   ───────────────────────────────────────────────────── */
+$stickersProp = $arParams["STIKERS_PROP"] ?: "HIT";
+$stickers     = CNext::GetItemStickers($arResult["PROPERTIES"][$stickersProp]);
+
+$saleSticker = ($arParams["SALE_STIKER"] && $arResult["PROPERTIES"][$arParams["SALE_STIKER"]]["VALUE"])
+    ? $arResult["PROPERTIES"][$arParams["SALE_STIKER"]]["VALUE"]
+    : '';
+
+/* ─────────────────────────────────────────────────────
+   ГАЛЕРЕЯ — все фото + логика гарантии
+   ─────────────────────────────────────────────────────
+   Чётное N: (N-1) фото + гарантия в сетке, N-е — большим снизу
+   Нечётное N: N фото + гарантия в сетке, снизу ничего
+   ───────────────────────────────────────────────────── */
+$allPhotos = $arResult['MORE_PHOTO'] ?: [];
+if (empty($allPhotos) && !empty($arResult['DETAIL_PICTURE'])) {
+    $allPhotos = [[
+        'SRC'   => CFile::GetPath($arResult['DETAIL_PICTURE']),
+        'ALT'   => $arResult['NAME'],
+        'TITLE' => '',
+    ]];
+}
+
+$totalPhotos = count($allPhotos);
+$isEven      = ($totalPhotos > 0 && $totalPhotos % 2 === 0);
+$gridPhotos  = $allPhotos;
+$bigPhoto    = null;
+
+if ($isEven) {
+    $bigPhoto = array_pop($gridPhotos);
+}
+
+// ПУТЬ К КАРТИНКЕ ГАРАНТИИ — поправьте под себя, если файл в другом месте
+$garantyImg = SITE_TEMPLATE_PATH . '/images/garanty.png';
+
+/* ─────────────────────────────────────────────────────
+   АРТИКУЛ + ЛЕЙБЛ КОЛЛЕКЦИИ
+   ───────────────────────────────────────────────────── */
+$article     = $arResult['DISPLAY_PROPERTIES']['CML2_ARTICLE']['VALUE'] ?? $arResult['ID'];
+$sectionId = (int)($arResult['IBLOCK_SECTION_ID'] ?? $arResult['SECTION']['ID'] ?? 0);
+$section   = $sectionId ? (collections()['BY_ID'][$sectionId] ?? null) : null;
+
+$sectionName = $section['NAME'] ?? '';
+$sectionUrl  = $section['URL']  ?? '';
+?>
+
+<?
+require_once $_SERVER['DOCUMENT_ROOT'] . SITE_TEMPLATE_PATH . '/include/catalog-data.php';
+$catalogProduct = null;
+if (function_exists('catalogNormalizeItems')) {
+    $normalized     = catalogNormalizeItems([$arResult], $arParams);
+    $catalogProduct = $normalized[0] ?? null;
+}
+$offerSizes = $catalogProduct['SIZES'] ?? [];
+?>
+
+<script type="text/javascript">
+setViewedProduct(<?=$arResult['ID']?>, <?=CUtil::PhpToJSObject($arViewedData, false)?>);
+</script>
+<script>
+$(document).ready(function(){
+    if (typeof setStatusButton === 'function') setStatusButton();
+});
+</script>
+
+<?
+/* ───── Хлебные крошки ───── */
+$breadcrumbs   = [];
+
+if ($sectionId) {
+    $breadcrumbs[] = ['NAME' => 'Каталог цветов', 'URL' => SITE_DIR . 'catalog/all/'];
+
+    $navChain = CIBlockSection::GetNavChain(
+        $arResult['IBLOCK_ID'],
+        $sectionId,
+        ['ID', 'NAME', 'CODE']
+    );
+    $url = SITE_DIR . 'catalog/';
+    while ($nav = $navChain->Fetch()) {
+        if (strlen($nav['CODE'])) {
+            $url .= $nav['CODE'] . '/';
+        }
+        $breadcrumbs[] = [
+            'NAME' => $nav['NAME'],
+            'URL'  => $url,
+        ];
+    }
+}
+
+$breadcrumbs[] = ['NAME' => $arResult['NAME'], 'URL' => ''];
+
+/* ── Статус наличия ── */
+$availability = 'in-stock';
+$availabilityText = 'в наличии';
+
+if (empty($arResult['CAN_BUY'])) {
+    /* Нельзя купить: либо под заказ, либо нет */
+    if ($arAddToBasketData['ACTION'] === 'SUBSCRIBE') {
+        $availability     = 'out-of-stock';
+        $availabilityText = 'нет в наличии';
+    } else {
+        $availability     = 'on-order';
+        $availabilityText = 'под заказ';
+    }
+} elseif ((float)($arResult['CATALOG_QUANTITY'] ?? 0) > 0
+          && (float)$arResult['CATALOG_QUANTITY'] <= 3) {
+    #$availability     = 'low-stock';
+    #$availabilityText = 'Осталось мало';
+}
+?>
+
+<?$APPLICATION->IncludeFile(
+    SITE_TEMPLATE_PATH . '/include/blocks/breadcrumbs.php',
+    [
+        'ITEMS'     => $breadcrumbs,
+    ],
+    ['MODE' => 'php', 'NAME' => 'Хлебные крошки']
+);?>
+
+<section class="section-product">
+    <div class="container grid-gap">
+        <div class="product-images slider dots desktop-deny" data-mobile='{"slidesToShow":1,"infinite":false}'>
+            <?if ($stickers || $saleSticker):?>
+                <div class="stickers">
+                    <?if (!empty($stickers)):?>
+                        <div class="ui badge <?=htmlspecialcharsbx($stickers[0]['CLASS'])?>"><?=$stickers[0]['VALUE']?></div>
+                    <?endif;?>
+                    <?if ($saleSticker):?>
+                        <div class="ui badge sale"><?=$saleSticker?></div>
+                    <?endif;?>
+                </div>
+            <?endif?>
+            <div class="grid per2 ar-items items">
+                <?if ($gridPhotos):?>
+                    <?foreach ($gridPhotos as $i => $photo):?>
+                        <div class="product-image item">
+                            <div class="im cover">
+                                <img src="<?=htmlspecialcharsbx($photo['BIG']['src'] ?: $photo['SRC'])?>"
+                                     alt="<?=htmlspecialcharsbx($photo['ALT'] ?: $arResult['NAME'])?>"
+                                     title="<?=htmlspecialcharsbx($photo['TITLE'])?>">
+                            </div>
+                        </div>
+                    <?endforeach;?>
+                <?else:?>
+                    <div class="product-image item">
+                        <div class="im cover">
+                            <img src="<?=SITE_TEMPLATE_PATH?>/images/no_photo_medium.png" alt="<?=htmlspecialcharsbx($arResult['NAME'])?>">
+                        </div>
+                    </div>
+                <?endif;?>
+
+                <div class="product-image item">
+                	<div class="im cover">
+                    	<img src="<?=$garantyImg?>" alt="Соберем бережно, доставим свежим">
+                    </div>
+                </div>
+            </div>
+
+            <?if ($bigPhoto):?>
+                <div class="product-image desktop-only product-image--big ar cover">
+                    <img src="<?=htmlspecialcharsbx($bigPhoto['BIG']['src'] ?: $bigPhoto['SRC'])?>"
+                         alt="<?=htmlspecialcharsbx($bigPhoto['ALT'] ?: $arResult['NAME'])?>"
+                         title="<?=htmlspecialcharsbx($bigPhoto['TITLE'])?>">
+                </div>
+            <?endif;?>
+        </div>
+
+		<div class="mb-navigation mobile-only">
+			<?if ($sectionName && $sectionUrl):?>
+		        <a href="<?=htmlspecialcharsbx($sectionUrl)?>" class="flex ui meta">
+					<svg class="icon s"><use href="#icon-arr"></use></svg>
+					<span><?=$sectionName?></span>
+				</a>
+		    <?endif;?>
+		</div>
+
+        <div class="product-block">
+            <h1 class="display page"><?=$arResult['NAME']?></h1>
+            <div class="product-info flex">
+				<div class="flex-grow">
+					<?if ($sectionName && $sectionUrl):?>
+				        <a href="<?=htmlspecialcharsbx($sectionUrl)?>"
+				           class="label beige"><?=typographQuotes($sectionName)?></a>
+				    <?elseif ($sectionName):?>
+				        <span class="label beige"><?=typographQuotes($sectionName)?></span>
+				    <?endif;?>
+				</div>
+                
+                <div class="body legal nowrap"><?=$availabilityText?></div>
+                <?if ($article):?>
+                    <div class="label default nowrap">арт. <?=$article?></div>
+                <?endif;?>
+
+				<button type="button"
+					class="share flex center"
+			        aria-label="Поделиться ссылкой"
+			        aria-pressed="false">
+				    <svg class="icon" viewBox="0 0 24 24" fill="none">
+						<path d="M9 13.5L15 16.5M15 7.5L9 10.5M18 21C16.3431 21 15 19.6569 15 18C15 16.3431 16.3431 15 18 15C19.6569 15 21 16.3431 21 18C21 19.6569 19.6569 21 18 21ZM6 15C4.34315 15 3 13.6569 3 12C3 10.3431 4.34315 9 6 9C7.65685 9 9 10.3431 9 12C9 13.6569 7.65685 15 6 15ZM18 9C16.3431 9 15 7.65685 15 6C15 4.34315 16.3431 3 18 3C19.6569 3 21 4.34315 21 6C21 7.65685 19.6569 9 18 9Z" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+					</svg>
+				</button>
+				<button type="button"
+			        class="fav flex desktop-only center<?=$isWished ? ' added' : ''?>"
+			        data-wish
+			        data-item="<?=$arResult['ID']?>"
+			        data-iblock="<?=$arResult['IBLOCK_ID']?>"
+			        title="<?=$isWished ? 'Удалить из избранного' : 'Добавить в избранное'?>"
+			        aria-label="<?=$isWished ? 'Удалить из избранного' : 'Добавить в избранное'?>"
+			        aria-pressed="<?=$isWished ? 'true' : 'false'?>">
+				    <svg class="icon" aria-hidden="true" fill="none"><use href="#icon-heart"></use></svg>
+				</button>
+
+            </div>
+
+            <div class="product-item">
+                <div class="price flex space-between">
+                    <?if ($offerSizes):?>
+                    <p class="product-size-label heading s mobile-only">Размер букета</p>
+                    <ul class="sizes" aria-label="Размер букета" role="list" data-product-id="<?=$arResult['ID']?>">
+                        <?$first = true;?>
+                        <?foreach ($offerSizes as $sizeName => $sizeData):?>
+                            <li>
+                                <button type="button"
+                                        class="<?=$first ? 'active' : ''?>"
+                                        aria-pressed="<?=$first ? 'true' : 'false'?>"
+                                        data-offer-id="<?=$sizeData['id']?>"
+                                        data-price="<?=htmlspecialcharsbx($sizeData['price'])?>"
+                                        data-price-num="<?=$sizeData['price_num']?>">
+                                    <?=htmlspecialcharsbx($sizeName)?>
+                                </button>
+                                <span class="product-size-price data price-s mobile-only"><?=htmlspecialcharsbx($sizeData['price'])?></span>
+                            </li>
+                            <?$first = false;?>
+                        <?endforeach;?>
+                    </ul>
+                    <?else:?>
+                    <div></div>
+                    <?endif;?>
+
+                    <div class="data price-l">
+					    <?
+					    $min_price_id = null;
+					    $arCurPriceType = current($arResult['PRICE_MATRIX']['COLS'] ?? []);
+					    if ($arCurPriceType) {
+					        $min_price_id = $arCurPriceType['ID'] ?? null;
+					    }
+					    if (!$min_price_id && !empty($arResult['MIN_PRICE']['PRICE_ID'])) {
+					        $min_price_id = $arResult['MIN_PRICE']['PRICE_ID'];
+					    }
+
+					    if (isset($arResult['PRICE_MATRIX']) && $arResult['PRICE_MATRIX']) {
+					        echo CNext::showPriceMatrix($arResult, $arParams, $strMeasure, $arAddToBasketData);
+					    } else {
+					        \Aspro\Functions\CAsproItem::showItemPrices(
+					            $arParams,
+					            $arResult["PRICES"] ?? [],
+					            $strMeasure,
+					            $min_price_id,
+					            ($arParams["SHOW_DISCOUNT_PERCENT_NUMBER"] == "Y" ? "N" : "Y")
+					        );
+					    }
+					    ?>
+					</div>
+
+                </div>
+
+                <div class="buy">
+				    <div class="counter_wrapp">
+				        <?
+				        $basketHtml = $arAddToBasketData['HTML'] ?? '';
+
+				        if ($basketHtml) {
+				            // Убираем визуальные классы Аспро, оставляем служебные (to-cart, in-cart, animate-load)
+				            $basketHtml = str_replace(
+				                ['btn btn-default', 'btn-lg', 'w_icons', 'transition_bg'],
+				                ['button l beige', '', '', ''],
+				                $basketHtml
+				            );
+				        }
+				        ?>
+				        <?if ($basketHtml):?>
+				            <div id="<?=$arItemIDs["ALL_ITEM_IDS"]['BASKET_ACTIONS']?>" class="button_block">
+				                <?=$basketHtml?>
+				            </div>
+				        <?else:?>
+				            <button type="button" class="button l beige" disabled>Нет в наличии</button>
+				        <?endif;?>
+				    </div>
+
+				    <?/* "Купить сейчас" — отдельно, см. ниже */?>
+				    <?if ($arAddToBasketData["ACTION"] == "ADD" && $arAddToBasketData["CAN_BUY"]):?>
+				        <?$this->addExternalJs(SITE_TEMPLATE_PATH . '/js/jqModal.min.js');?>
+				        <?$this->addExternalCss(SITE_TEMPLATE_PATH . '/css/one-click.css');?>
+				        <div class="fast ui l center">
+				            <a href="javascript:void(0)"
+				               class="link-slide underline one_click"
+				               data-one-click-popup
+				               data-item="<?=$arResult["ID"]?>"
+				               data-iblockID="<?=$arParams["IBLOCK_ID"]?>"
+				               data-quantity="<?=$arAddToBasketData["MIN_QUANTITY_BUY"]?>"
+				               onclick="oneClickBuy('<?=$arResult["ID"]?>', '<?=$arParams["IBLOCK_ID"]?>', this)">
+				                <span>Купить сейчас</span>
+				            </a>
+				        </div>
+				    <?endif;?>
+				</div>
+            </div>
+
+            <?$APPLICATION->IncludeFile(
+                SITE_TEMPLATE_PATH . '/include/product/product-set.php',
+                ['RESULT' => $arResult],
+                ['MODE' => 'php', 'NAME' => 'Сеты «добавить к заказу»']
+            );?>
+
+			<?$APPLICATION->IncludeFile(
+			    SITE_TEMPLATE_PATH . '/include/product/product-tab.php',
+			    [
+			    	'MODE' => 'php',
+			    	'NAME' => 'Аккордеон карточки',
+					'RESULT' => $arResult,
+					'PARAMS' => $arParams,
+			    ]
+			);?>
+
+			<?$APPLICATION->IncludeFile(
+			    SITE_TEMPLATE_PATH . '/include/product/feedback.php',
+			    [],
+			    ['MODE' => 'php', 'NAME' => 'Нужна помощь с выбором']
+			);?>
+
+        </div>
+    </div>
+</section>
+
+<?$APPLICATION->IncludeFile(
+    SITE_TEMPLATE_PATH . '/include/blocks/advantages.php',
+    ['SLIDER' => true],
+    ['MODE' => 'php', 'NAME' => 'Преимущества']
+);?>
+
+<?$APPLICATION->IncludeFile(
+    SITE_TEMPLATE_PATH . '/include/product/product-description.php',
+    ['RESULT' => $arResult],
+    ['MODE' => 'php', 'NAME' => 'Описание товара']
+);?>
+
+<?$APPLICATION->IncludeFile(
+    SITE_TEMPLATE_PATH . '/include/product/product-care.php',
+    [],
+    ['MODE' => 'php', 'NAME' => 'Уход за букетом']
+);?>
+
+<?$APPLICATION->IncludeFile(
+    SITE_TEMPLATE_PATH . '/include/product/special-offer.php',
+    [],
+    ['MODE' => 'php', 'NAME' => 'Специальные предложения']
+);?>
+
+<?$APPLICATION->IncludeFile(
+    SITE_TEMPLATE_PATH . '/include/product/product-associated.php',
+    ['RESULT' => $arResult],
+    ['MODE' => 'php', 'NAME' => 'Вам подойдет']
+);?>
+
+<?$APPLICATION->IncludeFile(
+    SITE_TEMPLATE_PATH . '/include/product/product-viewed.php',
+    ['RESULT' => $arResult],
+    ['MODE' => 'php', 'NAME' => 'Вы недавно смотрели']
+);?>
+
+<script type="text/javascript">
+BX.message({
+    ADD_ERROR_BASKET: '<?=GetMessage("ADD_ERROR_BASKET")?>',
+    ADD_ERROR_COMPARE: '<?=GetMessage("ADD_ERROR_COMPARE")?>',
+    ONE_CLICK_BUY:    '<?=GetMessage("ONE_CLICK_BUY")?>',
+    SITE_ID:          '<?=SITE_ID?>'
+});
+</script>
