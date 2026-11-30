@@ -1,18 +1,35 @@
 <?php
 
-const FORMULA_CHECKOUT_BONUS_AMOUNT = 1000;
 const FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED = true;
 
-// The fixed discount is a checkout preview. Logictim receives zero on every order path.
+function formulaCheckoutIsBonusPreview($order, $request): bool
+{
+    $user = $GLOBALS['USER'];
+
+    // Bitrix replaces the request values with the nested order data during refresh.
+    return FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED
+        && $request->isPost()
+        && $request->getPost('via_ajax') === 'Y'
+        && $request->getPost('formulaBonusPreview') === 'Y'
+        && in_array($request->getPost('soa-action'), ['refreshOrderAjax', 'enterCoupon', 'removeCoupon'], true)
+        && $request->getPost('sessid') === bitrix_sessid()
+        && $order->getCurrency() === 'RUB'
+        && $user->IsAuthorized() && (int)$user->GetID() === (int)$order->getUserId();
+}
+
+// Logictim reads the order property when it prepares the quote. Keep it zero on every save path.
 AddEventHandler('sale', 'OnSaleComponentOrderCreated', static function ($order, $userResult, $request, $params): void {
     if (($params['ACTION_VARIABLE'] ?? '') !== 'soa-action'
         || ($params['PATH_TO_BASKET'] ?? '') !== SITE_DIR . 'basket/') {
         return;
     }
 
+    $preview = formulaCheckoutIsBonusPreview($order, $request);
+    $postedOrder = $preview ? $request->getPost('order') : [];
     foreach ($order->getPropertyCollection() as $property) {
         if ($property->getField('CODE') === 'LOGICTIM_PAYMENT_BONUS') {
-            $property->setValue(0);
+            $value = $postedOrder['ORDER_PROP_' . $property->getField('ORDER_PROPS_ID')] ?? 0;
+            $property->setValue(is_numeric($value) && is_finite((float)$value) && (float)$value > 0 ? (float)$value : 0);
         }
     }
 }, 10);
@@ -22,28 +39,27 @@ AddEventHandler('sale', 'OnSaleComponentOrderResultPrepared', static function (
 ): void {
     if (($params['ACTION_VARIABLE'] ?? '') !== 'soa-action'
         || ($params['PATH_TO_BASKET'] ?? '') !== SITE_DIR . 'basket/'
-        || !isset($result['JS_DATA']['TOTAL'], $result['ORDER_TOTAL_PRICE'])) {
+        || !isset($result['JS_DATA']['TOTAL'], $result['JS_DATA']['LOGICTIM_BONUS'], $result['ORDER_TOTAL_PRICE'])) {
         return;
     }
 
     $total = &$result['JS_DATA']['TOTAL'];
+    $bonus = &$result['JS_DATA']['LOGICTIM_BONUS'];
     $before = (float)$result['ORDER_TOTAL_PRICE'];
     $currency = $order->getCurrency();
     $user = $GLOBALS['USER'];
-    $available = FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED
-        && $currency === 'RUB' && $before >= FORMULA_CHECKOUT_BONUS_AMOUNT
+    $bonus['FORMULA_BONUS_PREVIEW_AVAILABLE'] = FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED
+        && $currency === 'RUB' && $before > 0
         && $user->IsAuthorized() && (int)$user->GetID() === (int)$order->getUserId()
-        && \Bitrix\Main\Loader::includeModule('logictim.balls')
-        && \Logictim\Balls\Helpers::UserBallance($order->getUserId()) >= FORMULA_CHECKOUT_BONUS_AMOUNT;
-    $preview = $available && $request->isPost() && $request->getPost('formulaBonusPreview') === 'Y'
-        && in_array($request->get('soa-action'), ['refreshOrderAjax', 'enterCoupon', 'removeCoupon'], true)
-        && check_bitrix_sessid();
-    $amount = $preview ? FORMULA_CHECKOUT_BONUS_AMOUNT : 0;
+        && (int)($bonus['ORDER_PROP_PAYMENT_BONUS_ID'] ?? 0) > 0
+        && (float)($bonus['MAX_BONUS'] ?? 0) > 0;
 
-    $bonus = &$result['JS_DATA']['LOGICTIM_BONUS'];
-    $bonus['FORMULA_FIXED_BONUS_AVAILABLE'] = $available;
+    $confirmed = (float)($bonus['PAY_BONUS'] ?? 0);
+    $amount = $bonus['FORMULA_BONUS_PREVIEW_AVAILABLE'] && formulaCheckoutIsBonusPreview($order, $request)
+        && $confirmed > 0 && $confirmed <= $before ? $confirmed : 0;
     $bonus['PAY_BONUS'] = $amount;
     $bonus['PAY_BONUS_FORMATED'] = SaleFormatCurrency($amount, $currency);
+    // Start from the Bitrix order amount, since Logictim can already reduce the JS total.
     $total['ORDER_TOTAL_PRICE'] = $before - $amount;
     $total['ORDER_TOTAL_PRICE_FORMATED'] = SaleFormatCurrency($before - $amount, $currency);
 }, 1000);

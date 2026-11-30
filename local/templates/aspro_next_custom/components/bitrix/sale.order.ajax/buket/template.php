@@ -322,7 +322,7 @@ if ($request->get('ORDER_ID') <> '') {
                 <div class="checkout__bonus" data-checkout-bonus<?= FORMULA_CHECKOUT_BONUS_PREVIEW_ENABLED ? '' : ' data-preview-disabled' ?> hidden>
                     <label class="checkout__bonus-switch flex space-between body s">
                         <img src="<?=SITE_TEMPLATE_PATH?>/images/balls.svg" width="16" height="16" alt="">
-                        <span class="flex-grow">Списать <?= number_format(FORMULA_CHECKOUT_BONUS_AMOUNT, 0, '', ' ') ?> баллов</span>
+                        <span class="flex-grow" data-bonus-label>Списать баллы</span>
                         <input type="checkbox" role="switch" data-bonus-toggle disabled>
                     </label>
                 </div>

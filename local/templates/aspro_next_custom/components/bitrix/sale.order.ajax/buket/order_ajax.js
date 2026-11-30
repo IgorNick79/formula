@@ -791,8 +791,12 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
 
             data[this.params.ACTION_VARIABLE] = action;
-            if (this.bonusPreview)
-                data.formulaBonusPreview = 'Y';
+            var bonus = this.result.LOGICTIM_BONUS;
+            if (bonus && bonus.FORMULA_BONUS_PREVIEW_AVAILABLE === true) {
+                data.order['ORDER_PROP_' + bonus.ORDER_PROP_PAYMENT_BONUS_ID] = this.bonusPreview ? bonus.MAX_BONUS : '0';
+                if (this.bonusPreview)
+                    data.formulaBonusPreview = 'Y';
+            }
 
 
 
@@ -3632,11 +3636,14 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             var bonus = this.result.LOGICTIM_BONUS;
             var bonusBlock = this.orderBlockNode.querySelector('[data-checkout-bonus]');
-            var canApply = bonus && bonus.FORMULA_FIXED_BONUS_AVAILABLE === true;
+            var canApply = bonus && bonus.FORMULA_BONUS_PREVIEW_AVAILABLE === true;
             var toggle = bonusBlock.querySelector('[data-bonus-toggle]');
             bonusBlock.hidden = bonusBlock.hasAttribute('data-preview-disabled') || !canApply;
             if (bonusBlock.hidden)
                 this.bonusPreview = false;
+            else
+                bonusBlock.querySelector('[data-bonus-label]').textContent =
+                    'Списать ' + Number(bonus.MAX_BONUS).toLocaleString('ru-RU') + ' баллов';
             toggle.checked = Boolean(this.bonusPreview);
             toggle.dataset.unavailable = canApply ? 'N' : 'Y';
             toggle.disabled = !canApply || Boolean(this.BXFormPosting || this.basketSyncPending);
@@ -3655,7 +3662,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 this.bonusPreview = false;
             this.renderCheckoutOffers();
             if (this.bonusPreview && bonus && Number(bonus.PAY_BONUS) > 0) {
-                this.totalBlockNode.appendChild(this.createSummaryRow('Бонусы', '− ' + bonus.PAY_BONUS_FORMATED, 'bonus'));
+                this.totalBlockNode.appendChild(this.createSummaryRow('Списание бонусов', '− ' + bonus.PAY_BONUS_FORMATED, 'bonus'));
             }
             if (total.FORMULA_COUPON_DISCOUNT_FORMATED)
                 this.totalBlockNode.appendChild(this.createSummaryRow('Промокод', '− ' + total.FORMULA_COUPON_DISCOUNT_FORMATED, 'coupon'));
