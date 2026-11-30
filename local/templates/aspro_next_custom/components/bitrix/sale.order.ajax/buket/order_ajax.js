@@ -3611,11 +3611,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             var bonus = this.result.LOGICTIM_BONUS;
             var bonusBlock = this.orderBlockNode.querySelector('[data-checkout-bonus]');
-            var authorized = bonusBlock.dataset.customerAuthorized === 'Y';
-            var amount = Number(bonusBlock.dataset.bonusAmount);
-            var canApply = authorized && bonus && !bonus.FORMULA_FIXED_BONUS_REJECTED &&
-                Number(bonus.USER_BONUS) >= amount && Number(bonus.MAX_BONUS) >= amount &&
-                (Number(bonus.MIN_BONUS) || 0) <= amount;
+            var canApply = bonus && bonus.FORMULA_FIXED_BONUS_AVAILABLE === true;
             var toggle = bonusBlock.querySelector('[data-bonus-toggle]');
             bonusBlock.hidden = bonusBlock.hasAttribute('data-preview-disabled') || !canApply;
             if (bonusBlock.hidden)

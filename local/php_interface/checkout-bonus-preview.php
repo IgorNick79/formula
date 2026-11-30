@@ -2,50 +2,46 @@
 
 const FORMULA_CHECKOUT_BONUS_AMOUNT = 1000;
 
-// Only calculation actions may carry a positive bonus property. The save path always receives zero.
-AddEventHandler('sale', 'OnSaleComponentOrderCreated', static function ($order, $userResult, $request, $params) {
+// The fixed discount is a checkout preview. Logictim receives zero on every order path.
+AddEventHandler('sale', 'OnSaleComponentOrderCreated', static function ($order, $userResult, $request, $params): void {
     if (($params['ACTION_VARIABLE'] ?? '') !== 'soa-action'
         || ($params['PATH_TO_BASKET'] ?? '') !== SITE_DIR . 'basket/') {
         return;
     }
 
-    $action = $request->get('soa-action');
-    $preview = in_array($action, ['refreshOrderAjax', 'enterCoupon', 'removeCoupon'], true)
-        && $request->isPost() && $request->getPost('formulaBonusPreview') === 'Y'
-        && check_bitrix_sessid() && $GLOBALS['USER']->IsAuthorized()
-        && \Bitrix\Main\Loader::includeModule('logictim.balls');
-
-    $amount = $preview && \Logictim\Balls\Helpers::UserBallance($order->getUserId()) >= FORMULA_CHECKOUT_BONUS_AMOUNT
-        ? FORMULA_CHECKOUT_BONUS_AMOUNT : 0;
     foreach ($order->getPropertyCollection() as $property) {
         if ($property->getField('CODE') === 'LOGICTIM_PAYMENT_BONUS') {
-            $property->setValue($amount);
+            $property->setValue(0);
         }
     }
 }, 10);
 
-// A change in eligibility must never show a partial deduction as a fixed bonus.
 AddEventHandler('sale', 'OnSaleComponentOrderResultPrepared', static function (
     $order, &$userResult, $request, &$params, &$result
 ): void {
     if (($params['ACTION_VARIABLE'] ?? '') !== 'soa-action'
         || ($params['PATH_TO_BASKET'] ?? '') !== SITE_DIR . 'basket/'
-        || $request->getPost('formulaBonusPreview') !== 'Y'
-        || !isset($result['JS_DATA']['LOGICTIM_BONUS'], $result['JS_DATA']['TOTAL'])) {
+        || !isset($result['JS_DATA']['TOTAL'], $result['ORDER_TOTAL_PRICE'])) {
         return;
     }
+
+    $total = &$result['JS_DATA']['TOTAL'];
+    $before = (float)$result['ORDER_TOTAL_PRICE'];
+    $currency = $order->getCurrency();
+    $user = $GLOBALS['USER'];
+    $available = $currency === 'RUB' && $before >= FORMULA_CHECKOUT_BONUS_AMOUNT
+        && $user->IsAuthorized() && (int)$user->GetID() === (int)$order->getUserId()
+        && \Bitrix\Main\Loader::includeModule('logictim.balls')
+        && \Logictim\Balls\Helpers::UserBallance($order->getUserId()) >= FORMULA_CHECKOUT_BONUS_AMOUNT;
+    $preview = $available && $request->isPost() && $request->getPost('formulaBonusPreview') === 'Y'
+        && in_array($request->get('soa-action'), ['refreshOrderAjax', 'enterCoupon', 'removeCoupon'], true)
+        && check_bitrix_sessid();
+    $amount = $preview ? FORMULA_CHECKOUT_BONUS_AMOUNT : 0;
 
     $bonus = &$result['JS_DATA']['LOGICTIM_BONUS'];
-    $total = &$result['JS_DATA']['TOTAL'];
-    $expected = FORMULA_CHECKOUT_BONUS_AMOUNT;
-    $before = (float)$result['ORDER_TOTAL_PRICE'];
-    if ((float)($bonus['PAY_BONUS'] ?? 0) === (float)$expected
-        && abs($before - (float)$total['ORDER_TOTAL_PRICE'] - $expected) < 0.005) {
-        return;
-    }
-
-    $total['ORDER_TOTAL_PRICE'] = $before;
-    $total['ORDER_TOTAL_PRICE_FORMATED'] = SaleFormatCurrency($before, $order->getCurrency());
-    $bonus['PAY_BONUS'] = 0;
-    $bonus['FORMULA_FIXED_BONUS_REJECTED'] = true;
+    $bonus['FORMULA_FIXED_BONUS_AVAILABLE'] = $available;
+    $bonus['PAY_BONUS'] = $amount;
+    $bonus['PAY_BONUS_FORMATED'] = SaleFormatCurrency($amount, $currency);
+    $total['ORDER_TOTAL_PRICE'] = $before - $amount;
+    $total['ORDER_TOTAL_PRICE_FORMATED'] = SaleFormatCurrency($before - $amount, $currency);
 }, 1000);

@@ -985,7 +985,8 @@ margin-bottom: 10px;
 .section-checkout .checkout__address-parts { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(8px, 1.3vw, 24px); }
 .section-checkout .checkout__address-parts input { min-width: 0; text-overflow: ellipsis; }
 .section-checkout .checkout__basket-heading { display: none; }
-.section-checkout .checkout__coupon-block { margin-block: 24px; }
+.section-checkout .checkout__coupon-block { margin-block: 24px 12px; }
+.section-checkout .checkout__coupon-block:has(+ .checkout__bonus[hidden]) { margin-bottom: 24px; }
 .section-checkout .checkout__coupon-block :is([data-coupon-apply], .checkout__coupon-arrow) { margin: 0; }
 .section-checkout .checkout__consent:not(:empty) { margin-top: 24px; }
 .section-checkout .checkout__consent .order-custom__inputCheckbox { margin: 0; }
