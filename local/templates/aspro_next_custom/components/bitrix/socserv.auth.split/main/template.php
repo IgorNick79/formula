@@ -8,6 +8,10 @@ if (!empty($arResult['ERROR_MESSAGE'])) {
 if (empty($arResult["DB_SOCSERV_USER"])) {
     return;
 }
+if (($arParams['FORMULA_SETTINGS'] ?? '') === 'Y') {
+    require __DIR__ . '/settings.php';
+    return;
+}
 ?>
 <script type="text/javascript">
 	function ShowTwitDiv(){

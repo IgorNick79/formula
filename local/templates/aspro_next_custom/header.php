@@ -428,7 +428,13 @@ $APPLICATION->IncludeComponent('bitrix:search.title', 'search-lay', [
     'CONVERT_CURRENCY' => 'N',
 ], false, ['HIDE_ICONS' => 'Y']);
 ?>
-<?php if (!$USER->IsAuthorized()): ?>
+<?php
+$currentDir = $APPLICATION->GetCurDir();
+$isSettingsRecoveryFrame = $currentDir === SITE_DIR . 'auth/forgot-password/'
+    && \Bitrix\Main\Context::getCurrent()->getRequest()->getQuery('auth_frame') === '1';
+if (!$USER->IsAuthorized() || $isSettingsRecoveryFrame
+    || in_array($currentDir, [SITE_DIR . 'personal/private/', SITE_DIR . 'personal/change-password/'], true)):
+?>
     <?php include __DIR__ . '/include/auth-modal/template.php'; ?>
 <?php endif; ?>
 <div class="cart-panel" id="cart-panel"></div>

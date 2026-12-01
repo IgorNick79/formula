@@ -9,6 +9,10 @@ if(isset($APPLICATION->arAuthResult)){
 global $arTheme;
 
 $bByPhoneRequest = $arResult['PHONE_REGISTRATION'] && isset($_POST['USER_PHONE_NUMBER']) && isset($_POST['send_account_info']);
+$formAction = SITE_DIR . 'auth/forgot-password/';
+if (\Bitrix\Main\Context::getCurrent()->getRequest()->getQuery('auth_frame') === '1') {
+	$formAction .= '?auth_frame=1';
+}
 ?>
 <div class="border_block">
 	<div class="module-form-block-wr lk-page">
@@ -28,7 +32,7 @@ $bByPhoneRequest = $arResult['PHONE_REGISTRATION'] && isset($_POST['USER_PHONE_N
 						<div class="tab-pane <?=($bByPhoneRequest ? '' : 'active')?>" id="forgot_by_login">
 			<?endif;?>
 			<div class="form-block">
-				<form name="bform" autocomplete="off" method="post" target="_top" class="bf" action="<?=SITE_DIR?>auth/forgot-password/">
+				<form name="bform" autocomplete="off" method="post" target="_top" class="bf" action="<?=htmlspecialcharsbx($formAction)?>">
 					<?if (strlen($arResult["BACKURL"]) > 0){?><input type="hidden" name="backurl" value="<?=$arResult["BACKURL"]?>" /><?}?>
 					<input type="hidden" name="AUTH_FORM" value="Y">
 					<input type="hidden" name="TYPE" value="SEND_PWD">
@@ -70,7 +74,7 @@ $bByPhoneRequest = $arResult['PHONE_REGISTRATION'] && isset($_POST['USER_PHONE_N
 						</div>
 						<div class="tab-pane <?=($bByPhoneRequest ? 'active' : '')?>" id="forgot_by_phone">
 							<div class="form-block">
-								<form name="bform2" autocomplete="off" method="post" target="_top" class="bf" action="<?=SITE_DIR?>auth/forgot-password/">
+								<form name="bform2" autocomplete="off" method="post" target="_top" class="bf" action="<?=htmlspecialcharsbx($formAction)?>">
 									<?if (strlen($arResult["BACKURL"]) > 0){?><input type="hidden" name="backurl" value="<?=$arResult["BACKURL"]?>" /><?}?>
 									<input type="hidden" name="AUTH_FORM" value="Y">
 									<input type="hidden" name="TYPE" value="SEND_PWD">

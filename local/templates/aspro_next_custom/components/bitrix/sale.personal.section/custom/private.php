@@ -5,6 +5,14 @@ $APPLICATION->AddChainItem(Loc::getMessage("SPS_CHAIN_PRIVATE"));
 $APPLICATION->SetTitle("Настройки");
 
 $isSettingsPage = true;
+$passwordChanges = \Bitrix\Main\Authentication\Internal\UserPasswordTable::getList([
+    'select' => ['DATE_CHANGE'],
+    'filter' => ['=USER_ID' => (int)$USER->GetID()],
+    'order' => ['ID' => 'DESC'],
+    'limit' => 2,
+])->fetchAll();
+// Bitrix adds the first history entry when it creates the account.
+$passwordChanged = count($passwordChanges) > 1 ? $passwordChanges[0]['DATE_CHANGE'] : null;
 include(__DIR__.'/_header.php');
 ?>
 <section class="personal-settings">
@@ -24,7 +32,12 @@ include(__DIR__.'/_header.php');
 <div class="personal-settings-security">
     <h2 class="heading l">Вход и безопасность</h2>
     <div class="personal-settings-password-row">
-        <p class="body s">Пароль</p>
+        <div>
+            <p class="body s">Пароль</p>
+            <?php if ($passwordChanged instanceof \Bitrix\Main\Type\DateTime): ?>
+                <p class="body xs personal-password-date">Изменён <time datetime="<?= $passwordChanged->format('Y-m-d') ?>"><?= $passwordChanged->format('d.m.Y') ?></time></p>
+            <?php endif; ?>
+        </div>
         <a class="button sm beige border" data-personal-password-open href="<?= SITE_DIR ?>personal/change-password/" aria-label="Изменить пароль">Изменить</a>
     </div>
     <?php if (\Bitrix\Main\Loader::includeModule('socialservices')): ?>
@@ -32,6 +45,7 @@ include(__DIR__.'/_header.php');
             'SUFFIX' => 'form',
             'SHOW_PROFILES' => 'Y',
             'ALLOW_DELETE' => 'Y',
+            'FORMULA_SETTINGS' => 'Y',
         ], $component); ?>
     <?php endif; ?>
 <dialog class="personal-password-dialog" aria-label="Смена пароля" data-personal-password-dialog>
@@ -40,7 +54,9 @@ include(__DIR__.'/_header.php');
     </button>
     <iframe data-personal-password-frame title="Форма смены пароля"></iframe>
 </dialog>
+<a href="<?= SITE_DIR ?>auth/forgot-password/?auth_frame=1" data-auth-open="recovery" data-personal-recovery-trigger hidden>Забыли пароль?</a>
 <script src="<?= $templateFolder ?>/account.js" defer></script>
 </div>
+<?php require __DIR__ . '/settings-preferences.php'; ?>
 </section>
 <?include(__DIR__.'/_footer.php');?>

@@ -81,8 +81,9 @@ $formatPoints = static fn(float $value): string => rtrim(rtrim(number_format($va
         <h2 class="heading l">Баланс баллов недоступен</h2>
     <?php endif; ?>
 
-    <section class="personal-loyalty-history" aria-labelledby="loyalty-history">
+    <section class="personal-loyalty-history" aria-labelledby="loyalty-history" data-loyalty-history>
         <h2 class="heading l" id="loyalty-history">История начислений и списаний</h2>
+        <div id="loyalty-history-operations">
         <?php if ($history): ?>
             <ul class="tags personal-loyalty-filters" aria-label="Виды операций">
                 <?php foreach (['' => 'Все', 'credit' => 'Начисления', 'debit' => 'Списания'] as $type => $caption): ?>
@@ -134,11 +135,17 @@ $formatPoints = static fn(float $value): string => rtrim(rtrim(number_format($va
         <?php else: ?>
             <p class="body m">История операций сейчас недоступна.</p>
         <?php endif; ?>
+        </div>
         <div class="personal-loyalty-actions">
-            <?php if ($hasMore): ?>
-                <a class="button sm beige" href="<?= htmlspecialcharsbx($loyaltyUrl($filterType, true) . '#loyalty-history') ?>">Развернуть всю историю</a>
+            <?php if ($hasMore || $expanded): ?>
+                <a class="personal-loyalty-expand ui l" href="<?= htmlspecialcharsbx($loyaltyUrl($filterType, !$expanded) . '#loyalty-history') ?>"
+                   data-loyalty-history-toggle aria-controls="loyalty-history-operations" aria-expanded="<?= $expanded ? 'true' : 'false' ?>">
+                    <span class="link-slide underline dashed"><?= $expanded ? 'Свернуть историю' : 'Развернуть всю историю' ?></span>
+                    <img src="<?= $templateFolder ?>/images/history-down.svg" alt="" aria-hidden="true">
+                </a>
             <?php endif; ?>
-            <a class="link-slide underline personal-loyalty-terms" href="<?= SITE_DIR ?>help/loyality/">Подробные условия программы лояльности</a>
+            <a class="link-slide underline ui l personal-loyalty-terms" href="<?= SITE_DIR ?>help/loyality/">Подробные условия программы лояльности</a>
         </div>
     </section>
 </div>
+<script src="<?= $templateFolder ?>/account.js" defer></script>

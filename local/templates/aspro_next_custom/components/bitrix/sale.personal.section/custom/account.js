@@ -1,4 +1,29 @@
 (() => {
+    const loyalty = document.querySelector('[data-loyalty-history]');
+    if (loyalty) {
+        loyalty.addEventListener('click', async event => {
+            const toggle = event.target.closest('[data-loyalty-history-toggle]');
+            if (!toggle || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            if (loyalty.hasAttribute('aria-busy')) return;
+            loyalty.setAttribute('aria-busy', 'true');
+            try {
+                const response = await fetch(toggle.href);
+                if (!response.ok) throw new Error('Unable to load bonus history');
+                const documentFromResponse = new DOMParser().parseFromString(await response.text(), 'text/html');
+                const updated = documentFromResponse.querySelector('[data-loyalty-history]');
+                if (!updated) throw new Error('Bonus history is unavailable');
+                loyalty.replaceChildren(...updated.children);
+                window.history.replaceState(window.history.state, '', toggle.href);
+                loyalty.querySelector('[data-loyalty-history-toggle]')?.focus({preventScroll: true});
+            } catch (_) {
+                window.location.assign(toggle.href);
+            } finally {
+                loyalty.removeAttribute('aria-busy');
+            }
+        });
+    }
+
     const navigation = document.querySelector('.personal-settings-nav');
     if (navigation) {
         const mobile = window.matchMedia('(max-width: 767px)');
@@ -25,6 +50,20 @@
             email.focus();
         });
         form.addEventListener('input', updateSave);
+        for (const field of [name, email]) {
+            const error = document.getElementById(field.getAttribute('aria-describedby'));
+            const validate = () => {
+                error.textContent = field.validity.valueMissing
+                    ? (field === email ? 'Введите e-mail.' : 'Введите имя.')
+                    : field.validity.typeMismatch ? 'Проверьте адрес e-mail.' : field.validationMessage;
+                error.hidden = field.validity.valid;
+                if (error.hidden) field.removeAttribute('aria-invalid');
+                else field.setAttribute('aria-invalid', 'true');
+            };
+            field.addEventListener('blur', validate);
+            field.addEventListener('input', () => { if (!error.hidden) validate(); });
+            field.addEventListener('invalid', event => { event.preventDefault(); validate(); field.focus(); });
+        }
         updateSave();
     }
 
@@ -33,6 +72,7 @@
     if (!dialog || !opener || !dialog.showModal) return;
 
     const frame = dialog.querySelector('iframe');
+    let recover = false;
     const close = () => dialog.close();
     opener.addEventListener('click', event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -44,6 +84,10 @@
     dialog.addEventListener('close', () => {
         frame.removeAttribute('src');
         opener.focus();
+        if (recover) {
+            recover = false;
+            document.querySelector('[data-personal-recovery-trigger]').click();
+        }
     });
     frame.addEventListener('load', () => {
         const documentInFrame = frame.contentDocument;
@@ -55,6 +99,13 @@
         }
         documentInFrame.addEventListener('keydown', event => {
             if (event.key === 'Escape') close();
+        });
+        documentInFrame.addEventListener('click', event => {
+            if (!event.target.closest('[data-personal-recovery]') || event.defaultPrevented) return;
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            recover = true;
+            close();
         });
     });
 })();

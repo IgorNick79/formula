@@ -11,7 +11,7 @@ $APPLICATION->SetPageProperty("TITLE_CLASS", "center");
 	.left-menu-md, body .container.cabinte-page .maxwidth-theme .left-menu-md, .right-menu-md, body .container.cabinte-page .maxwidth-theme .right-menu-md{display:none !important;}
 	.content-md{width:100%;}
 </style>
-<?if(!$USER->IsAuthorized()):?>
+<?if(!$USER->IsAuthorized() || \Bitrix\Main\Context::getCurrent()->getRequest()->getQuery('auth_frame') === '1'):?>
 	<?$APPLICATION->IncludeComponent(
 		"bitrix:system.auth.forgotpasswd",
 		"main",
