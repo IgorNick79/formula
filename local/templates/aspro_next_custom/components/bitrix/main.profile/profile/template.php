@@ -1,6 +1,11 @@
 <?
 if(!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 
+if (($arParams['FORMULA_SETTINGS'] ?? '') === 'Y' && empty($arResult['SHOW_SMS_FIELD'])) {
+    include __DIR__ . '/settings.php';
+    return;
+}
+
 if($arResult['SHOW_SMS_FIELD'] && !$arResult["strProfileError"]){
 	CJSCore::Init('phone_auth');
 }

@@ -76,7 +76,7 @@
 }
 .personal-navigation .personal-nav a[aria-current="page"] { color: var(--Beige); }
 .personal-navigation .personal-nav button { border: 0; background: none; color: inherit; cursor: pointer; }
-#personal .personal-settings h2 { margin: 0 0 20px; }
+#personal .personal-settings h2 { margin: 0 0 var(--settings-title-gap, 24px); }
 #personal .personal-settings .form-block-wr { max-width: 500px; }
 #personal .personal-settings .label_block { display: grid; gap: 6px; }
 #personal .personal-settings .label_block label { font-size: 12px; }
@@ -90,7 +90,150 @@
 }
 #personal .personal-settings .text_block { font-size: 13px; margin-top: 8px; }
 #personal .personal-settings .but-r { margin-block: 32px; }
-#personal .personal-settings-security { margin-top: var(--block-gap, 48px); padding-top: 32px; border-top: 1px solid var(--Warm); }
+#personal .personal-settings {
+    --settings-field-width: clamp(277px, 21.5625vw, 414px);
+    --settings-link-gap: clamp(16px, 1.25vw, 24px);
+    --settings-section-gap: 48px;
+}
+#personal.personal-settings-page > .wrap { margin-inline: 6.25vw; }
+.personal-settings-page .personal-settings-nav li { padding: 0; }
+.personal-settings-page .personal-settings-nav :is(a, button) { padding-block: 0; }
+.personal-settings-page .personal-settings-nav li > a,
+.personal-settings-page .personal-settings-nav li > form > button {
+    display: flex;
+    align-items: center;
+    min-height: clamp(40px, 2.4vw, 46px);
+}
+@media (min-width: 768px) {
+    #personal.personal-settings-page .container.col-3-8 {
+        grid-template-columns: minmax(0, 21.5625vw) minmax(0, 1fr);
+        column-gap: 7.77vw;
+    }
+    #personal.personal-settings-page .container.col-3-8 > * { grid-column: auto; }
+}
+.personal-settings-nav summary { display: none; }
+.personal-settings-fields {
+    display: grid;
+    gap: 16px;
+}
+.personal-settings-field {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    width: min(100%, var(--settings-field-width));
+    min-width: 0;
+    height: var(--settings-field-height, 40px);
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--Black);
+}
+.personal-settings-field:focus-within { border-color: var(--Beige); }
+.personal-settings-field .label {
+    margin: 0;
+    color: #999;
+    font: 400 11px/1.2 var(--PTSans);
+    letter-spacing: .07em;
+}
+.personal-settings-field .input {
+    min-width: 0;
+    width: 100%;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 400 var(--settings-input-size, 16px)/1.2 var(--PTSans);
+}
+.personal-settings-field--locked,
+.personal-settings-field:has(input[readonly]) { border-color: #c2c2c2; }
+.personal-settings-field .input[readonly] { color: #c2c2c2; }
+.personal-settings-field .input:focus-visible { outline: 1px solid var(--Beige); outline-offset: 2px; }
+.personal-settings-contact {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--settings-link-gap);
+}
+.personal-settings-edit {
+    flex-shrink: 0;
+    border: 0;
+    background: none;
+    padding: 2px 0;
+    color: var(--Black);
+    font: 500 var(--settings-edit-size, 14px)/1.4 var(--TTquaris);
+}
+.personal-settings-edit[hidden] { display: none; }
+.personal-settings-edit:disabled { opacity: .5; cursor: default; }
+.personal-settings-save { margin-top: var(--settings-save-gap, 32px); }
+.personal-settings-form .personal-settings-save:disabled,
+.personal-password form button[type="submit"]:disabled {
+    background: var(--LightGrey);
+    color: #bdbdbd;
+}
+.personal-settings-feedback { margin-bottom: 16px; }
+.personal-settings-feedback[role="alert"] { color: #c8375a; }
+#personal .personal-settings-security {
+    margin-top: var(--settings-section-gap);
+    padding-top: var(--settings-section-gap);
+    border-top: 1px solid var(--Warm);
+}
+.personal-settings-password-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: min(100%, clamp(558px, 43.55vw, 836px));
+    padding-block: 16px;
+}
+.personal-settings-password-row p { margin: 0; }
+.personal-settings-password-row .button {
+    min-width: 111px;
+    border: 1px solid var(--Beige);
+    color: var(--Beige);
+    background: white;
+}
+.personal-settings-password-row .button:hover { color: white; background: var(--Beige); }
+.personal-settings-security .soc-avt {
+    width: min(100%, clamp(558px, 43.55vw, 836px));
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--Warm);
+}
+@media (min-width: 768px) and (max-width: 1680px) {
+    #personal .personal-settings {
+        --settings-title-gap: 20px;
+        --settings-field-height: 36px;
+        --settings-input-size: 14px;
+        --settings-section-gap: 32px;
+        --settings-save-gap: 28px;
+    }
+}
+@media (min-width: 768px) and (max-width: 1366px) {
+    #personal .personal-settings {
+        --settings-title-gap: 16px;
+        --settings-edit-size: 12px;
+        --settings-save-gap: 24px;
+    }
+    .personal-settings-save { height: 32px; padding-inline: 16px; font-size: 14px; }
+}
+@media (max-width: 767px) {
+    #personal .personal-settings { --settings-section-gap: 56px; --settings-edit-size: 16px; }
+    #personal.personal-settings-page > .wrap { margin-inline: 16px; }
+    #personal.personal-settings-page .container.col-3-8 { padding-inline: 0; }
+    #personal .personal-settings h2 { font-size: 20px; }
+    #personal.personal-settings-page .column-contents { margin-bottom: 56px; }
+    .personal-settings-field, .personal-settings-save { width: 100%; }
+    .personal-settings-contact .personal-settings-field { flex: 1; }
+    .personal-settings-password-row { padding-top: 0; }
+    .personal-settings-nav summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 48px;
+        border-block: 1px solid var(--Warm);
+        cursor: pointer;
+    }
+    .personal-settings-nav[open] summary svg { transform: rotate(180deg); }
+}
 #personal .personal-loyalty p { margin: 0 0 8px; }
 @media (max-width: 767px) {
     #personal .container.col-3-8 { display: block; }
@@ -181,7 +324,7 @@
     padding: 0;
     background: #fff;
 }
-.personal-password-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.personal-password-dialog::backdrop { background: rgb(51 51 51 / 50%); }
 body:has(.personal-password-dialog[open]) { overflow: hidden; }
 .personal-password-dialog iframe { display: block; width: 100%; height: 100%; border: 0; }
 .personal-password-close {
@@ -207,10 +350,20 @@ body:has(.personal-password-dialog[open]) { overflow: hidden; }
 }
 .personal-password > :is(h1, p) { text-align: center; }
 .personal-password > p { margin-top: 12px; }
-.personal-password form { display: grid; gap: 24px; margin-top: 40px; }
+.personal-password-emblem {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 24px;
+    border: 1px solid var(--Warm);
+    border-radius: 2px;
+}
+.personal-password form { display: grid; gap: 16px; margin-top: 48px; }
 .personal-password-field .label { display: block; }
-.personal-password-input { position: relative; }
+.personal-password-input { position: relative; width: 100%; }
 .personal-password-input input { padding-right: 44px; }
+.personal-password-input .input { padding-right: 32px; }
 .personal-password-toggle {
     position: absolute;
     inset: 0 0 0 auto;
@@ -221,8 +374,11 @@ body:has(.personal-password-dialog[open]) { overflow: hidden; }
 }
 .personal-password-toggle:not([hidden]) { display: flex; }
 .personal-password-toggle[aria-pressed="true"] img { opacity: .55; }
-.personal-password-field .link-slide { margin-top: 8px; }
-.personal-password-rule { background: var(--Warm); padding: 12px; }
+.personal-password-field .link-slide { margin-top: 16px; }
+.personal-password-rule { background: var(--WhiteWarm); padding: 16px; }
+.personal-password-mismatch { margin: 8px 0 0; padding: 4px 8px; color: #c8375a; background: rgba(200, 55, 90, .07); }
+.personal-password-input--invalid { border-color: #c8375a; }
+.personal-password-input--invalid .label { color: #c8375a; }
 .personal-password-captcha { display: grid; gap: 8px; }
 .personal-password-message[role="alert"] { color: #a02c26; }
 .personal-password :is(input, a, button):focus-visible,

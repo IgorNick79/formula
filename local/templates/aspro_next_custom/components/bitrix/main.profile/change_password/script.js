@@ -9,11 +9,16 @@
 
         const password = form.elements.USER_PASSWORD;
         const confirmation = form.elements.USER_CONFIRM_PASSWORD;
+        const submit = form.elements.change_account_password;
+        const mismatch = document.getElementById('settings-password-mismatch');
         const validate = () => {
-            confirmation.setCustomValidity(confirmation.value && confirmation.value !== password.value ? 'Пароли не совпадают.' : '');
+            const different = Boolean(confirmation.value) && confirmation.value !== password.value;
+            mismatch.hidden = !different;
+            confirmation.setCustomValidity(different ? mismatch.textContent.trim() : '');
+            submit.disabled = !form.checkValidity();
         };
-        password.addEventListener('input', validate);
-        confirmation.addEventListener('input', validate);
+        form.addEventListener('input', validate);
+        validate();
 
         form.querySelectorAll('.personal-password-toggle').forEach(button => {
             const input = button.previousElementSibling;
