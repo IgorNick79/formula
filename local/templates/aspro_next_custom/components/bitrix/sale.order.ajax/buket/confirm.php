@@ -79,13 +79,17 @@ foreach ($arResult['PAYMENT'] ?? [] as $payment) {
         . '&PAYMENT_ID=' . rawurlencode($payment['ACCOUNT_NUMBER']);
     $paymentRows[] = [$payment, $system, $failed, $payUrl];
 }
+if ($paymentFailed) {
+    $resultMessage = 'Заказ № ' . $order->getField('ACCOUNT_NUMBER')
+        . ' создан. Не удалось открыть оплату. Попробуйте ещё раз или свяжитесь с нами.';
+    require __DIR__ . '/result-error.php';
+    return;
+}
 ?>
-<section class="order-result container" data-order-result="<?= $paymentFailed ? 'payment-error' : ($isMember ? 'member' : 'guest') ?>">
+<section class="order-result container" data-order-result="<?= $isMember ? 'member' : 'guest' ?>">
     <a class="order-result__back ui m beige" href="<?= SITE_DIR ?>order/">‹ Оформление заказа</a>
-    <h1 class="display page"><?= $paymentFailed ? 'Что-то пошло не так' : 'Спасибо!<br>Ваш заказ принят' ?></h1>
-    <?php if ($paymentFailed): ?>
-        <p class="body m">Заказ № <?= $escape($order->getField('ACCOUNT_NUMBER')) ?> создан. Не удалось открыть оплату. Попробуйте ещё раз или свяжитесь с нами.</p>
-    <?php elseif ($images): ?>
+    <h1 class="display page">Спасибо!<br>Ваш заказ принят</h1>
+    <?php if ($images): ?>
         <div class="order-result__images">
             <?php foreach ($basketItems as $id => $name): ?>
                 <?php if (isset($images[$id])): ?>
@@ -104,17 +108,7 @@ foreach ($arResult['PAYMENT'] ?? [] as $payment) {
                 <?php endforeach; ?>
             </dl>
         <?php endif; ?>
-        <?php foreach ($paymentRows as [$payment, $system, $failed, $payUrl]): ?>
-            <?php if ($failed || (($system['NEW_WINDOW'] ?? '') === 'Y' && ($system['IS_CASH'] ?? '') !== 'Y')): ?>
-                <p><a class="button beige" href="<?= $escape($payUrl) ?>"<?= ($system['NEW_WINDOW'] ?? '') === 'Y' ? ' target="_blank" rel="noopener"' : '' ?>><?= $failed ? 'Оплатить ещё раз' : 'Перейти к оплате' ?></a></p>
-            <?php endif; ?>
-            <?php if (!$failed): ?>
-                <?= $system['BUFFERED_OUTPUT'] ?? '' ?>
-                <?php if (!empty($system['IS_AFFORD_PDF']) && CSalePdf::isPdfAvailable()): ?>
-                    <p><a class="und ui m" href="<?= $escape($payUrl . '&pdf=1&DOWNLOAD=Y') ?>">Скачать счёт</a></p>
-                <?php endif; ?>
-            <?php endif; ?>
-        <?php endforeach; ?>
+        <?php require __DIR__ . '/result-payments.php'; ?>
         <nav class="order-result__links ui m" aria-label="Продолжить покупки">
             <a href="<?= SITE_DIR ?>catalog/all/" class="und">Вернуться в каталог</a>
             <a href="<?= SITE_DIR ?>contacts/#feedback-contact" class="und">Написать менеджеру</a>
@@ -128,6 +122,5 @@ foreach ($arResult['PAYMENT'] ?? [] as $payment) {
                 <a href="<?= SITE_DIR ?>auth/registration/" data-auth-open="registration" class="button beige">Завершить регистрацию</a>
             </div>
         <?php endif; ?>
-        <?php if ($paymentFailed) require __DIR__ . '/result-support.php'; ?>
     </div>
 </section>

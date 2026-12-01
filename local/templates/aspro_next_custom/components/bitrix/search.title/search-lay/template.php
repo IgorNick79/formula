@@ -62,18 +62,11 @@ $assets = $templateFolder . '/assets';
                     <section class="search-help-card">
                         <h2 class="heading l beige">Нужна помощь с выбором?</h2>
                         <p class="body s">Просто свяжитесь с нами и мы с радостью поможем найти ваш идеальный букет</p>
-                        <div class="search-help-links ui m">
-                            <div class="search-help-contact">
-                                <img src="<?= $assets ?>/phone.svg" alt="">
-                                <a href="tel:+78123170800">+7 (812) 317-08-00</a>
-                                <div><a class="link-slide underline" href="tel:+78123170800" data-popup="callback"><span>Обратный звонок</span></a></div>
-                            </div>
-                            <div class="search-help-contact">
-                                <img src="<?= $assets ?>/mail.svg" alt="">
-                                <a href="mailto:info@formulabuketa.ru">info@formulabuketa.ru</a>
-                                <div><a class="link-slide underline" href="<?= SITE_DIR ?>contacts/#feedback-contact"><span>Задать вопрос</span></a></div>
-                            </div>
-                        </div>
+                        <?php
+                        $orderHelp = false;
+                        $helpAssets = $assets;
+                        require $_SERVER['DOCUMENT_ROOT'] . SITE_TEMPLATE_PATH . '/include/help-contacts.php';
+                        ?>
                     </section>
                     <section class="search-help-card search-individual">
                         <img src="<?= $assets ?>/individual.png" alt="">

@@ -1066,7 +1066,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             if (heading)
                 heading.hidden = true;
             result.hidden = false;
-            result.scrollIntoView();
+            window.scrollTo({top: 0, behavior: 'instant'});
             result.querySelector('h1').focus({preventScroll: true});
         },
 
@@ -1248,7 +1248,8 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
                 step: BX.delegate(function (state) {
 
-                    window.scrollTo(0, state.scroll);
+                    if (node.getClientRects().length)
+                        window.scrollTo(0, state.scroll);
 
                 }, this)
 
