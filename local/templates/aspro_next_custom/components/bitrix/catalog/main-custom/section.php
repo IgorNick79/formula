@@ -577,7 +577,7 @@ if ($lastIdx > 0) {
 <section class="section-image indent-null">
     <div class="wrap">
         <div class="block tone">
-            <div class="im gradient topdown cover">
+            <div class="im gradient topdown cover round-clip">
                 <img src="<?=htmlspecialchars($sectionPicture)?>"
                      alt="<?=htmlspecialchars($sectionName)?>"
                      data-skip-moving="true">
