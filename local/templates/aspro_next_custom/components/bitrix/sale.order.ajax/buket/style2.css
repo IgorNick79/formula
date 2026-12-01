@@ -290,9 +290,9 @@
   height: 16px;
 }
 .checkout__coupon-block {
-    --checkout-coupon-error: #e12b50;
+    --checkout-coupon-error: #c8375a;
 }
-.checkout__coupon-block :is([data-coupon-open], [data-coupon-remove]) {
+.checkout__coupon-block [data-coupon-open] {
     border: 0;
     padding: 0 0 1px;
     background: none;
@@ -317,9 +317,15 @@
     line-height: 1.2;
 }
 .checkout__coupon-block[data-invalid] .checkout__coupon-field {
+    box-sizing: border-box;
+    height: 40px;
+    justify-content: flex-end;
+    gap: 4px;
+    padding-bottom: 4px;
     border-color: var(--checkout-coupon-error);
 }
 .checkout__coupon-block[data-invalid] .checkout__coupon-field label {
+    font-size: 11px;
     color: var(--checkout-coupon-error);
 }
 .section-checkout .checkout__coupon-field .input {
@@ -330,6 +336,10 @@
     outline: 0;
     background: transparent;
     color: var(--Black);
+}
+.section-checkout .checkout__coupon-block[data-invalid] .checkout__coupon-field .input {
+    height: auto;
+    font: 400 16px/1.2 var(--PTSans);
 }
 .section-checkout aside.cart-panel .checkout__coupon [data-coupon-apply] {
     display: grid;
@@ -349,7 +359,7 @@
 .checkout__coupon-block [data-coupon-message] { margin: 8px 0 0; overflow-wrap: anywhere; }
 .checkout__coupon-block[data-invalid] [data-coupon-message] {
     padding: 4px 8px;
-    background: rgba(225, 43, 80, .07);
+    background: rgba(200, 55, 90, .07);
     color: var(--checkout-coupon-error);
 }
 .checkout__coupon-block [data-coupon-list] { list-style: none; padding: 0; margin: 0; }
@@ -357,7 +367,7 @@
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    margin: 0 0 8px;
+    margin: 0;
     overflow-wrap: anywhere;
 }
 .checkout__coupon-amount { flex-shrink: 0; white-space: nowrap; }

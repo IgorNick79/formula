@@ -530,7 +530,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
             continueWithoutBonus.disabled = busy;
             block.querySelector('[data-summary-error]').hidden = !this.summaryRefreshFailed || Boolean(this.basketSyncPending);
             block.querySelector('[data-summary-retry]').disabled = this.BXFormPosting;
-            this.orderBlockNode.querySelectorAll('[data-coupon-apply], [data-coupon-remove], [data-bonus-toggle]').forEach(function (control) {
+            this.orderBlockNode.querySelectorAll('[data-coupon-apply], [data-bonus-toggle]').forEach(function (control) {
                 control.disabled = busy || control.dataset.unavailable === 'Y';
             });
         },
@@ -689,7 +689,8 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                                 this.finishOrderRefresh(true);
                             } else if (typeof result === 'string') {
                                 // Scalar responses contain no totals or coupon list. Read the session state again.
-                                this.couponFeedback = action === 'enterCoupon' ? 'Промокод не найден или срок действия истёк' : '';
+                                this.couponFeedback = action === 'enterCoupon' && this.couponAttempt === actionData
+                                    ? 'Промокод не найден или срок действия истёк' : '';
                                 this.endLoader();
                                 this.sendRequest('refreshOrderAjax');
                             } else {
@@ -3597,17 +3598,21 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 return coupon.COUPON.toLowerCase() === this.couponAttempt.toLowerCase();
             }, this);
             var applied = coupons.filter(function (coupon) { return coupon.JS_STATUS === 'APPLIED'; });
-            var messageText = this.couponFeedback || '';
-            var pending = messageText === 'Проверяем промокод…' || messageText === 'Удаляем промокод…';
-            if (!pending && current && current.JS_STATUS !== 'APPLIED') {
+            if (applied.length) {
+                this.couponExpanded = false;
+                this.couponAttempt = '';
+                this.couponFeedback = '';
+                input.value = '';
+            }
+            var messageText = this.couponExpanded ? this.couponFeedback || '' : '';
+            var pending = messageText === 'Проверяем промокод…';
+            if (this.couponExpanded && !pending && current && current.JS_STATUS !== 'APPLIED') {
                 messageText = current.JS_STATUS === 'ENTERED' ? 'Промокод не применим к текущей корзине'
                     : 'Промокод не найден или срок действия истёк';
             }
             var invalid = Boolean(messageText && !pending);
             couponBlock.toggleAttribute('data-invalid', invalid);
             input.setAttribute('aria-invalid', String(invalid));
-            if (applied.length)
-                this.couponExpanded = false;
             disclosure.hidden = Boolean(applied.length || this.couponExpanded);
             disclosure.setAttribute('aria-expanded', String(Boolean(this.couponExpanded)));
             couponBlock.querySelector('[data-coupon-entry]').hidden = !this.couponExpanded;
@@ -3620,19 +3625,8 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 var details = [BX.create('SPAN', {text: 'Промокод ' + coupon.COUPON + ' применён'})];
                 if (couponDiscount)
                     details.push(BX.create('SPAN', {props: {className: 'checkout__coupon-amount'}, html: '− ' + couponDiscount}));
-                list.appendChild(BX.create('LI', {children: [
-                    BX.create('P', {children: details}),
-                    BX.create('BUTTON', {
-                        attrs: {type: 'button', 'data-coupon-remove': coupon.COUPON, className: 'link-slide underline dashed',
-                            'aria-label': 'Убрать промокод ' + coupon.COUPON},
-                        text: 'убрать'
-                    })
-                ]}));
+                list.appendChild(BX.create('LI', {children: [BX.create('P', {children: details})]}));
             });
-            if (current && current.JS_STATUS === 'APPLIED') {
-                input.value = '';
-                this.couponAttempt = '';
-            }
 
             var bonus = this.result.LOGICTIM_BONUS;
             var bonusBlock = this.orderBlockNode.querySelector('[data-checkout-bonus]');
@@ -9009,8 +9003,6 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                 input.focus();
             }.bind(this));
             input.addEventListener('input', function () {
-                if (this.BXFormPosting)
-                    return;
                 this.couponAttempt = '';
                 this.couponFeedback = '';
                 this.renderCheckoutOffers();
@@ -9038,15 +9030,6 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                     apply();
                 }
             });
-            offers.addEventListener('click', function (event) {
-                var remove = event.target.closest('[data-coupon-remove]');
-                if (!remove || this.BXFormPosting || this.basketSyncPending)
-                    return;
-                this.couponAttempt = '';
-                this.couponFeedback = 'Удаляем промокод…';
-                this.renderCheckoutOffers();
-                this.sendRequest('removeCoupon', remove.dataset.couponRemove);
-            }.bind(this));
             var updateBonusPreview = function (enabled) {
                 this.bonusPreview = enabled;
                 this.sendRequest('refreshOrderAjax');
