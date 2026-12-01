@@ -264,6 +264,7 @@ if ($request->get('ORDER_ID') <> '') {
 } elseif ($arParams['DISABLE_BASKET_REDIRECT'] === 'Y' && $arResult['SHOW_EMPTY_BASKET']) {
     include(Main\Application::getDocumentRoot() . $templateFolder . '/empty.php');
 } else {
+    $canReturnToCheckout = true;
     ?>
     <div id="checkout-error-result" hidden><?php require __DIR__ . '/result-error.php'; ?></div>
         <div id="bx-soa-order"></div>
