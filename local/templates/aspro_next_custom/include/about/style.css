@@ -1,0 +1,153 @@
+.company-about {
+    --about-edge: 6.25vw;
+    --about-gap: 120px;
+    --about-gutter: 8px;
+    --about-inset: 24px;
+    --about-card: calc((100% - 3 * var(--about-gutter)) / 4);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--about-gap);
+    padding-block: 24px;
+}
+.about-wrap { width: calc(100% - 2 * var(--about-edge)); max-width: 1680px; margin-inline: auto; min-width: 0; }
+.company-about :is(section, header, h1, h2, h3, p, figure, ol, blockquote) { margin-block: 0; }
+.company-about [id] { scroll-margin-block-start: 160px; }
+.company-about :is(.display, .editorial, .metric-m) { font-family: var(--TTquaris); }
+.about-stats .metric-m { font-weight: 500; }
+.company-about .display:not(.page) { font-weight: 300; }
+.about-hero h1 { text-align: center; }
+.about-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: 96px;
+    border-bottom: 1px solid var(--Warm);
+}
+.about-nav a { display: flex; align-items: center; min-height: 48px; }
+.about-nav a:is([aria-current], :hover) { color: var(--Beige); }
+.about-hero .about-statement { margin: var(--about-gap) 0 48px; max-width: 83.3%; text-indent: 60%; }
+.about-hero-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--about-gutter); margin-inline-start: calc((100% + var(--about-gutter)) / 4); }
+.about-hero-grid img { display: block; width: 100%; aspect-ratio: 414 / 360; object-fit: cover; border-radius: 2px; }
+.about-hero-grid figure:first-child img { object-position: center top; }
+.about-hero-grid figure:nth-child(2) img { aspect-ratio: 414 / 640; }
+.about-hero-grid figure:nth-child(3) img { aspect-ratio: 1; }
+.about-hero-grid figcaption { margin-top: 12px; font-style: italic; }
+.about-hero .about-hero-note { margin-top: 24px; max-width: 340px; }
+.about-grid-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--about-gutter); }
+.about-stats > div, .about-awards article { display: grid; align-content: start; gap: 12px; padding-top: var(--about-inset); border-top: 1px solid var(--Warm); }
+.about-approach article { display: grid; align-content: start; gap: var(--about-inset); padding: var(--about-inset); box-shadow: inset 0 0 0 1px var(--Warm); border-radius: 2px; }
+.about-approach article img { width: clamp(104px, 8vw, 152px); aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+.about-approach h2 { margin-bottom: 12px; }
+.about-approach .label { max-width: 36ch; }
+.about-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+.about-section-actions, .about-arrows { display: flex; flex: none; align-items: center; gap: 8px; }
+.about-section-actions { gap: var(--about-inset); }
+.about-arrows button { display: grid; place-items: center; padding: 0; cursor: pointer; }
+.about-arrows button:disabled { opacity: .35; cursor: default; }
+.about-history > .about-section-heading { margin-top: var(--about-inset); }
+.about-history .editorial { margin-top: 16px; max-width: 55ch; }
+.about-track { display: flex; gap: var(--about-gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-inline: contain; }
+.about-track > * { scroll-snap-align: start; min-width: 0; }
+.company-about .about-timeline { margin-top: calc(var(--about-inset) * 2); padding: 0; list-style: none; }
+.about-timeline li { flex: 0 0 var(--about-card); }
+.about-year { padding-bottom: 28px; border-bottom: 1px solid var(--Warm); position: relative; }
+.about-year::after { content: ''; position: absolute; inset: auto auto -6px 0; width: 12px; height: 12px; border-radius: 50%; background: var(--LightGrey); }
+.about-timeline li[data-current] .about-year::after { background: var(--Beige); }
+.about-timeline li:not([data-current]) .about-year { color: var(--Black); }
+.about-timeline article { margin-top: var(--about-inset); border: 1px solid var(--Warm); border-radius: 2px; overflow: hidden; min-height: calc(100% - 66px); }
+.about-timeline article img { display: block; width: 100%; aspect-ratio: 414 / 440; object-fit: cover; }
+.about-timeline article > div { display: grid; gap: 16px; padding: var(--about-inset); }
+.about-awards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--about-gutter); margin-top: 48px; }
+.about-awards .display { display: flex; align-items: center; gap: 8px; }
+.about-florist, .about-salon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--about-gutter); margin-top: var(--about-inset); }
+.about-florist { align-items: end; }
+.about-florist > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+.about-florist > div { margin-inline-start: 10%; display: grid; gap: 16px; }
+.about-florist a { justify-self: start; }
+.about-staff { margin-top: 80px; }
+.about-staff article { display: grid; gap: 12px; align-content: start; }
+.about-staff img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 2px; }
+.about-careers { margin-top: var(--about-inset); border: 1px solid var(--Warm); border-radius: 2px; padding: var(--about-gap) 8.33%; }
+.about-career-formula, .about-career-bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--about-inset); }
+.about-career-formula img { width: clamp(80px, 6.25vw, 120px); aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+.about-career-bottom { margin-top: 64px; }
+.about-career-bottom p { font-style: italic; }
+.about-career-bottom .button { width: min(320px,100%); flex-shrink: 0; }
+.about-services > .about-wrap { margin-bottom: var(--about-inset); }
+.about-service-track { padding-inline: var(--about-edge); scroll-padding-inline: var(--about-edge); }
+.about-service { flex: 0 0 calc((100% - 2 * var(--about-gutter)) / 3); }
+.about-service-image { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 2px; margin-bottom: var(--about-inset); }
+.about-service-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.about-places, .about-request { background: var(--WhiteWarm); }
+.about-salons { padding-block: var(--about-gap); }
+.about-salons .body { margin-top: 12px; }
+.about-salon-grid { margin-top: 56px; }
+.about-salon-grid article img { display: block; width: 100%; aspect-ratio: 836 / 480; object-fit: cover; border-radius: 2px; margin-bottom: var(--about-inset); }
+.about-salon-grid .ui { display: inline-block; margin-top: 12px; }
+.about-reviews { position: relative; isolation: isolate; display: grid; place-items: center; padding-block: clamp(48px, 7vw, 134px); }
+.about-review-background { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.about-review { background: #fff; padding: clamp(24px, 3.33vw, 64px); width: min(87.5%, 1120px); min-height: clamp(480px, 40vw, 758px); display: grid; align-content: space-between; gap: 48px; }
+.about-review blockquote { margin-inline: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: 24px; }
+.about-review blockquote > div > img { margin-bottom: 8px; }
+.about-review cite { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+.about-reviews [data-about-review="1"], .about-reviews[data-active="1"] [data-about-review="0"] { display: none; }
+.about-reviews[data-active="1"] img[data-about-review="1"] { display: block; }
+.about-reviews[data-active="1"] blockquote[data-about-review="1"] { display: grid; }
+.about-review-dots { display: flex; gap: 4px; }
+.about-review-dots button { display: grid; place-items: center; width: 18px; height: 18px; cursor: pointer; }
+.about-review-dots button::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--Warm); }
+.about-review-dots button[aria-pressed="true"]::after { background: var(--Beige); }
+.about-request { margin-inline: var(--edge); padding-block: var(--about-gap); }
+.about-request-grid { display: grid; grid-template-columns: minmax(0, 342px) minmax(0, 554px); gap: clamp(24px, 8vw, 152px); }
+.about-request-grid > div:first-child h3 { margin-top: 32px; }
+.about-request-grid > div:first-child p { margin-top: 20px; }
+.about-request-grid > div:first-child a.ui { display: inline-block; margin-top: 8px; }
+.about-request-form .form, .about-request-form .flex-column { display: grid; gap: 16px; }
+.about-request-form .form > .flex-column:first-child { margin-bottom: 16px; }
+.about-request-form textarea { field-sizing: content; min-height: 32px; }
+.about-request-date label { display: block; color: var(--Muted); }
+.about-request-form .checkbox { margin-block: 8px; }
+.about-request-form .button { width: 100%; }
+@media (max-width: 1680px) {
+    .company-about { --about-gap: 100px; --about-inset: 20px; }
+    .about-nav { margin-top: 80px; }
+}
+@media (max-width: 1366px) {
+    .company-about { --about-gap: 80px; --about-inset: 16px; --about-gutter: 4px; }
+    .about-nav { margin-top: 64px; }
+}
+@media (max-width: 767px) {
+    .company-about { --about-edge: 16px; --about-gap: 56px; --about-inset: 16px; --about-gutter: 8px; --about-card: min(74vw,255px); padding-block-start: 28px; }
+    .company-about [id] { scroll-margin-block-start: 60px; }
+    .about-nav { display: flex; overflow-x: auto; scrollbar-width: none; gap: 24px; margin-top: 32px; white-space: nowrap; }
+    .about-nav a { min-height: 50px; }
+    .about-hero .about-statement { margin: 56px 0 24px; max-width: none; text-indent: 0; }
+    .about-hero-grid, .about-salon-grid { display: flex; margin-inline: 0 calc(-1 * var(--about-edge)); overflow-x: auto; gap: 8px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .about-hero-grid figure, .about-salon-grid > article { flex: 0 0 var(--about-card); scroll-snap-align: start; }
+    .about-hero .about-hero-note { max-width: none; }
+    .about-grid-four { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .about-stats > div { gap: 8px; }
+    .about-approach { grid-template-columns: 1fr; }
+    .about-approach article { grid-template-columns: 104px minmax(0,1fr); align-items: start; }
+    .about-approach h2 { font-size: 24px; margin-bottom: 8px; }
+    .about-approach .label { font-size: 10px; }
+    .about-history .about-arrows, .about-services .about-arrows, .about-salons .about-section-heading p { display: none; }
+    .company-about .about-timeline { margin-top: 24px; margin-inline-end: calc(-1 * var(--about-edge)); }
+    .about-timeline article { border: 0; }
+    .about-timeline article > div { padding: 16px 0 0; }
+    .about-awards { grid-template-columns: 1fr; margin-top: 24px; gap: 24px; }
+    .about-florist, .about-request-grid { grid-template-columns: 1fr; gap: 32px; }
+    .about-florist > div { margin: 0; }
+    .about-staff { margin-top: 32px; }
+    .about-careers { padding: 48px clamp(16px, 8.53vw, 32px); }
+    .about-career-formula, .about-career-bottom { flex-direction: column; align-items: center; text-align: center; }
+    .about-career-formula img { width: 96px; }
+    .about-career-bottom { margin-top: 32px; }
+    .about-career-bottom .button { width: 100%; }
+    .about-service { flex-basis: var(--about-card); }
+    .about-salon-grid { margin-top: var(--about-inset); }
+    .about-salon-grid article img { aspect-ratio: 1; }
+    .about-review { width: calc(100% - 2 * 40px); min-height: 0; gap: 32px; padding: 24px 32px; }
+    .about-review blockquote { grid-template-columns: 1fr; }
+    .about-review-background[data-about-review="1"] { object-position: 76% center; }
+    .about-request { margin-inline: 0; }
+}

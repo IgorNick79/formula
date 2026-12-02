@@ -399,6 +399,11 @@ body {
 		}
 	}
 }
+.section-offer {
+	.item .flex-column {
+		padding-right: 100px;
+	}
+}
 .section-soon {
 	--soon-gap: 80px;
 	.catalog .item {

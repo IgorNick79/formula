@@ -1,4 +1,10 @@
 <?IncludeTemplateLangFile(__FILE__);?>
+<?php
+if (!empty($aboutBodyBufferLevel) && ob_get_level() === $aboutBodyBufferLevel) {
+    ob_end_clean();
+    require __DIR__ . '/include/about/template.php';
+}
+?>
 
 </main>
 
@@ -63,8 +69,8 @@
 							<div class="block"><div class="inner">
 								<ul class="ui m links-slides underline">
 									<li><a href="#" class="link-slide"><span>О нас</span></a></li>
-									<li><a href="#">История</a></li>
-									<li><a href="#">Наши флористы</a></li>
+									<li><a href="/company/#about-history">История</a></li>
+									<li><a href="/company/#about-florists">Наши флористы</a></li>
 									<li><a href="#">Вакансии</a></li>
 									<li><a href="/contacts/">Наши салоны</a></li>
 									<li><a href="/catalog/all/">Каталог цветов</a></li>
@@ -123,9 +129,9 @@
 					<div class="heading s">Формула букета</div>
 					<ul class="ui m links-slides underline">
 						<li><a href="#" class="link-slide"><span>О нас</span></a></li>
-						<li><a href="#">История</a></li>
-						<li><a href="#">Наши флористы</a></li>
-						<li><a href="#">Вакансии</a></li>
+						<li><a href="/company/#about-history">История</a></li>
+						<li><a href="/company/#about-florists">Наши флористы</a></li>
+						<li><a href="/company/vacancy/">Вакансии</a></li>
 						<li><a href="/contacts/">Наши салоны</a></li>
 						<li><a href="/catalog/all/">Каталог цветов</a></li>
 					</ul>
@@ -163,8 +169,8 @@
 					<div class="heading s">Подарок</div>
 					<ul class="ui m">
 						<li><a href="/company/">О нас</a></li>
-						<li><a href="#">История</a></li>
-						<li><a href="#">Наши флористы</a></li>
+						<li><a href="/company/#about-history">История</a></li>
+						<li><a href="/company/#about-florists">Наши флористы</a></li>
 					</ul>
 				</div>
 				<div class="column links-slides underline">
@@ -193,7 +199,7 @@
 	           	</div>
 				<div class="col-2">
 					<ul class="madeby">
-						<li><a href="https://100pixel.rus" target="_blank">Продвижение сайта</a></li>
+						<li><a href="https://100pixel.ru" target="_blank">Продвижение сайта</a></li>
 					</ul>
 				</div>
 			</div>

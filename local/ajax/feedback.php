@@ -6,7 +6,7 @@ require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.
 
 header('Cache-Control: no-store');
 $kind = $_GET['kind'] ?? '';
-$forms = ['callback' => 'CALLBACK', 'contacts' => 'FEEDBACK', 'resume' => 'RESUME'];
+$forms = ['callback' => 'CALLBACK', 'contacts' => 'FEEDBACK', 'resume' => 'RESUME', 'about' => 'FEEDBACK'];
 if (!is_string($kind) || !isset($forms[$kind]) || !\Bitrix\Main\Loader::includeModule('form')) {
     http_response_code(404);
     exit;
@@ -42,6 +42,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(422);
         echo '<p data-feedback-status role="alert">Укажите корректный номер телефона.</p>';
         exit;
+    }
+    if ($kind === 'about' && ($_POST['event_date'] ?? '') !== '') {
+        $date = $_POST['event_date'];
+        $validDate = is_string($date) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parts)
+            && checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]);
+        if (!$validDate) {
+            http_response_code(422);
+            echo '<p data-feedback-status role="alert">Проверьте дату события.</p>';
+            exit;
+        }
+        $messageAnswers = $answers['POST'] ?? [];
+        $messageAnswer = reset($messageAnswers);
+        if ($messageAnswer) {
+            $messageName = 'form_' . $messageAnswer['FIELD_TYPE'] . '_' . $messageAnswer['ID'];
+            $message = $_POST[$messageName] ?? '';
+            if (is_string($message) && trim($message) !== '') {
+                $_POST[$messageName] = $_REQUEST[$messageName] = $message . "\nДата события: " . $parts[3] . '.' . $parts[2] . '.' . $parts[1];
+            }
+        }
     }
 }
 

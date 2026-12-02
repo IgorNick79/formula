@@ -65,6 +65,15 @@
         trigger?.focus();
     });
 
+    document.querySelectorAll('[data-feedback-inline]').forEach(container => {
+        container.append(message('Загрузка…'));
+        request(container.dataset.feedbackInline).then(page => {
+            const form = page.querySelector('[data-feedback-form], [data-feedback-status]');
+            if (!form) throw new Error('Form missing');
+            container.replaceChildren(form);
+        }).catch(() => container.replaceChildren(message('Не удалось загрузить форму. Обновите страницу.', true)));
+    });
+
     if (dialog.hasAttribute('data-contact-form')) {
         const stub = document.querySelector('.section-help form[action="#"]');
         if (stub) {

@@ -1609,7 +1609,7 @@ body.menu-opened {
 	li + li::before {
 		content: '';
 		display: inline-flex;
-		background: var(--formula-flower-icon, url("/local/templates/aspro_next_custom/images/flower.svg"));
+		background: var(--formula-flower-icon, url("../images/flower.svg"));
 		background-size: cover;
 		width: 10px;
 		height: 11px;
@@ -2273,7 +2273,7 @@ body.show-cart {
 		}
 		.flex-column {
 			flex: 4;
-			padding: 0 100px 0 16px;
+			padding: 0 120px 0 16px;
 			height: 100%;
 		}
 		.body {
@@ -3103,7 +3103,7 @@ body.show-cart {
 
 			&::before {
 				content: '';
-				background: var(--formula-bonus-icon, url("/local/templates/aspro_next_custom/images/balls.svg"));
+				background: var(--formula-bonus-icon, url("../images/balls.svg"));
 				background-size: cover;
 				width: 16px;
 				height: 16px;
@@ -3814,7 +3814,7 @@ body.show-cart {
 
 		&::before {
 			content: '';
-			background: var(--formula-bonus-icon, url("/local/templates/aspro_next_custom/images/balls.svg"));
+			background: var(--formula-bonus-icon, url("../images/balls.svg"));
 			background-size: cover;
 			width: 16px;
 			height: 16px;

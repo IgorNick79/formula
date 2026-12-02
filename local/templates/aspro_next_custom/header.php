@@ -7,6 +7,12 @@ $isPrint = (isset($_REQUEST['print']));
 $isCheckoutPage = $APPLICATION->GetCurDir() === SITE_DIR . 'order/';
 $isFavoritesPage = $APPLICATION->GetCurDir() === SITE_DIR . 'favorites/';
 $isAccountFavorites = $USER->IsAuthorized() && $isFavoritesPage;
+$isAboutOverview = in_array($APPLICATION->GetCurPage(false), [SITE_DIR . 'company/', SITE_DIR . 'company/index.php'], true);
+if ($isAboutOverview) {
+    $aboutAssets = \Bitrix\Main\Page\Asset::getInstance();
+    $aboutAssets->addCss(SITE_TEMPLATE_PATH . '/include/about/style.css');
+    $aboutAssets->addJs(SITE_TEMPLATE_PATH . '/include/about/script.js');
+}
 ?>
 <?
 require_once __DIR__ . '/include/functions.php';
@@ -446,3 +452,10 @@ if (!$USER->IsAuthorized() || $isSettingsRecoveryFrame
         <?php include __DIR__ . '/components/bitrix/sale.personal.section/custom/_sidebar.php'; ?>
     </div>
 <?php endif; ?>
+<?php
+if ($isAboutOverview) {
+    // The existing route writes its legacy body between the standard header and footer.
+    ob_start();
+    $aboutBodyBufferLevel = ob_get_level();
+}
+?>

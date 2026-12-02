@@ -6,6 +6,7 @@ if ($kind === 'resume') {
     return;
 }
 $callback = $kind === 'callback';
+$about = $kind === 'about';
 $fields = [
     'CLIENT_NAME' => [$callback ? 'Имя' : 'Ваше имя', 'text', 'name'],
     'PHONE' => ['Телефон', 'tel', 'tel'],
@@ -28,6 +29,7 @@ $fields = [
             <?php if (!$callback): ?><div class="heading m">контакты</div><?php endif; ?>
             <?php foreach ($fields as $sid => [$label, $type, $autocomplete]):
                 $question = $arResult['QUESTIONS'][$sid] ?? null;
+                if ($about && $sid === 'EMAIL' && ($question['REQUIRED'] ?? '') !== 'Y') continue;
                 $answer = $question ? reset($question['STRUCTURE']) : null;
                 if (!$answer) continue;
                 $name = 'form_' . $answer['FIELD_TYPE'] . '_' . (int)$answer['ID'];
@@ -37,10 +39,19 @@ $fields = [
                 ?>
                 <?php if ($sid === 'POST'): ?></div><div class="flex-column"><div class="heading m">сообщение</div><?php endif; ?>
                 <div class="inputbox">
-                    <input type="<?= $type ?>" name="<?= htmlspecialcharsbx($name) ?>" value="<?= $value ?>"
+                    <?php if ($about && $sid === 'POST'): ?>
+                        <textarea name="<?= htmlspecialcharsbx($name) ?>" rows="1" class="input body m"
+                                  placeholder="<?= htmlspecialcharsbx($label) ?>" aria-label="<?= htmlspecialcharsbx($label) ?>" <?= $required ?>><?= $value ?></textarea>
+                    <?php else: ?>
+                        <input type="<?= $type ?>" name="<?= htmlspecialcharsbx($name) ?>" value="<?= $value ?>"
                         class="input body m" placeholder="<?= htmlspecialcharsbx($label) ?>"
                         aria-label="<?= htmlspecialcharsbx($label) ?>" autocomplete="<?= $autocomplete ?>" <?= $required ?>>
+                    <?php endif; ?>
                 </div>
+                <?php if ($about && $sid === 'PHONE'): ?>
+                    <div class="about-request-date"><label for="about-event-date" class="label">Дата события</label>
+                        <input type="date" id="about-event-date" name="event_date" class="input body m"></div>
+                <?php endif; ?>
             <?php endforeach; ?>
         </div>
         <?php if ($arResult['isUseCaptcha'] === 'Y'): ?>
@@ -53,6 +64,13 @@ $fields = [
                 <button type="button" class="button border white" data-feedback-close>Отмена</button>
                 <button type="submit" class="button beige">Заказать звонок</button>
             </div>
+        <?php elseif ($about): ?>
+            <label class="checkbox">
+                <input type="checkbox" name="agree" value="Y" required>
+                <span class="box top"></span>
+                <span class="body xs">Даю согласие на обработку персональных данных в соответствии с <a href="/politika_konfidencialnosti/" class="und">Политикой конфиденциальности</a></span>
+            </label>
+            <button type="submit" class="button l long beige">Отправить заявку</button>
         <?php else: ?>
             <button type="submit" class="button l long beige">Отправить сообщение</button>
             <label class="checkbox">
