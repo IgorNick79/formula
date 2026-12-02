@@ -1,6 +1,9 @@
 (() => {
     const dialog = document.querySelector('#feedback-dialog');
     const content = dialog.querySelector('[data-feedback-content]');
+    const title = dialog.querySelector('#feedback-title');
+    const description = dialog.querySelector('[data-feedback-description]');
+    const callbackDescription = [...description.childNodes].map(node => node.cloneNode(true));
     let trigger;
     let load;
 
@@ -19,23 +22,36 @@
     }
 
     document.addEventListener('click', async event => {
-        const opener = event.target.closest('[data-popup="callback"]');
+        const opener = event.target.closest('[data-popup="callback"], .vacancy-page [data-popup="resume"]');
         if (opener) {
             event.preventDefault();
             if (dialog.open) return;
             trigger = opener;
+            const resume = opener.dataset.popup === 'resume';
+            const url = new URL(dialog.dataset.feedbackUrl, location.origin);
+            url.searchParams.set('kind', resume ? 'resume' : 'callback');
+            dialog.dataset.feedbackKind = resume ? 'resume' : 'callback';
+            title.textContent = resume ? 'Отклик на вакансию' : 'Заказ звонка';
+            if (resume) {
+                description.replaceChildren('Будем рады познакомиться!', document.createElement('br'),
+                    'Расскажите немного о себе и своём опыте.');
+            } else {
+                description.replaceChildren(...callbackDescription.map(node => node.cloneNode(true)));
+            }
             dialog.showModal();
             content.replaceChildren(message('Загрузка…'));
             load?.abort();
             const controller = new AbortController();
             load = controller;
             try {
-                const page = await request(dialog.dataset.feedbackUrl, { signal: controller.signal });
+                const page = await request(url, { signal: controller.signal });
                 if (controller.signal.aborted) return;
                 const form = page.querySelector('[data-feedback-form], [data-feedback-status]');
                 if (!form) throw new Error('Form missing');
+                const vacancy = form.querySelector('[data-feedback-vacancy]');
+                if (vacancy && opener.dataset.vacancyTitle) vacancy.value = opener.dataset.vacancyTitle;
                 content.replaceChildren(form);
-                content.querySelector('input:not([type=hidden])')?.focus();
+                if (!resume) content.querySelector('input:not([type=hidden])')?.focus({preventScroll: true});
             } catch (error) {
                 if (!controller.signal.aborted) content.replaceChildren(message('Не удалось загрузить форму. Повторите попытку.', true));
             }

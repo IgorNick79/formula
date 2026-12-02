@@ -11,6 +11,7 @@
 body:has(#feedback-dialog[open]) { overflow: hidden; }
 #feedback-title { padding-right: 32px; margin-bottom: 8px; }
 #feedback-dialog .feedback-close { position: absolute; top: 16px; right: 16px; cursor: pointer; }
+#feedback-dialog:not([data-feedback-kind="resume"]) :is(.feedback-close img, .feedback-emblem) { display: none; }
 #feedback-dialog .form { display: grid; gap: 16px; margin-top: 20px; }
 #feedback-dialog .form .flex-column { gap: 12px; }
 #feedback-dialog .form .input { width: 100%; }

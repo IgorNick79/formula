@@ -1,0 +1,140 @@
+.vacancy-page {
+    --vacancy-edge: 6.25vw;
+    --vacancy-grid-gap: 8px;
+    --vacancy-gap: 120px;
+    --vacancy-inset: 24px;
+    --vacancy-title-gap: 40px;
+    --vacancy-picture: 152px;
+    display: grid;
+    gap: var(--vacancy-gap);
+    padding-block: 92px var(--vacancy-gap);
+}
+.vacancy-wrap { width: calc(100% - 2 * var(--vacancy-edge)); max-width: 1680px; margin-inline: auto; min-width: 0; }
+.vacancy-page :is(header, section, h1, h2, h3, p, ol) { margin: 0; }
+.vacancy-page section.vacancy-wrap { margin-inline: auto; }
+.vacancy-intro { text-align: center; }
+.vacancy-intro h1 { margin-top: 16px; }
+.vacancy-intro p { margin: var(--vacancy-title-gap) auto 0; max-width: 60ch; }
+.vacancy-benefits, .vacancy-steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--vacancy-grid-gap); }
+.vacancy-benefit {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--vacancy-inset);
+    padding: var(--vacancy-inset);
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px var(--Warm);
+}
+.vacancy-benefit img { width: var(--vacancy-picture); height: var(--vacancy-picture); object-fit: cover; border-radius: 2px; }
+.vacancy-benefit:is(:first-child, :last-child) img { object-position: center bottom; }
+.vacancy-benefit h2, .vacancy-item h3, .vacancy-empty h2 { font-family: var(--TTquaris); font-weight: 300; }
+.vacancy-benefit-copy { display: grid; gap: 12px; }
+.vacancy-benefit .label { padding-inline-end: 32px; }
+.vacancy-benefit-dots { display: none; }
+.vacancy-list > h2, .vacancy-steps > h2 { margin-bottom: var(--vacancy-inset); }
+.vacancy-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--vacancy-grid-gap);
+    padding-block: calc(var(--vacancy-inset) * 2);
+    border-block-start: 1px solid var(--WhiteWarm);
+}
+.vacancy-item:last-of-type { border-block-end: 1px solid var(--WhiteWarm); }
+.vacancy-description { max-width: 74ch; overflow-wrap: anywhere; padding-inline-end: var(--vacancy-inset); }
+.vacancy-description a { text-decoration: underline; }
+.vacancy-item-action { display: grid; align-content: start; gap: var(--vacancy-inset); padding-inline-end: var(--vacancy-inset); }
+.vacancy-item-action .button { width: min(100%, 320px); }
+.vacancy-steps ol { border-top: 1px solid var(--WhiteWarm); padding: calc(var(--vacancy-inset) * 2) 0 0; list-style: none; }
+.vacancy-steps li { display: grid; gap: 12px; }
+.vacancy-steps .metric-m, .vacancy-item-action .metric-m { text-transform: uppercase; }
+.vacancy-empty { display: grid; justify-items: center; gap: 24px; padding-block: var(--vacancy-gap); text-align: center; }
+.vacancy-empty p { max-width: 62ch; }
+.vacancy-empty .button { width: min(100%, 320px); }
+
+#feedback-dialog[data-feedback-kind="resume"] {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(100%, 640px);
+    height: 100dvh;
+    max-height: none;
+    max-width: none;
+    padding: 80px 48px 56px;
+}
+#feedback-dialog[data-feedback-kind="resume"][open] { display: flex; flex-direction: column; justify-content: safe center; }
+#feedback-dialog[data-feedback-kind="resume"] > :is(.feedback-intro, [data-feedback-content]) { flex-shrink: 0; }
+#feedback-dialog[data-feedback-kind="resume"]::backdrop { background: rgb(51 51 51 / 50%); }
+#feedback-dialog[data-feedback-kind="resume"] .feedback-close { top: 16px; right: 24px; width: 48px; height: 48px; }
+#feedback-dialog[data-feedback-kind="resume"] .feedback-close svg { display: none; }
+#feedback-dialog[data-feedback-kind="resume"] .feedback-close img { display: inline-block; }
+#feedback-dialog[data-feedback-kind="resume"] .feedback-intro { text-align: center; }
+#feedback-dialog[data-feedback-kind="resume"] .feedback-emblem {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--Warm);
+    border-radius: 2px;
+    margin: 0 auto 24px;
+}
+#feedback-dialog[data-feedback-kind="resume"] #feedback-title { margin: 0 0 12px; padding: 0; }
+#feedback-dialog[data-feedback-kind="resume"] :is(.feedback-intro, [data-feedback-content]) { width: min(100%, 440px); margin-inline: auto; }
+#feedback-dialog[data-feedback-kind="resume"] .form { gap: 16px; margin-top: 48px; }
+.vacancy-application-field { min-height: 40px; display: grid; align-content: end; gap: 4px; }
+.vacancy-application-field .input { height: auto; min-height: 24px; padding: 0 0 4px; font: 400 16px/1.2 var(--PTSans); }
+.vacancy-application-field .label { color: #999; }
+.vacancy-application-field textarea { field-sizing: content; }
+.vacancy-application-field input[type="file"]::file-selector-button {
+    margin-inline-end: 8px;
+    background: var(--WhiteWarm);
+    border: 1px solid var(--Warm);
+    border-radius: 4px;
+    color: var(--Black);
+    padding: 4px 8px;
+    font: inherit;
+    cursor: pointer;
+}
+#feedback-dialog[data-feedback-kind="resume"] .vacancy-application-form .button { width: 100%; margin-top: 32px; }
+
+@media (max-width: 1680px) {
+    .vacancy-page { --vacancy-gap: 100px; --vacancy-inset: 20px; --vacancy-picture: 128px; }
+    #feedback-dialog[data-feedback-kind="resume"] { width: min(100%, 528px); }
+    #feedback-dialog[data-feedback-kind="resume"] :is(.feedback-intro, [data-feedback-content]) { max-width: 364px; }
+}
+@media (max-width: 1366px) {
+    .vacancy-page { --vacancy-gap: 80px; --vacancy-inset: 16px; --vacancy-picture: 104px; --vacancy-grid-gap: 4px; --vacancy-title-gap: 32px; }
+    #feedback-dialog[data-feedback-kind="resume"] { width: min(100%, 424px); }
+    #feedback-dialog[data-feedback-kind="resume"] :is(.feedback-intro, [data-feedback-content]) { max-width: 292px; }
+}
+@media (max-width: 767px) {
+    .vacancy-page { --vacancy-edge: 16px; --vacancy-gap: 56px; --vacancy-title-gap: 32px; padding-block-start: 92px; }
+    .vacancy-desktop-break { display: none; }
+    .vacancy-advantages { width: 100%; }
+    .vacancy-benefits {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--vacancy-edge);
+        padding-inline: var(--vacancy-edge);
+        scrollbar-width: none;
+    }
+    .vacancy-benefit { flex: 0 0 100%; min-width: 0; flex-direction: row; gap: 16px; scroll-snap-align: start; }
+    .vacancy-benefit-copy { gap: 8px; }
+    .vacancy-benefit h2 { font-size: 24px; }
+    .vacancy-benefit .label { font-size: 10px; padding-inline-end: 0; }
+    .vacancy-benefit-dots { display: flex; justify-content: center; margin-top: 8px; }
+    .vacancy-benefit-dots button { display: grid; place-items: center; width: 22px; height: 22px; cursor: pointer; }
+    .vacancy-benefit-dots button::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--Warm); }
+    .vacancy-benefit-dots button[aria-pressed="true"]::after { background: var(--Beige); }
+    .vacancy-list > h2, .vacancy-steps > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .vacancy-item { grid-template-columns: 1fr; gap: 16px; padding: 24px; }
+    .vacancy-description, .vacancy-item-action { padding-inline-end: 0; }
+    .vacancy-item-action .button { width: 100%; }
+    .vacancy-steps ol { grid-template-columns: 1fr; gap: 24px; padding: 24px 0 0; }
+    .vacancy-steps li { gap: 8px; }
+    .vacancy-empty { padding: 0 16px; }
+    #feedback-dialog[data-feedback-kind="resume"] { width: 100%; padding: 94px clamp(24px, 12.8vw, 48px) 48px; }
+    #feedback-dialog[data-feedback-kind="resume"][open] { justify-content: flex-start; }
+    #feedback-dialog[data-feedback-kind="resume"] .feedback-close { top: 16px; right: 20px; }
+}

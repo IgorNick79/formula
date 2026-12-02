@@ -1,6 +1,10 @@
 <?php
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 $kind = $arParams['FORMULA_KIND'];
+if ($kind === 'resume') {
+    require __DIR__ . '/resume.php';
+    return;
+}
 $callback = $kind === 'callback';
 $fields = [
     'CLIENT_NAME' => [$callback ? 'Имя' : 'Ваше имя', 'text', 'name'],

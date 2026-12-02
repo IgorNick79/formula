@@ -6,7 +6,7 @@ require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.
 
 header('Cache-Control: no-store');
 $kind = $_GET['kind'] ?? '';
-$forms = ['callback' => 'CALLBACK', 'contacts' => 'FEEDBACK'];
+$forms = ['callback' => 'CALLBACK', 'contacts' => 'FEEDBACK', 'resume' => 'RESUME'];
 if (!is_string($kind) || !isset($forms[$kind]) || !\Bitrix\Main\Loader::includeModule('form')) {
     http_response_code(404);
     exit;
