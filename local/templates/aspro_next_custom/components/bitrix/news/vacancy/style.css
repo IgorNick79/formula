@@ -1,3 +1,5 @@
+html:has(.vacancy-page) { scrollbar-gutter: stable; }
+
 .vacancy-page {
     --vacancy-edge: 6.25vw;
     --vacancy-grid-gap: 8px;
