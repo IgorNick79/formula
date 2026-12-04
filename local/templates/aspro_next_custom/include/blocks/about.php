@@ -5,7 +5,7 @@
 		</div>
 		<div class="block-image">
 			<div class="about-box">
-				<div class="wrap cover gradient tone"><img src="<?=SITE_TEMPLATE_PATH?>/images/about.jpg" alt="Наша команда — это флористы и дизайнеры с многолетним стажем"></div>
+				<div class="wrap cover"><img src="<?=SITE_TEMPLATE_PATH?>/images/about.jpg" alt="Наша команда — это флористы и дизайнеры с многолетним стажем"></div>
 			</div>
 			<div class="container grid-gap">
 				<div class="text col-4 flex-column">
