@@ -7,11 +7,12 @@ if ($kind === 'resume') {
 }
 $callback = $kind === 'callback';
 $about = $kind === 'about';
+$messageSid = $kind === 'services' ? 'QUESTION' : 'POST';
 $fields = [
     'CLIENT_NAME' => [$callback ? 'Имя' : 'Ваше имя', 'text', 'name'],
     'PHONE' => ['Телефон', 'tel', 'tel'],
     'EMAIL' => ['Эл. почта', 'email', 'email'],
-    'POST' => ['Ваше сообщение', 'text', 'off'],
+    $messageSid => ['Ваше сообщение', 'text', 'off'],
 ];
 ?>
 <?php if (($arResult['FORM_RESULT'] ?? '') === 'addok'): ?>
@@ -37,7 +38,7 @@ $fields = [
                 $value = is_string($value) ? htmlspecialcharsbx($value) : '';
                 $required = $question['REQUIRED'] === 'Y' ? 'required' : '';
                 ?>
-                <?php if ($sid === 'POST'): ?></div><div class="flex-column"><div class="heading m">сообщение</div><?php endif; ?>
+                <?php if ($sid === $messageSid): ?></div><div class="flex-column"><div class="heading m">сообщение</div><?php endif; ?>
                 <div class="inputbox">
                     <?php if ($about && $sid === 'POST'): ?>
                         <textarea name="<?= htmlspecialcharsbx($name) ?>" rows="1" class="input body m"

@@ -6,7 +6,7 @@ require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.
 
 header('Cache-Control: no-store');
 $kind = $_GET['kind'] ?? '';
-$forms = ['callback' => 'CALLBACK', 'contacts' => 'FEEDBACK', 'resume' => 'RESUME', 'about' => 'FEEDBACK'];
+$forms = ['callback' => 'CALLBACK', 'contacts' => 'FEEDBACK', 'resume' => 'RESUME', 'about' => 'FEEDBACK', 'services' => 'SERVICES'];
 if (!is_string($kind) || !isset($forms[$kind]) || !\Bitrix\Main\Loader::includeModule('form')) {
     http_response_code(404);
     exit;
@@ -42,6 +42,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(422);
         echo '<p data-feedback-status role="alert">Укажите корректный номер телефона.</p>';
         exit;
+    }
+    if ($kind === 'services') {
+        $serviceAnswers = $answers['SERVICE'] ?? [];
+        $serviceAnswer = reset($serviceAnswers);
+        if (!$serviceAnswer) {
+            http_response_code(503);
+            exit;
+        }
+        $serviceName = 'form_' . $serviceAnswer['FIELD_TYPE'] . '_' . $serviceAnswer['ID'];
+        $_POST[$serviceName] = $_REQUEST[$serviceName] = 'Свадебное оформление под ключ';
     }
     if ($kind === 'about' && ($_POST['event_date'] ?? '') !== '') {
         $date = $_POST['event_date'];

@@ -1,6 +1,6 @@
 <?$APPLICATION->IncludeComponent(
 	"bitrix:news.detail",
-	"news",
+	!empty($useWeddingLayout) ? "wedding-service" : "news",
 	Array(
 		"S_ASK_QUESTION" => $arParams["S_ASK_QUESTION"],
 		"S_ORDER_SERVISE" => $arParams["S_ORDER_SERVISE"],
@@ -60,6 +60,7 @@
 	),
 	$component
 );?>
+<?if (!empty($useWeddingLayout)) return;?>
 <?global $isHideLeftBlock;?>
 <?if(in_array('FORM_QUESTION', $arParams['DETAIL_PROPERTY_CODE']) && $arElement['PROPERTY_FORM_QUESTION_VALUE'] && $isHideLeftBlock):?>
 	<div class="row">

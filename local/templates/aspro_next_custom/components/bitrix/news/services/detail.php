@@ -56,6 +56,12 @@ if($arParams["SHOW_NEXT_ELEMENT"] == "Y")
 		)
 	);?>
 	<?
+	$useWeddingLayout = ($arResult['VARIABLES']['ELEMENT_CODE'] ?? '') === 'svadebnye-bukety-i-oformlenie';
+	if ($useWeddingLayout) {
+		require __DIR__ . '/page_blocks/element_1.php';
+		return;
+	}
+
 	/* hide compare link from module options */
 	if(CNext::GetFrontParametrValue('CATALOG_COMPARE') == 'N')
 		$arParams["DISPLAY_COMPARE"] = 'N';
