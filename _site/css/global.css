@@ -3577,6 +3577,7 @@ body.show-cart {
 
 		.items {
 			width: 100%;
+			height: calc(100% - 32px);
 		}
 		.item {
 			width: 100%;

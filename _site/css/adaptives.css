@@ -462,6 +462,9 @@ body {
 	.slider .arrows {
 		top: -32px;
 	}
+	.slider .items {
+		height: calc(100% - 24px);
+	}
 	@media (max-width: 1320px) {
 		--reviews-gap: 80px;
 	}
