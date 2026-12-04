@@ -6,6 +6,11 @@
     margin: 0;
 }
 
+.promotions .promotion-description {
+    margin: 12px 16px 0;
+    max-width: 42ch;
+}
+
 @media (max-width: 599px) {
     .promotions .section-actions .grid.per2 {
         grid-template-columns: minmax(0, 1fr);
