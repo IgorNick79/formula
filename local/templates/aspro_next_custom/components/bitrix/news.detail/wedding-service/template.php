@@ -95,7 +95,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 		</div>
 	</section>
 
-<?php require __DIR__ . '/reviews.php'; ?>
+<?php $APPLICATION->IncludeFile(
+    SITE_TEMPLATE_PATH . '/include/blocks/reviews.php',
+    [],
+    ['MODE' => 'php', 'NAME' => 'Отзывы']
+); ?>
 
 	<section class="section-faq">
 		<div class="container">

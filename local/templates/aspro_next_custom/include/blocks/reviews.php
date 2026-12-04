@@ -1,6 +1,6 @@
 <?if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 
-\Bitrix\Main\Loader::includeModule('iblock');
+if (!\Bitrix\Main\Loader::includeModule('iblock')) return;
 
 /* ── ID инфоблока отзывов Aspro ── */
 $reviewsIblockId = 31;
@@ -13,10 +13,17 @@ $sectionClass = (string)($arParams['CLASS'] ?? '');
 $bgImage      = (string)($arParams['BG_IMAGE'] ?? SITE_TEMPLATE_PATH . '/images/reviews.jpg');
 
 /* ── Кеш ── */
-$obCache   = new CPHPCache();
+$obCache = new CPHPCache();
 $cacheTime = 3600;
-$cacheId   = 'reviews_' . $reviewsIblockId . '_' . $limit;
-$cachePath = '/reviews/';
+$groups = $GLOBALS['USER']->GetUserGroupArray();
+sort($groups, SORT_NUMERIC);
+$cacheId = implode('_', ['reviews_v2', SITE_ID, LANGUAGE_ID, $reviewsIblockId, $limit, implode('-', $groups)]);
+$cachePath = '/formula/reviews/';
+$tag = 'iblock_id_' . $reviewsIblockId;
+$taggedCache = $GLOBALS['CACHE_MANAGER'];
+
+// Invalidate the parent component too when this block is embedded in a cached page.
+$taggedCache->RegisterTag($tag);
 
 $reviews = [];
 
@@ -24,12 +31,17 @@ if ($obCache->InitCache($cacheTime, $cacheId, $cachePath)) {
     $vars    = $obCache->GetVars();
     $reviews = $vars['reviews'];
 } elseif ($obCache->StartDataCache()) {
+    $taggedCache->StartTagCache($cachePath);
+    $taggedCache->RegisterTag($tag);
 
     $rs = CIBlockElement::GetList(
         ['SORT' => 'ASC', 'ACTIVE_FROM' => 'DESC', 'ID' => 'DESC'],
         [
             'IBLOCK_ID' => $reviewsIblockId,
             'ACTIVE'    => 'Y',
+            'ACTIVE_DATE' => 'Y',
+            'IBLOCK_LID' => SITE_ID,
+            'CHECK_PERMISSIONS' => 'Y',
         ],
         false,
         ['nTopCount' => $limit],
@@ -53,6 +65,7 @@ if ($obCache->InitCache($cacheTime, $cacheId, $cachePath)) {
         ];
     }
 
+    $taggedCache->EndTagCache();
     $obCache->EndDataCache(['reviews' => $reviews]);
 }
 
