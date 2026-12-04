@@ -1,0 +1,128 @@
+.promotion-detail .section-image > .wrap {
+    --edge: 24px;
+}
+
+.promotion-detail .section-image .block {
+    aspect-ratio: 21 / 9;
+}
+
+.promotion-detail .section-image h1,
+.promotion-related h2 {
+    margin: 0;
+}
+
+.promotion-detail .section-image.inactive .block::before {
+    background: linear-gradient(to top, rgba(245, 243, 239, .8), transparent 28%);
+}
+
+.promotion-terms.wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: calc(50% - 28px);
+    padding: 0;
+    margin: 48px auto var(--section-gap);
+}
+
+.promotion-terms summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.promotion-terms summary::-webkit-details-marker {
+    display: none;
+}
+
+.promotion-terms summary span {
+    border-bottom: 1px dashed currentColor;
+}
+
+.promotion-terms details[open] summary img {
+    transform: rotate(-90deg);
+}
+
+.promotion-terms details[open] .promotion-show,
+.promotion-terms details:not([open]) .promotion-hide,
+.promotion-terms:has(.promotion-expanded-preview[open]) .promotion-preview {
+    display: none;
+}
+
+.promotion-full {
+    margin-top: 16px;
+    overflow-wrap: anywhere;
+}
+
+.promotion-related > :first-child {
+    margin-bottom: 20px;
+}
+
+.promotion-related .item {
+    aspect-ratio: 836 / 738;
+}
+
+@media (min-width: 1000px) {
+    body:has(.promotion-detail) {
+        padding-top: 44px;
+    }
+
+    body:has(.promotion-detail):not(.menu-opened) .header:not(.fixed) {
+        color: #fff;
+    }
+
+    body:has(.promotion-detail) .header .topline {
+        background: #fff;
+        color: var(--Black);
+    }
+}
+
+@media (min-width: 1000px) and (max-width: 1840px) {
+    .promotion-detail .section-image > .wrap {
+        --edge: 1.5vw;
+    }
+
+    .promotion-terms.wrap {
+        margin-top: 32px;
+    }
+
+    .promotion-related > :first-child {
+        margin-bottom: 16px;
+    }
+}
+
+@media (max-width: 999px) {
+    .promotion-detail .section-image > .wrap {
+        padding: 0;
+    }
+
+    .promotion-detail .section-image .block {
+        aspect-ratio: 375 / 440;
+    }
+
+    .promotion-detail .section-image h1 {
+        padding-inline: var(--edge);
+    }
+
+    .promotion-back a {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding-block: 12px;
+    }
+
+    .promotion-terms.wrap {
+        width: auto;
+        margin: 32px var(--edge) var(--section-gap);
+    }
+
+    .promotion-related .grid.per2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .promotion-related .item {
+        aspect-ratio: 343 / 428;
+        padding: 16px;
+    }
+}

@@ -1,6 +1,6 @@
 <?$APPLICATION->IncludeComponent(
 	"bitrix:news.detail",
-	"news",
+	!empty($isPromotionDetail) ? "promotion" : "news",
 	Array(
 		"S_ASK_QUESTION" => $arParams["S_ASK_QUESTION"],
 		"S_ORDER_SERVISE" => $arParams["S_ORDER_SERVISE"],
@@ -21,7 +21,7 @@
 		"IBLOCK_TYPE" => $arParams["IBLOCK_TYPE"],
 		"IBLOCK_ID" => $arParams["IBLOCK_ID"],
 		"FIELD_CODE" => $arParams["DETAIL_FIELD_CODE"],
-		"PROPERTY_CODE" => $arParams["DETAIL_PROPERTY_CODE"],
+		"PROPERTY_CODE" => !empty($isPromotionDetail) ? array_merge($arParams["DETAIL_PROPERTY_CODE"], ["PERIOD"]) : $arParams["DETAIL_PROPERTY_CODE"],
 		"DETAIL_URL"	=>	$arResult["FOLDER"].$arResult["URL_TEMPLATES"]["detail"],
 		"SECTION_URL"	=>	$arResult["FOLDER"].$arResult["URL_TEMPLATES"]["section"],
 		"META_KEYWORDS" => $arParams["META_KEYWORDS"],
@@ -46,7 +46,7 @@
 		"PAGER_SHOW_ALWAYS" => "N",
 		"PAGER_TEMPLATE" => $arParams["DETAIL_PAGER_TEMPLATE"],
 		"PAGER_SHOW_ALL" => $arParams["DETAIL_PAGER_SHOW_ALL"],
-		"CHECK_DATES" => $arParams["CHECK_DATES"],
+		"CHECK_DATES" => !empty($isPromotionDetail) ? "N" : $arParams["CHECK_DATES"],
 		"ELEMENT_ID" => $arResult["VARIABLES"]["ELEMENT_ID"],
 		"ELEMENT_CODE" => $arResult["VARIABLES"]["ELEMENT_CODE"],
 		"IBLOCK_URL" => $arResult["FOLDER"].$arResult["URL_TEMPLATES"]["news"],
@@ -57,9 +57,18 @@
 		"SHARE_SHORTEN_URL_LOGIN"	=> $arParams["SHARE_SHORTEN_URL_LOGIN"],
 		"SHARE_SHORTEN_URL_KEY" => $arParams["SHARE_SHORTEN_URL_KEY"],
 		"GALLERY_TYPE" => $arParams["GALLERY_TYPE"],
+		"PROMOTION_EXPIRED" => !empty($isPromotionDetail) && !empty($arElement["ACTIVE_TO"]) && MakeTimeStamp($arElement["ACTIVE_TO"]) < time() ? "Y" : "N",
+		"PROMOTION_REGION_FILTER" => !empty($isPromotionDetail) && !empty($arParams["FILTER_NAME"])
+			? ($GLOBALS[$arParams["FILTER_NAME"]] ?? []) : [],
 	),
 	$component
 );?>
+<?php
+if (!empty($isPromotionDetail)) {
+    require $_SERVER['DOCUMENT_ROOT'] . SITE_TEMPLATE_PATH . '/include/blocks/subscribe.php';
+    return;
+}
+?>
 <?global $isHideLeftBlock;?>
 <?if(in_array('FORM_QUESTION', $arParams['DETAIL_PROPERTY_CODE']) && $arElement['PROPERTY_FORM_QUESTION_VALUE'] && $isHideLeftBlock):?>
 	<div class="row">

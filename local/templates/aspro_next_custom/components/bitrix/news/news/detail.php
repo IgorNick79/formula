@@ -3,6 +3,12 @@
 <?
 // get element
 $arItemFilter = CNext::GetCurrentElementFilter($arResult['VARIABLES'], $arParams);
+$isPromotionDetail = (int)$arParams['IBLOCK_ID'] === 20 && $arResult['FOLDER'] === SITE_DIR . 'sale/';
+if ($isPromotionDetail) {
+	unset($arItemFilter['ACTIVE_DATE']);
+	$arItemFilter['ACTIVE'] = 'Y';
+	$arItemFilter['CHECK_PERMISSIONS'] = 'Y';
+}
 
 global $APPLICATION, $arRegion;
 $APPLICATION->SetAdditionalCSS(SITE_TEMPLATE_PATH.'/css/animation/animate.min.css');
@@ -13,9 +19,13 @@ if($arParams['CACHE_GROUPS'] == 'Y')
 	$arItemFilter['GROUPS'] = $GLOBALS["USER"]->GetGroups();
 }
 
-$arElement = CNextCache::CIblockElement_GetList(array('CACHE' => array('TAG' => CNextCache::GetIBlockCacheTag($arParams['IBLOCK_ID']), 'MULTI' => 'N')), $arItemFilter, false, false, array('ID', 'PREVIEW_TEXT', 'IBLOCK_SECTION_ID', 'PREVIEW_PICTURE', 'ACTIVE_FROM', 'DETAIL_PICTURE', 'DETAIL_PAGE_URL', 'LIST_PAGE_URL', 'PROPERTY_LINK_PROJECTS', 'PROPERTY_LINK_GOODS', 'PROPERTY_LINK_REVIEWS', 'PROPERTY_LINK_STAFF', 'PROPERTY_LINK_SERVICES', 'PROPERTY_FORM_QUESTION', 'PROPERTY_LINK_REGION', 'PROPERTY_LINK_GOODS_FILTER'));
+$arElement = CNextCache::CIblockElement_GetList(array('CACHE' => array('TAG' => CNextCache::GetIBlockCacheTag($arParams['IBLOCK_ID']), 'MULTI' => 'N')), $arItemFilter, false, false, array('ID', 'PREVIEW_TEXT', 'IBLOCK_SECTION_ID', 'PREVIEW_PICTURE', 'ACTIVE_FROM', 'ACTIVE_TO', 'DETAIL_PICTURE', 'DETAIL_PAGE_URL', 'LIST_PAGE_URL', 'PROPERTY_LINK_PROJECTS', 'PROPERTY_LINK_GOODS', 'PROPERTY_LINK_REVIEWS', 'PROPERTY_LINK_STAFF', 'PROPERTY_LINK_SERVICES', 'PROPERTY_FORM_QUESTION', 'PROPERTY_LINK_REGION', 'PROPERTY_LINK_GOODS_FILTER'));
 
-if($arParams["SHOW_NEXT_ELEMENT"] == "Y")
+if ($isPromotionDetail && !empty($arElement['ACTIVE_FROM']) && MakeTimeStamp($arElement['ACTIVE_FROM']) > time()) {
+	$arElement = false;
+}
+
+if(!$isPromotionDetail && $arParams["SHOW_NEXT_ELEMENT"] == "Y")
 {
 	$arSort=array($arParams["SORT_BY1"] => $arParams["SORT_ORDER1"], $arParams["SORT_BY2"] => $arParams["SORT_ORDER2"]);
 	$arElementNext = array();
@@ -86,6 +96,11 @@ if($arParams["SHOW_NEXT_ELEMENT"] == "Y")
 		)
 	);?>
 	<?
+	if ($isPromotionDetail) {
+		require __DIR__ . '/page_blocks/element_1.php';
+		return;
+	}
+
 	/* hide compare link from module options */
 	if(CNext::GetFrontParametrValue('CATALOG_COMPARE') == 'N')
 		$arParams["DISPLAY_COMPARE"] = 'N';
