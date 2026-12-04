@@ -1,5 +1,12 @@
 <?if(!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED!==true)die();?>
 <?$this->setFrameMode(true);?>
+<?php
+$isPromotionList = (int)$arParams['IBLOCK_ID'] === 20 && $arResult['FOLDER'] === SITE_DIR . 'sale/';
+if ($isPromotionList) {
+	require __DIR__ . '/page_blocks/list_elements_1.php';
+	return;
+}
+?>
 <?// intro text?>
 <div class="text_before_items">
 	<?$APPLICATION->IncludeComponent(

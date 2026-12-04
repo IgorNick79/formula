@@ -38,10 +38,6 @@ $salons = [
     ['Литейный проспект, 26', 'м. Чернышевская', 'salon-liteyny.png', 'contact1'],
     ['Улица Нахимова, 5', 'м. Приморская', 'salon-nakhimova.png', 'contact2'],
 ];
-$reviews = [
-    ['review.png', 'quote.svg', 'Мастера салона смогли создать невероятно красивый и стильный букет,', 'который добавил нотку изысканности на мероприятие. Оформление зала получилось именно таким, о котором я мечтала. Спасибо большое команде, что отнеслись к нашему дню так же трепетно, как и мы сами.', 'Юлия Тишкина'],
-    ['review-mobile.png', 'quote-mobile.svg', 'Это высший пилотаж! Привезли цветы в коробке, в которой была ёмкость с водой. Я впервые вижу такой сервис.', 'Замечательный салон и отличный персонал. Заказывала букет подруге на юбилей с доставкой. Однозначно рекомендую салон — стильный, с красивыми композициями и лучшими цветами в районе. Флористу особое восхищение!', 'Ирина Б.'],
-];
 $staff = [];
 if (\Bitrix\Main\Loader::includeModule('iblock')) {
     $staff = CNextCache::CIblockElement_GetList([
@@ -57,12 +53,23 @@ $arrows = static function (string $target) use ($aboutImages): void { ?>
 <?php };
 ?>
 <div class="company-about">
-    <header class="about-wrap about-hero" id="about-us">
+    <header class="about-wrap about-title" id="about-us">
         <h1 class="display page">О нас</h1>
-        <nav class="about-nav ui l" aria-label="О компании">
-            <a href="#about-us" aria-current="location">О нас</a><a href="#about-history">История</a>
-            <a href="#about-florists">Наши флористы</a><a href="#about-salons">Салоны</a><a href="<?= SITE_DIR ?>company/vacancy/">Вакансии</a>
-        </nav>
+    </header>
+    <nav class="section-anchor about-nav" aria-label="О компании">
+        <div class="container about-wrap">
+            <div class="block flex">
+                <ul class="flex flex-grow ui l">
+                    <li><a href="#about-us" aria-current="location">О нас</a></li>
+                    <li><a href="#about-history">История</a></li>
+                    <li><a href="#about-florists">Наши флористы</a></li>
+                    <li><a href="#about-salons">Салоны</a></li>
+                    <li><a href="<?= SITE_DIR ?>company/vacancy/">Вакансии</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="about-wrap about-hero">
         <p class="editorial statement beige about-statement">«Формула букета» — цветочный бутик в центре Петербурга. Уже 20 лет мы собираем букеты для тех, кто ценит детали, и&nbsp;переводим чувства на&nbsp;язык цветов.</p>
         <div class="about-hero-grid">
             <?php foreach ([
@@ -74,7 +81,7 @@ $arrows = static function (string $target) use ($aboutImages): void { ?>
             <?php endforeach; ?>
         </div>
         <p class="body s about-hero-note">Мы начинали как салон цветов на Литейном проспекте и выросли в бутик со своим почерком. Любим классику, и «Зефирный букет» остаётся нашей визитной карточкой, — но так же любим выходить за рамки: ягоды, фрукты, необычная зелень и сезонные цвета.</p>
-    </header>
+    </div>
 
     <section class="about-wrap about-grid-four about-stats" aria-label="Формула букета в цифрах">
         <?php foreach ($stats as [$label, $value, $caption]): ?>
@@ -179,27 +186,11 @@ $arrows = static function (string $target) use ($aboutImages): void { ?>
                 <?php endforeach; ?>
             </div>
         </section>
-        <section class="about-reviews" data-about-reviews>
-            <?php foreach ($reviews as $index => [$background]): ?>
-                <img class="about-review-background" data-about-review="<?= $index ?>" src="<?= $aboutImages . $background ?>" alt="" loading="lazy">
-            <?php endforeach; ?>
-            <div class="about-review">
-                <div class="about-section-heading"><h2 class="heading l">Отзывы о нас</h2><div class="about-arrows">
-                    <button type="button" data-about-review-step="-1" aria-label="Предыдущий отзыв"><img src="<?= $aboutImages ?>review-prev.svg" alt=""></button>
-                    <button type="button" data-about-review-step="1" aria-label="Следующий отзыв"><img src="<?= $aboutImages ?>review-next.svg" alt=""></button>
-                </div></div>
-                <?php foreach ($reviews as $index => [, $quote, $lead, $body, $author]): ?>
-                    <blockquote data-about-review="<?= $index ?>"><div><img src="<?= $aboutImages . $quote ?>" alt=""><p class="display m beige"><?= $lead ?></p></div>
-                        <div><p class="body m"><?= $body ?></p><cite class="body xs"><img src="<?= $aboutImages ?>yandex.svg" alt="Яндекс"> <?= $author ?></cite></div>
-                    </blockquote>
-                <?php endforeach; ?>
-                <div class="about-review-dots" aria-label="Выбрать отзыв">
-                    <?php foreach ($reviews as $index => [, , , , $author]): ?>
-                        <button type="button" data-about-review-select="<?= $index ?>" aria-label="Отзыв: <?= $author ?>"></button>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </section>
+        <?php $APPLICATION->IncludeFile(
+            SITE_TEMPLATE_PATH . '/include/blocks/reviews.php',
+            ['CLASS' => 'indent-null'],
+            ['MODE' => 'php', 'NAME' => 'Отзывы']
+        ); ?>
     </div>
 
     <section class="about-request" id="about-request">

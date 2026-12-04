@@ -1,6 +1,6 @@
 <?$APPLICATION->IncludeComponent(
 	"bitrix:news.list",
-	"news1",
+	!empty($isPromotionList) ? "promotions" : "news1",
 	Array(
 		"IMAGE_POSITION" => $arParams["IMAGE_POSITION"],
 		"SHOW_CHILD_SECTIONS" => $arParams["SHOW_CHILD_SECTIONS"],
@@ -15,7 +15,9 @@
 		"SORT_ORDER1"	=>	$arParams["SORT_ORDER1"],
 		"SORT_BY2"	=>	$arParams["SORT_BY2"],
 		"SORT_ORDER2"	=>	$arParams["SORT_ORDER2"],
-		"FIELD_CODE"	=>	$arParams["LIST_FIELD_CODE"],
+		"FIELD_CODE"	=>	!empty($isPromotionList)
+			? array_merge($arParams["LIST_FIELD_CODE"], ["DETAIL_PICTURE", "DATE_ACTIVE_TO"])
+			: $arParams["LIST_FIELD_CODE"],
 		"PROPERTY_CODE"	=>	$arParams["LIST_PROPERTY_CODE"],
 		"DISPLAY_PANEL"	=>	$arParams["DISPLAY_PANEL"],
 		"SET_TITLE"	=>	$arParams["SET_TITLE"],

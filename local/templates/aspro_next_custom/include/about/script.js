@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const about = document.querySelector('.company-about');
     if (!about) return;
-    const mobile = window.matchMedia('(max-width: 767px)');
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     const scrollers = new Map();
     about.querySelectorAll('[data-about-step]').forEach(button => {
@@ -33,21 +32,14 @@ document.addEventListener('DOMContentLoaded', () => {
     timeline.addEventListener('scroll', updateTimeline, {passive: true});
     updateTimeline();
 
-    const reviews = about.querySelector('[data-about-reviews]');
-    const dots = [...reviews.querySelectorAll('[data-about-review-select]')];
-    const select = index => {
-        reviews.dataset.active = index;
-        dots.forEach((dot, candidate) => dot.setAttribute('aria-pressed', String(candidate === index)));
-    };
-    const selectDefault = () => select(mobile.matches ? 1 : 0);
-    selectDefault();
-    mobile.addEventListener('change', selectDefault);
-    dots.forEach((dot, index) => dot.addEventListener('click', () => select(index)));
-    reviews.querySelectorAll('[data-about-review-step]').forEach(button => {
-        button.addEventListener('click', () => select((Number(reviews.dataset.active) + Number(button.dataset.aboutReviewStep) + dots.length) % dots.length));
-    });
-
     const nav = about.querySelector('.about-nav');
+    const header = document.querySelector('.header');
+    if (header) {
+        const syncHeaderHeight = () => about.style.setProperty('--about-header-height', header.offsetHeight + 'px');
+        syncHeaderHeight();
+        new ResizeObserver(syncHeaderHeight).observe(header);
+    }
+
     const syncNavigation = () => {
         const hash = window.location.hash || '#about-us';
         nav.querySelectorAll('a[href^="#"]').forEach(link => {
