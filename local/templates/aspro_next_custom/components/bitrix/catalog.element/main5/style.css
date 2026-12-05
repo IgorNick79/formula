@@ -6,3 +6,11 @@
 .section-product .product-images .product-image--wide {
     grid-column: 1 / -1;
 }
+
+[data-addons] .buy-set.to-cart[style*="display: none"] + .buy-set.in-cart {
+    display: flex !important;
+}
+
+[data-addons] .buy-set.in-cart:hover {
+    background: var(--Beige);
+}

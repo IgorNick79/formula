@@ -833,6 +833,7 @@ $(function () {
         $(quantityControls).attr('aria-busy', 'true');
         var message = '';
         var redirecting = false;
+        var removedProductId = '';
 
         function finish() {
             quantityBusy = false;
@@ -858,6 +859,8 @@ $(function () {
                 return;
             }
             setBasketCount(Number(result.REMAINING));
+            if (remove)
+                removedProductId = item.attr('data-product-id') || '';
             BX.onCustomEvent('OnBasketChange', [{source: 'cart-panel'}]);
             if (checkout && result.IS_EMPTY) {
                 redirecting = true;
@@ -872,6 +875,14 @@ $(function () {
             if (redirecting)
                 return;
             var panelRequest = $p().hasClass('open') ? reload() : null;
+            if (panelRequest && removedProductId) {
+                panelRequest.done(function () {
+                    if ($p().find('[data-basket-item][data-product-id="' + removedProductId + '"]').length)
+                        return;
+                    $('[data-addons] .buy-set.to-cart[data-item="' + removedProductId + '"]')
+                        .removeClass('clicked').show().next('.buy-set.in-cart').hide();
+                });
+            }
             function finishAfterPanel() {
                 if (panelRequest)
                     panelRequest.always(finish);
@@ -923,7 +934,7 @@ $(function () {
         var pendingTimer = null;
 
         /* Клик по любой кнопке добавления → ставим флаг */
-        $(document).on('click', '.to-cart, .buy-set, .in-cart', function () {
+        $(document).on('click', '.to-cart, .buy-set:not(.in-cart), .in-cart:not(.buy-set)', function () {
             pendingOpen = true;
 
             /* Страховка: если AJAX не придёт (ошибка, отмена) — сбрасываем через 3 с */
