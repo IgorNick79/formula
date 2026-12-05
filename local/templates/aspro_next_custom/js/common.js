@@ -566,7 +566,7 @@ $(function () {
 
         var $sizes   = btn.closest('.sizes');
         var product = btn.closest('.section-product .product-item');
-        var $buy = (product || btn.closest('.buy'))?.querySelector('.to-cart');
+        var $buy = btn.closest('.buy')?.querySelector('.to-cart');
         var $item    = btn.closest('.catalog .item');
         var offerId  = btn.getAttribute('data-offer-id');
         var priceNew = btn.getAttribute('data-price')     || '';
@@ -582,7 +582,10 @@ $(function () {
         btn.classList.add('active');
         btn.setAttribute('aria-pressed', 'true');
 
-        /* 2. data-item у кнопки «В корзину» = ID оффера */
+        /* 2. Показываем штатную кнопку выбранного предложения */
+        product?.querySelectorAll('[data-offer-basket]').forEach(function (action) {
+            action.hidden = action.dataset.offerBasket !== offerId;
+        });
         if ($buy) $buy.dataset.item = offerId;
 
         /* 3. Цена под карточкой */
@@ -1067,7 +1070,6 @@ $(function () {
         });
     });
 })();
-
 (function () {
     var video = document.querySelector('video[data-care-video-src]');
     if (!video || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

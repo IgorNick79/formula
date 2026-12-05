@@ -89,7 +89,7 @@ $saleSticker = ($arParams["SALE_STIKER"] && $arResult["PROPERTIES"][$arParams["S
    ГАЛЕРЕЯ — все фото + логика гарантии
    ─────────────────────────────────────────────────────
    Чётное N: (N-1) фото + гарантия в сетке, N-е — большим снизу
-   Нечётное N: N фото + гарантия в сетке, снизу ничего
+   Нечётное N: первое фото во всю ширину, остальные по два, гарантия последней
    ───────────────────────────────────────────────────── */
 $allPhotos = $arResult['MORE_PHOTO'] ?: [];
 if (empty($allPhotos) && !empty($arResult['DETAIL_PICTURE'])) {
@@ -102,6 +102,7 @@ if (empty($allPhotos) && !empty($arResult['DETAIL_PICTURE'])) {
 
 $totalPhotos = count($allPhotos);
 $isEven      = ($totalPhotos > 0 && $totalPhotos % 2 === 0);
+$wideFirstPhoto = $totalPhotos % 2 !== 0;
 $gridPhotos  = $allPhotos;
 $bigPhoto    = null;
 
@@ -131,6 +132,29 @@ if (function_exists('catalogNormalizeItems')) {
     $catalogProduct = $normalized[0] ?? null;
 }
 $offerSizes = $catalogProduct['SIZES'] ?? [];
+$offerBasketHtml = [];
+$selectedOfferId = 0;
+if ($offerSizes) {
+    $offersById = array_column($arResult['OFFERS'], null, 'ID');
+    foreach ($offerSizes as $size) {
+        $id = (int)$size['id'];
+        if (empty($offersById[$id]['CAN_BUY']) || $size['price_num'] <= 0) continue;
+        $basketOffer = $offersById[$id];
+        $basketOffer['IS_OFFER'] = 'Y';
+        $basketData = CNext::GetAddToBasketArray(
+            $basketOffer,
+            CNext::GetTotalCount($basketOffer, $arParams),
+            $arParams['DEFAULT_COUNT'],
+            $arParams['BASKET_URL'],
+            true,
+            $arItemIDs['ALL_ITEM_IDS'],
+            'btn-lg w_icons',
+            $arParams
+        );
+        if (!empty($basketData['HTML'])) $offerBasketHtml[$id] = $basketData['HTML'];
+    }
+    $selectedOfferId = (int)array_key_first($offerBasketHtml);
+}
 ?>
 
 <script type="text/javascript">
@@ -212,7 +236,7 @@ if (empty($arResult['CAN_BUY'])) {
             <div class="grid per2 ar-items items">
                 <?if ($gridPhotos):?>
                     <?foreach ($gridPhotos as $i => $photo):?>
-                        <div class="product-image item">
+                        <div class="product-image item<?=$wideFirstPhoto && $i === array_key_first($gridPhotos) ? ' product-image--wide' : ''?>">
                             <div class="im cover">
                                 <img src="<?=htmlspecialcharsbx($photo['BIG']['src'] ?: $photo['SRC'])?>"
                                      alt="<?=htmlspecialcharsbx($photo['ALT'] ?: $arResult['NAME'])?>"
@@ -296,20 +320,19 @@ if (empty($arResult['CAN_BUY'])) {
                     <?if ($offerSizes):?>
                     <p class="product-size-label heading s mobile-only">Размер букета</p>
                     <ul class="sizes" aria-label="Размер букета" role="list" data-product-id="<?=$arResult['ID']?>">
-                        <?$first = true;?>
                         <?foreach ($offerSizes as $sizeName => $sizeData):?>
+                            <?$selected = (int)$sizeData['id'] === $selectedOfferId;?>
                             <li>
                                 <button type="button"
-                                        class="<?=$first ? 'active' : ''?>"
-                                        aria-pressed="<?=$first ? 'true' : 'false'?>"
+                                        class="<?=$selected ? 'active' : ''?>"
+                                        aria-pressed="<?=$selected ? 'true' : 'false'?>"
+                                        <?=isset($offerBasketHtml[(int)$sizeData['id']]) ? '' : 'disabled'?>
                                         data-offer-id="<?=$sizeData['id']?>"
-                                        data-price="<?=htmlspecialcharsbx($sizeData['price'])?>"
-                                        data-price-num="<?=$sizeData['price_num']?>">
+                                        data-price="<?=htmlspecialcharsbx($sizeData['price'])?>">
                                     <?=htmlspecialcharsbx($sizeName)?>
                                 </button>
                                 <span class="product-size-price data price-s mobile-only"><?=htmlspecialcharsbx($sizeData['price'])?></span>
                             </li>
-                            <?$first = false;?>
                         <?endforeach;?>
                     </ul>
                     <?else:?>
@@ -346,20 +369,21 @@ if (empty($arResult['CAN_BUY'])) {
                 <div class="buy">
 				    <div class="counter_wrapp">
 				        <?
-				        $basketHtml = $arAddToBasketData['HTML'] ?? '';
-
-				        if ($basketHtml) {
-				            // Убираем визуальные классы Аспро, оставляем служебные (to-cart, in-cart, animate-load)
-				            $basketHtml = str_replace(
-				                ['btn btn-default', 'btn-lg', 'w_icons', 'transition_bg', 'class="more_text"'],
-				                ['button l beige', '', '', '', 'class="more_text body m center"'],
-				                $basketHtml
-				            );
-				        }
+				        $basketHtmls = $offerBasketHtml ?: [0 => $arAddToBasketData['HTML'] ?? ''];
+				        $basketClassFrom = ['btn btn-default', 'btn-lg', 'w_icons', 'transition_bg', 'class="more_text"'];
+				        $basketClassTo = ['button l beige', '', '', '', 'class="more_text body m center"'];
 				        ?>
-				        <?if ($basketHtml):?>
+				        <?if ($offerBasketHtml):?>
+				            <div id="<?=$arItemIDs["ALL_ITEM_IDS"]['BASKET_ACTIONS']?>">
+				                <?foreach ($basketHtmls as $offerId => $basketHtml):?>
+				                    <div class="button_block" data-offer-basket="<?=$offerId?>" <?=$offerId === $selectedOfferId ? '' : 'hidden'?>>
+				                        <?=str_replace($basketClassFrom, $basketClassTo, $basketHtml)?>
+				                    </div>
+				                <?endforeach;?>
+				            </div>
+				        <?elseif ($basketHtmls[0]):?>
 				            <div id="<?=$arItemIDs["ALL_ITEM_IDS"]['BASKET_ACTIONS']?>" class="button_block">
-				                <?=$basketHtml?>
+				                <?=str_replace($basketClassFrom, $basketClassTo, $basketHtmls[0])?>
 				            </div>
 				        <?else:?>
 				            <button type="button" class="button l beige" disabled>Нет в наличии</button>

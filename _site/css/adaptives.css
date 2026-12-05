@@ -445,6 +445,16 @@ body {
 		}
 	}
 }
+.section-text-item {
+	.text {
+		--step: 20px;
+		--section: 56px;
+		@media (max-width: 1320px) {
+			--step: 16px;
+			--section: 48px;
+		}
+	}
+}
 /* section-about */
 .section-about {
 	.about-box {
@@ -480,7 +490,11 @@ body {
 			margin-bottom: 12px;
 		}
 		.button {
-			width: 106px;
+			font-size: 16px;
+			width: 118px;
+		}
+		.button, .form .input {
+			height: 32px;
 		}
 	}
 }

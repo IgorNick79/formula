@@ -2,3 +2,7 @@
     display: block;
     margin-top: 24px;
 }
+
+.section-product .product-images .product-image--wide {
+    grid-column: 1 / -1;
+}

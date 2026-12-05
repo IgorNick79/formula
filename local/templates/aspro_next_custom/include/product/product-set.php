@@ -206,14 +206,10 @@ $firstKey = array_key_first($active);
 
             <div class="arrows desktop-only flex center">
                 <button type="button" class="arr flex center prev" aria-label="Предыдущий слайд">
-                    <svg class="icon s" viewBox="0 0 16 16" fill="none">
-                        <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+                    <svg class="icon s" aria-hidden="true"><use href="#icon-arr"></use></svg>
                 </button>
                 <button type="button" class="arr flex center next" aria-label="Следующий слайд">
-                    <svg class="icon s" viewBox="0 0 16 16" fill="none">
-                        <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+                    <svg class="icon s" aria-hidden="true"><use href="#icon-arr"></use></svg>
                 </button>
             </div>
         </div>
