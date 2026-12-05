@@ -1,9 +1,7 @@
 <?php
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 ?>
-<?php if ($selectedTag !== ''): ?>
-    <a class="blog-tags__reset" href="<?= htmlspecialcharsbx(formulaBlogTagUrl($tagBaseUrl)) ?>">Все статьи</a>
-<?php elseif ($tagIndex): ?>
+<?php if ($selectedTag === '' && $tagIndex): ?>
     <nav aria-label="Теги блога">
         <ul class="tags blog-tags ui l">
             <li class="active">

@@ -209,7 +209,7 @@ $getUrl = static function (array $item) use ($arResult, $sectionsMap): string {
             <?endif?>
         </div>
 
-        <?if($popular && $selectedTag === ''):?>
+        <?if($popular):?>
             <div class="column-popular">
                 <div class="title heading l">Популярные публикации</div>
                 <ul>
