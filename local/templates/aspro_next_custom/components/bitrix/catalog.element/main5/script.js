@@ -3051,7 +3051,8 @@ window.JCCatalogElement.prototype.ChangeInfo = function()
 		if(arNextOptions['THEME']['CHANGE_TITLE_ITEM'] == 'Y')
 		{
 			document.title = this.offers[index].NAME;
-			$('h1').text(this.offers[index].NAME);
+			$('[data-product-title]').text(this.offers[index].DISPLAY_TITLE || this.offers[index].NAME);
+			ItemObj.DISPLAY_TITLE = this.offers[index].DISPLAY_TITLE;
 			ItemObj.TITLE = this.offers[index].NAME;
 			ItemObj.WINDOW_TITLE = this.offers[index].NAME+''+this.offers[index].POSTFIX;
 		}

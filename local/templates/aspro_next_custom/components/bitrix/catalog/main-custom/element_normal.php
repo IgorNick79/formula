@@ -512,7 +512,13 @@ if ($arNavParams){
 			}
 		}
 
-		if (arAjaxPageData.TITLE)
+		var $productTitle = $('h1[data-product-title]');
+		if ($productTitle.length)
+		{
+			if (typeof ItemObj == 'object' && ItemObj.DISPLAY_TITLE)
+				$productTitle.text(ItemObj.DISPLAY_TITLE);
+		}
+		else if (arAjaxPageData.TITLE)
 			$('h1').html(arAjaxPageData.TITLE);
 		if (arAjaxPageData.WINDOW_TITLE || arAjaxPageData.TITLE)
 		{

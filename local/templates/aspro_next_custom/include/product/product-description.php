@@ -1,5 +1,7 @@
 <?if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 
+require_once __DIR__ . '/../blocks/finder-data.php';
+
 $arResult = is_array($arParams['RESULT'] ?? null) ? $arParams['RESULT'] : [];
 
 /* Состав букета */
@@ -23,7 +25,7 @@ if (!$hl) return;
 $entity    = \Bitrix\Highloadblock\HighloadBlockTable::compileEntity($hl);
 $dataClass = $entity->getDataClass();
 
-$select = ['ID', 'UF_XML_ID', 'UF_NAME', 'UF_IMAGE', 'UF_DESCRIPTION', 'UF_LINK'];
+$select = ['ID', 'UF_XML_ID', 'UF_NAME', 'UF_IMAGE', 'UF_DESCRIPTION'];
 
 /* Штатный поиск по UF_XML_ID */
 $rows = [];
@@ -56,11 +58,11 @@ foreach ($values as $val) {
     $desc = trim((string)($row['UF_DESCRIPTION'] ?? ''));
     if (mb_strlen($desc) > 200) $desc = mb_substr($desc, 0, 200) . '…';
 
-    $url = trim((string)($row['UF_LINK'] ?? ''));
+    $name = $row['UF_NAME'] ?: $val;
 
     $composition[] = [
-        'NAME' => $row['UF_NAME'] ?: $val,
-        'URL'  => $url !== '' ? $url : '#',
+        'NAME' => $name,
+        'URL'  => finderDirectoryFilterUrl('FLOWER_TYPE', (string)$row['UF_XML_ID'], $name),
         'IMG'  => $img,
         'DESC' => $desc,
     ];
@@ -117,17 +119,15 @@ if ($text === '' && $img === '' && empty($composition)) return;
                         <img src="<?=htmlspecialcharsbx($item['IMG'])?>" alt="<?=htmlspecialcharsbx($item['NAME'])?>">
                     </div>
                     <div class="flex-column flex-grow">
-                        <div class="heading m beige"><?=$item['NAME']?></div>
+                        <div class="heading m beige"><a href="<?=htmlspecialcharsbx($item['URL'])?>"><?=htmlspecialcharsbx($item['NAME'])?></a></div>
                         <?if ($item['DESC']):?>
                             <div class="body m"><?=$item['DESC']?></div>
                         <?endif;?>
-                        <?if ($item['URL'] !== ''):?>
-                            <div>
-                                <a href="<?=htmlspecialcharsbx($item['URL'])?>" class="link-slide underline">
-                                    <span>Подробнее</span>
-                                </a>
-                            </div>
-                        <?endif;?>
+                        <div>
+                            <a href="/catalog/all/" class="link-slide underline">
+                                <span>Подробнее</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             <?endforeach;?>

@@ -12,6 +12,17 @@ if (!function_exists('finderShortName')) {
     }
 }
 
+function finderDirectoryFilterUrl(string $code, string $xmlId, string $name): string
+{
+    $value = trim($xmlId);
+    if ($value === '') {
+        $value = \CUtil::translit($name, 'ru', ['replace_space' => '-', 'replace_other' => '-']);
+    }
+
+    return '/catalog/all/filter/' . mb_strtolower($code, 'UTF-8') . '-is-'
+        . rawurlencode(str_replace('/', '-', mb_strtolower($value, 'UTF-8'))) . '/apply/';
+}
+
 if (!function_exists('getFinderFilterData')) {
     /**
      * Данные для finder / мега-меню: значения свойства каталога
@@ -92,18 +103,9 @@ if (!function_exists('getFinderFilterData')) {
                         }
                         if ($name === '') continue;
 
-                        $urlCode = trim((string)($row['UF_XML_ID'] ?? ''));
-                        if ($urlCode === '') {
-                            $urlCode = \CUtil::translit($name, 'ru', [
-                                'replace_space' => '-',
-                                'replace_other' => '-',
-                            ]);
-                        }
-                        $urlCode = mb_strtolower($urlCode, 'UTF-8');
-
                         $items[] = [
                             'NAME' => $name,
-                            'URL'  => '/catalog/all/filter/' . $propCodeUrl . '-is-' . $urlCode . '/apply/',
+                            'URL'  => finderDirectoryFilterUrl($code, (string)($row['UF_XML_ID'] ?? ''), $name),
                         ];
                     }
                 }

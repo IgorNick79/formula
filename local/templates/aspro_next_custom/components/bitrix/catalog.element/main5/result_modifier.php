@@ -663,6 +663,7 @@ if ($arResult['CATALOG'] && isset($arResult['OFFERS']) && !empty($arResult['OFFE
 			$arOneRow = array(
 				'ID' => $arOffer['ID'],
 				'NAME' => $arOffer['~NAME'],
+				'DISPLAY_TITLE' => typographQuotes($arOffer['~NAME']),
 				'IBLOCK_ID' => $arOffer['IBLOCK_ID'],
 				'TREE' => $arOffer['TREE'],
 				'PRICE' => $arOffer['MIN_PRICE'],

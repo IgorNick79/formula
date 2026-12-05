@@ -1,11 +1,13 @@
 <?if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 
+require_once __DIR__ . '/../blocks/finder-data.php';
+
 $arResult = is_array($arParams['RESULT'] ?? null) ? $arParams['RESULT'] : [];
 $arParams = is_array($arParams['PARAMS'] ?? null) ? $arParams['PARAMS'] : [];
 
 /* ───── Парсер справочного поля ───── */
 if (!function_exists('productTabParseRef')) {
-    function productTabParseRef(array $prop): array
+    function productTabParseRef(array $prop, string $filterCode = ''): array
     {
         $out = [];
         if (empty($prop['VALUE'])) return $out;
@@ -57,9 +59,10 @@ if (!function_exists('productTabParseRef')) {
                         'select' => $select,
                     ]);
                     while ($row = $rs->fetch()) {
+                        $name = $row['UF_NAME'] ?: $row['UF_XML_ID'];
                         $item = [
-                            'NAME' => $row['UF_NAME'] ?: $row['UF_XML_ID'],
-                            'URL'  => '#',
+                            'NAME' => $name,
+                            'URL'  => $filterCode !== '' ? finderDirectoryFilterUrl($filterCode, $row['UF_XML_ID'], $name) : '#',
                         ];
                         if ($hasRgb && !empty($row['UF_RGB'])) {
                             $item['RGB'] = (string)$row['UF_RGB'];
@@ -80,7 +83,7 @@ if (!function_exists('productTabParseRef')) {
     }
 }
 
-$flowers = productTabParseRef($arResult['PROPERTIES']['FLOWER_TYPE'] ?? []);
+$flowers = productTabParseRef($arResult['PROPERTIES']['FLOWER_TYPE'] ?? [], 'FLOWER_TYPE');
 $colors  = productTabParseRef($arResult['PROPERTIES']['COLOR_REF2'] ?? []);
 
 foreach ($colors as &$c) {
