@@ -199,7 +199,7 @@ if (!empty($aboutBodyBufferLevel) && ob_get_level() === $aboutBodyBufferLevel) {
 	           	</div>
 				<div class="col-2">
 					<ul class="madeby">
-						<li><a href="https://100pixel.ru" target="_blank">Продвижение сайта</a></li>
+						<li><a href="https://100pixel.ru" target="_blank">Дизайн и разработка сайта</a></li>
 					</ul>
 				</div>
 			</div>

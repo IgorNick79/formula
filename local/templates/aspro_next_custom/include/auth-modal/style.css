@@ -41,7 +41,6 @@ body:has(#auth-modal[open]) { overflow: hidden; }
 .auth-modal-close img { width: 24px; height: 24px; }
 .auth-modal-status { position: absolute; inset: 45% 20px auto; text-align: center; }
 #auth-modal[aria-busy="true"] iframe { visibility: hidden; }
-.mobile-profile { display: none; }
 
 .auth-vk {
     display: grid;
@@ -226,7 +225,6 @@ html.auth-embedded { overscroll-behavior: contain; }
 }
 
 @media (max-width: 999px) {
-    .mobile-profile { display: inline-flex; }
     #auth-modal .auth-modal-layout,
     #auth-modal[data-mode="registration"] .auth-modal-layout { grid-template-columns: minmax(0, 1fr); }
     .auth-modal-photo { display: none; }

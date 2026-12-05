@@ -262,9 +262,6 @@ window.setBasketStatusBtn = window.setBasketStatusBtn || function () {};
             <button type="button" aria-label="Поиск" class="search-trigger">
                 <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
             </button>
-            <a href="/personal/" aria-label="Профиль" class="mobile-profile"<?= !$USER->IsAuthorized() && !str_starts_with($APPLICATION->GetCurDir(), SITE_DIR . 'order/') ? ' data-auth-open' : '' ?>>
-                <svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
-            </a>
             <a href="/basket/" aria-label="Корзина" class="cart-trigger">
                 <svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
             </a>
