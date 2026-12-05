@@ -423,6 +423,7 @@ if (empty($arResult['CAN_BUY'])) {
     ['MODE' => 'php', 'NAME' => 'Описание товара']
 );?>
 
+<?$this->addExternalCss(SITE_TEMPLATE_PATH . '/css/product-care.css');?>
 <?$APPLICATION->IncludeFile(
     SITE_TEMPLATE_PATH . '/include/product/product-care.php',
     [],

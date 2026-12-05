@@ -21,13 +21,12 @@
 					</div>
 				</div>
 			</div>
-			<div class="images flex col-8 desktop-only">
-				<div class="im cover">
-					<video muted playsinline preload="none" poster="<?=SITE_TEMPLATE_PATH?>/assets/product-care/flower-care.webp"
-						data-care-video-src="<?=SITE_TEMPLATE_PATH?>/assets/product-care/flower-care.mp4" aria-hidden="true">
-						<img src="<?=SITE_TEMPLATE_PATH?>/assets/product-care/flower-care.webp" alt="">
-					</video>
-				</div>
+			<div class="product-care-media col-8">
+				<video width="1920" height="1080" muted playsinline loop preload="none"
+					poster="<?=SITE_TEMPLATE_PATH?>/assets/product-care/flower-care.webp"
+					data-care-video-src="<?=SITE_TEMPLATE_PATH?>/assets/product-care/flower-care.mp4" aria-hidden="true">
+					<img src="<?=SITE_TEMPLATE_PATH?>/assets/product-care/flower-care.webp" alt="">
+				</video>
 			</div>
 		</div>
 		<div class="wrap fill"></div>
