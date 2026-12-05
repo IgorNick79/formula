@@ -1,6 +1,7 @@
 <?if(!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED!==true)die();?>
 <?
 $this->setFrameMode(true);
+$this->addExternalJs($templateFolder . '/mobile-scroll.js');
 
 /* ─────────────────────────────────────────────────────
    СЛУЖЕБНЫЕ ДАННЫЕ (нужны для корзины, избранного, JS)
@@ -213,7 +214,7 @@ if (empty($arResult['CAN_BUY'])) {
     ['MODE' => 'php', 'NAME' => 'Хлебные крошки']
 );?>
 
-<section class="section-product">
+<section class="section-product" data-product-scroll>
     <div class="container grid-gap">
         <div class="product-images slider dots desktop-deny" data-mobile='{"slidesToShow":1,"infinite":false}'>
             <?if ($stickers || $saleSticker):?>
@@ -226,6 +227,14 @@ if (empty($arResult['CAN_BUY'])) {
                     <?endif;?>
                 </div>
             <?endif?>
+            <button type="button" class="product-gallery-favorite<?=$isWished ? ' added' : ''?>"
+                    data-wish data-item="<?=$arResult['ID']?>" data-iblock="<?=$arResult['IBLOCK_ID']?>"
+                    title="<?=$isWished ? 'Удалить из избранного' : 'Добавить в избранное'?>"
+                    aria-label="<?=$isWished ? 'Удалить из избранного' : 'Добавить в избранное'?>"
+                    aria-pressed="<?=$isWished ? 'true' : 'false'?>">
+                <svg class="icon" aria-hidden="true" fill="none"><use href="#icon-heart"></use></svg>
+                <img src="<?=htmlspecialcharsbx($templateFolder)?>/mobile-gallery-heart.svg" width="14" height="14" alt="">
+            </button>
             <div class="grid per2 ar-items items">
                 <?if ($allPhotos):?>
                     <?foreach ($allPhotos as $i => $photo):?>
@@ -418,6 +427,30 @@ if (empty($arResult['CAN_BUY'])) {
         </div>
     </div>
 </section>
+
+<?
+$buyBarPhoto = $allPhotos[$firstPhotoKey]['BIG']['src'] ?? $allPhotos[$firstPhotoKey]['SRC'] ?? '';
+if ($buyBarPhoto === '') {
+    $buyBarPhoto = SITE_TEMPLATE_PATH . '/images/no_photo_medium.png';
+}
+?>
+<div class="product-buy-bar" data-product-buy-bar aria-hidden="true" inert>
+    <img class="product-buy-bar__photo" src="<?=htmlspecialcharsbx($buyBarPhoto)?>" width="72" height="72" alt="">
+    <?if ($offerSizes):?>
+        <button type="button" class="product-buy-bar__size data size" aria-label="Размер букета"
+                aria-controls="product-size-sheet" aria-haspopup="dialog" aria-expanded="false">
+            <span data-current-size></span>
+            <img src="<?=htmlspecialcharsbx($templateFolder)?>/mobile-size-chevron.svg" width="16" height="16" alt="">
+        </button>
+    <?endif;?>
+    <button type="button" class="button beige product-buy-bar__buy" data-product-buy disabled></button>
+</div>
+<?if ($offerSizes):?>
+    <dialog id="product-size-sheet" class="product-size-sheet" aria-labelledby="product-size-sheet-title">
+        <h2 id="product-size-sheet-title" class="heading s">Размер букета</h2>
+        <div class="product-size-sheet__options"></div>
+    </dialog>
+<?endif;?>
 
 <?$APPLICATION->IncludeFile(
     SITE_TEMPLATE_PATH . '/include/blocks/advantages.php',

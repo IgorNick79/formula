@@ -880,6 +880,10 @@ $(function () {
                         return;
                     $('[data-addons] .buy-set.to-cart[data-item="' + removedProductId + '"]')
                         .removeClass('clicked').show().next('.buy-set.in-cart').hide();
+                    var productActions = $('[data-product-scroll] .buy .counter_wrapp');
+                    productActions.find('.in-cart[data-item="' + removedProductId + '"]').hide();
+                    productActions.find('.to-cart[data-item="' + removedProductId + '"]')
+                        .removeClass('clicked').show().closest('.button_block').removeClass('wide');
                 });
             }
             function finishAfterPanel() {

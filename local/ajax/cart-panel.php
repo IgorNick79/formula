@@ -28,10 +28,17 @@ foreach ($basket as $item) {
 $productIds = array_values(array_unique($productIds));
 
 $products = [];
+$offerParents = [];
 if ($productIds) {
+    foreach (\CCatalogSKU::getProductList($productIds) ?: [] as $offerId => $parent) {
+        if ((int)$parent['IBLOCK_ID'] === 18) {
+            $offerParents[(int)$offerId] = (int)$parent['ID'];
+        }
+    }
+
     $rs = \CIBlockElement::GetList(
         [],
-        ['ID' => $productIds, 'IBLOCK_ID' => 18],
+        ['ID' => array_values(array_unique(array_merge($productIds, array_values($offerParents)))), 'IBLOCK_ID' => 18],
         false,
         false,
         ['*']
@@ -49,9 +56,11 @@ $discountSum  = 0.0;
 
 foreach ($basket as $item) {
     $productId = (int)$item->getProductId();
-    if (!isset($products[$productId])) continue;
+    $displayId = $offerParents[$productId] ?? $productId;
+    if (!isset($products[$displayId])) continue;
 
-    $p     = $products[$productId];
+    $p     = $products[$displayId];
+    $name  = $displayId !== $productId ? trim((string)$item->getField('NAME')) : '';
     $imgId = $p['DETAIL_PICTURE'] ?: $p['PREVIEW_PICTURE'];
     $img   = $imgId ? \CFile::GetPath($imgId) : SITE_TEMPLATE_PATH . '/images/no_photo_medium.png';
 
@@ -72,7 +81,7 @@ foreach ($basket as $item) {
     $cartItems[] = [
         'ID'              => (int)$item->getId(),
         'PRODUCT_ID'      => $productId,
-        'NAME'            => $p['NAME'],
+        'NAME'            => $name !== '' ? htmlspecialcharsbx($name) : $p['NAME'],
         'URL'             => $p['DETAIL_PAGE_URL'] ?: '#',
         'IMG'             => $img,
         'SECTION'         => $section,
