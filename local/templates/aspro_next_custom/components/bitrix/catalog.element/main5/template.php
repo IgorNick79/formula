@@ -351,8 +351,8 @@ if (empty($arResult['CAN_BUY'])) {
 				        if ($basketHtml) {
 				            // Убираем визуальные классы Аспро, оставляем служебные (to-cart, in-cart, animate-load)
 				            $basketHtml = str_replace(
-				                ['btn btn-default', 'btn-lg', 'w_icons', 'transition_bg'],
-				                ['button l beige', '', '', ''],
+				                ['btn btn-default', 'btn-lg', 'w_icons', 'transition_bg', 'class="more_text"'],
+				                ['button l beige', '', '', '', 'class="more_text body m center"'],
 				                $basketHtml
 				            );
 				        }
