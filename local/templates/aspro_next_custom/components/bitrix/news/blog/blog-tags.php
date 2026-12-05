@@ -27,6 +27,12 @@ function formulaBlogTagUrl(string $base, string $key = ''): string
     return $base . ($key === '' ? '' : '?' . http_build_query(['tag' => $key], '', '&', PHP_QUERY_RFC3986));
 }
 
+function formulaBlogTagHeading(array $tagIndex, string $selectedTag, string $defaultHeading): string
+{
+    if ($selectedTag === '') return $defaultHeading;
+    return isset($tagIndex[$selectedTag]) ? 'Тег «' . $tagIndex[$selectedTag]['label'] . '»' : 'Тег не найден';
+}
+
 function formulaBlogPublicationFilter(int $iblockId): array
 {
     return ['IBLOCK_ID' => $iblockId, 'ACTIVE' => 'Y', 'ACTIVE_DATE' => 'Y',

@@ -11,7 +11,7 @@ $publication = formulaBlogPublicationFilter($IBLOCK_ID);
 $tagIndex = formulaBlogTagIndex($publication);
 $selectedTag = formulaBlogSelectedTag();
 $tagBaseUrl = ($arResult['FOLDER'] ?: SITE_DIR . 'blog/') . ($arResult['URL_TEMPLATES']['news'] ?? '');
-$pageHeading = $selectedTag === '' ? 'Журнал' : ($tagIndex[$selectedTag]['label'] ?? 'Тег не найден');
+$pageHeading = formulaBlogTagHeading($tagIndex, $selectedTag, 'Журнал');
 
 /* ─── 1. Категории ─── */
 $arSections  = [];

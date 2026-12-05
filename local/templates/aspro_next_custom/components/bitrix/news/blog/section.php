@@ -60,7 +60,7 @@ $listFilter = formulaBlogPublicationFilter($IBLOCK_ID) + ['SECTION_ID' => (int)$
 $tagIndex = formulaBlogTagIndex($listFilter);
 $selectedTag = formulaBlogSelectedTag();
 $tagBaseUrl = $currentSection['SECTION_PAGE_URL'];
-$pageHeading = $selectedTag === '' ? $currentSection['NAME'] : ($tagIndex[$selectedTag]['label'] ?? 'Тег не найден');
+$pageHeading = formulaBlogTagHeading($tagIndex, $selectedTag, $currentSection['NAME']);
 if ($selectedTag !== '') $listFilter['ID'] = $tagIndex[$selectedTag]['ids'] ?? [0];
 
 $rsList = CIBlockElement::GetList(
