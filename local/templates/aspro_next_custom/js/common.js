@@ -437,6 +437,8 @@ $(document).ready( function() {
       var $input = $(this);
       var $field = $input.closest('.inputbox');
 
+      if ($field.hasClass('floating-label-field')) return;
+
       // создаём label, если его ещё нет
       if (!$field.find('.form-label').length) {
         let text = $input.attr('placeholder') || '';

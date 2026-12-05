@@ -7,6 +7,7 @@ if ($kind === 'resume') {
 }
 $callback = $kind === 'callback';
 $about = $kind === 'about';
+$contacts = $kind === 'contacts';
 $messageSid = $kind === 'services' ? 'QUESTION' : 'POST';
 $fields = [
     'CLIENT_NAME' => [$callback ? 'Имя' : 'Ваше имя', 'text', 'name'],
@@ -39,7 +40,7 @@ $fields = [
                 $required = $question['REQUIRED'] === 'Y' ? 'required' : '';
                 ?>
                 <?php if ($sid === $messageSid): ?></div><div class="flex-column"><div class="heading m">сообщение</div><?php endif; ?>
-                <div class="inputbox">
+                <div class="inputbox<?= $contacts ? ' floating-label-field' : '' ?>">
                     <?php if ($about && $sid === 'POST'): ?>
                         <textarea name="<?= htmlspecialcharsbx($name) ?>" rows="1" class="input body m"
                                   placeholder="<?= htmlspecialcharsbx($label) ?>" aria-label="<?= htmlspecialcharsbx($label) ?>" <?= $required ?>><?= $value ?></textarea>
@@ -47,6 +48,9 @@ $fields = [
                         <input type="<?= $type ?>" name="<?= htmlspecialcharsbx($name) ?>" value="<?= $value ?>"
                         class="input body m" placeholder="<?= htmlspecialcharsbx($label) ?>"
                         aria-label="<?= htmlspecialcharsbx($label) ?>" autocomplete="<?= $autocomplete ?>" <?= $required ?>>
+                    <?php endif; ?>
+                    <?php if ($contacts): ?>
+                        <span class="form-label" aria-hidden="true"><?= htmlspecialcharsbx($label) ?></span>
                     <?php endif; ?>
                 </div>
                 <?php if ($about && $sid === 'PHONE'): ?>
@@ -73,12 +77,12 @@ $fields = [
             </label>
             <button type="submit" class="button l long beige">Отправить заявку</button>
         <?php else: ?>
-            <button type="submit" class="button l long beige">Отправить сообщение</button>
             <label class="checkbox">
                 <input type="checkbox" name="agree" value="Y" required>
                 <span class="box top"></span>
                 <p class="body xs">Нажимая кнопку «Отправить сообщение», я подтверждаю ознакомление и согласие с <a href="/oferta/" class="und">Условиями оферты</a> и <a href="/politika_konfidencialnosti/" class="und">Политикой конфиденциальности</a>, а также даю <a href="/soglasie/" class="und">согласие на обработку персональных данных</a>.</p>
             </label>
+            <button type="submit" class="button l long beige">Отправить сообщение</button>
         <?php endif; ?>
         <?php if (!empty($arResult['FORM_ERRORS'])): ?>
             <p data-feedback-status role="alert"><?= htmlspecialcharsbx(implode(' ', array_map('strip_tags', (array)$arResult['FORM_ERRORS']))) ?></p>

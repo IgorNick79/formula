@@ -17,3 +17,20 @@ body:has(#feedback-dialog[open]) { overflow: hidden; }
 #feedback-dialog .form .input { width: 100%; }
 #feedback-dialog .buttons { gap: 12px; flex-wrap: wrap; }
 [data-feedback-status]:not([hidden]) { margin-block: 12px; overflow-wrap: anywhere; }
+
+.form .floating-label-field > .form-label {
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+.form .floating-label-field > .input:is(:focus, :not(:placeholder-shown)) + .form-label {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .form .floating-label-field > .form-label {
+        transition: none;
+    }
+}

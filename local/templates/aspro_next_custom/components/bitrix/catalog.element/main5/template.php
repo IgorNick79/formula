@@ -9,6 +9,7 @@ if ($isGiftCertificate) {
     $giftDirectory = $_SERVER['DOCUMENT_ROOT'] . SITE_TEMPLATE_PATH . '/include/product/gift-card/';
     require $giftDirectory . 'content.php';
     $this->addExternalCss(SITE_TEMPLATE_PATH . '/include/product/gift-card/style.css');
+    $this->addExternalJs(SITE_TEMPLATE_PATH . '/include/product/gift-card/accordion.js');
 }
 
 /* ─────────────────────────────────────────────────────

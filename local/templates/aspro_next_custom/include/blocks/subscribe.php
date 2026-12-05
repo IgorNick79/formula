@@ -5,7 +5,10 @@
                 <?= bitrix_sessid_post() ?>
                 <div class="flex mb-column">
                 	<label class="hidden" for="email">Email для подписки</label>
-                    <div class="inputbox"><input type="email" id="email" name="EMAIL" class="input body m" placeholder="Ваш email" autocomplete="email" maxlength="255" required></div>
+                    <div class="inputbox floating-label-field">
+                        <input type="email" id="email" name="EMAIL" class="input body m" placeholder="Ваш email" autocomplete="email" maxlength="255" required>
+                        <span class="form-label" aria-hidden="true">Ваш email</span>
+                    </div>
                     <button type="submit" class="button beige">Подписаться</button>
                 </div>
                 <label class="checkbox">

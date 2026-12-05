@@ -38,6 +38,13 @@
                             include $contentFile;
                             $html = ob_get_clean();
 
+                            if ($HELP_CODE === 'loyality') {
+                                $html = strtr($html, [
+                                    'src="images/7.webp"' => 'src="' . SITE_TEMPLATE_PATH . '/images/7.webp"',
+                                    'src="images/2.webp"' => 'src="' . SITE_TEMPLATE_PATH . '/images/2.webp"',
+                                ]);
+                            }
+
                             $html = addHeadingClasses($html, 'h2', 'heading l');
                             $html = addHeadingClasses($html, 'h3', 'heading m');
                             echo $html;
