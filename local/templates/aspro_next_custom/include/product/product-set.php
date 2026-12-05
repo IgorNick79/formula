@@ -218,10 +218,10 @@ $firstKey = array_key_first($active);
 
             <div class="arrows desktop-only flex center">
                 <button type="button" class="arr flex center prev" aria-label="Предыдущий слайд">
-                    <svg class="icon s" aria-hidden="true"><use href="#icon-arr"></use></svg>
+                    <svg class="icon s" aria-hidden="true"><use href="#icon-arrs"></use></svg>
                 </button>
                 <button type="button" class="arr flex center next" aria-label="Следующий слайд">
-                    <svg class="icon s" aria-hidden="true"><use href="#icon-arr"></use></svg>
+                    <svg class="icon s" aria-hidden="true"><use href="#icon-arrs"></use></svg>
                 </button>
             </div>
         </div>

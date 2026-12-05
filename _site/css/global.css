@@ -1272,6 +1272,10 @@ body.menu-opened {
 			right: 0;
 			top: -40px;
 			gap: 8px;
+			.arr {
+				width: 16px;
+				height: 16px;
+			}
 		}
 	}
 	.items.slick-initialized {
