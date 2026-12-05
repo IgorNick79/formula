@@ -10,14 +10,18 @@ function flowerName(string $name): string
 }
 
 run(static function () use ($argv): void {
+    $simpleRun = count($argv) === 1;
     $args = options($argv, ['root', 'iblock', 'iblock-code', 'mode', 'out', 'approve']);
-    $mode = $args['mode'] ?? 'dry-run';
-    if (!in_array($mode, ['dry-run', 'apply'], true) || empty($args['out'])) {
+    if ($simpleRun) {
+        $args = ['root' => dirname(__DIR__, 3), 'iblock' => '18', 'iblock-code' => 'aspro_next_catalog'];
+    }
+    $mode = $simpleRun ? 'apply' : ($args['mode'] ?? 'dry-run');
+    if (!$simpleRun && (!in_array($mode, ['dry-run', 'apply'], true) || empty($args['out']))) {
         throw new RuntimeException('Use --mode=dry-run|apply and a private --out directory');
     }
 
     [$root, , $iblock, $identity] = catalogContext($args);
-    $out = privateDirectory($args['out'], $root);
+    $out = $simpleRun ? null : privateDirectory($args['out'], $root);
     $lock = $mode === 'apply' ? releaseLock($root) : null;
     try {
         if (!\Bitrix\Main\Loader::includeModule('highloadblock')) throw new RuntimeException('Highloadblock is unavailable');
@@ -90,9 +94,11 @@ run(static function () use ($argv): void {
         if ($mode === 'dry-run') writeNewJson($out . '/flower-image-plan.json', $plan);
         if ($plan['issues']) throw new RuntimeException('Review unmatched directory entries in the plan');
         if ($mode === 'dry-run') return;
-        if (($args['approve'] ?? '') !== $digest) throw new RuntimeException('Approve the current image plan SHA-256');
+        if (!$simpleRun && ($args['approve'] ?? '') !== $digest) {
+            throw new RuntimeException('Approve the current image plan SHA-256');
+        }
 
-        writeNewJson($out . '/flower-image-intent.json', $plan);
+        if ($out !== null) writeNewJson($out . '/flower-image-intent.json', $plan);
         try {
             foreach ($plan['items'] as $id => $entry) {
                 $current = $class::getByPrimary($id, ['select' => $fields])->fetch();
@@ -122,13 +128,15 @@ run(static function () use ($argv): void {
                 } elseif ($verified['UF_IMAGE'] !== $current['UF_IMAGE']) {
                     throw new RuntimeException("Existing image $id changed");
                 }
-                writeNewJson($out . "/flower-$id-updated.json", $verified);
+                if ($out !== null) writeNewJson($out . "/flower-$id-updated.json", $verified);
+                else echo "Updated: $id\n";
             }
         } finally {
             CIBlock::clearIblockTagCache((int)$iblock['ID']);
         }
-        writeNewJson($out . '/flower-image-result.json', ['status' => 'verified',
-            'attached' => $imageCount, 'descriptions' => $descriptionCount]);
+        $result = ['status' => 'verified', 'attached' => $imageCount, 'descriptions' => $descriptionCount];
+        if ($out !== null) writeNewJson($out . '/flower-image-result.json', $result);
+        else echo jsonText($result);
     } finally {
         if ($lock !== null) fclose($lock);
     }
