@@ -150,15 +150,6 @@ if (($arParams['FORMULA_ALL_CATALOG'] ?? '') !== 'Y' && !$totalItems) {
 }
 
 $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0;
-
-$hitItems = [];
-if ($hitItem && !empty($hitItem['VALUES'])) {
-	foreach($hitItem['VALUES'] as $val => $ar) {
-		if ((int)$val === 163) continue;
-		if (empty($ar['VALUE'])) continue;
-		$hitItems[$val] = $ar;
-	}
-}
 ?>
 
 <form name="<?=$arResult["FILTER_NAME"]?>_form"
@@ -309,9 +300,12 @@ if ($hitItem && !empty($hitItem['VALUES'])) {
 
     <?/* ───── 4. HIT-теги ───── */?>
     <div class="block-tags flex space-between">
-	    <?if (!empty($hitItems)):?>
+	    <?if ($hitItem && !empty($hitItem['VALUES'])):?>
         <ul class="tags ui l">
-            <?foreach($hitItems as $val => $ar):?>
+            <?foreach($hitItem['VALUES'] as $val => $ar):
+                if ((int)$val === 163) continue; /* Витрина — исключаем */
+                if (empty($ar['VALUE'])) continue;
+            ?>
                 <li class="tag <?=($ar['CHECKED'] ? 'active' : '')?>"
                     data-filter-tag
                     data-control-id="<?=htmlspecialcharsbx($ar['CONTROL_ID'])?>"

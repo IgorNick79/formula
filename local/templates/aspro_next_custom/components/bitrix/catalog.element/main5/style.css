@@ -45,12 +45,20 @@
         height: calc(100vw * 4 / 3);
     }
 
+    .section-product[data-product-scroll] .product-images .product-image > .im {
+        overflow: hidden;
+    }
+
     .section-product[data-product-scroll] :is(.mb-navigation, .product-block) {
         position: relative;
         z-index: 1;
         margin-inline: calc(-1 * var(--edge));
         padding-inline: var(--edge);
         background: #fff;
+    }
+
+    .section-product[data-product-scroll] .product-block {
+        top: auto;
     }
 
     .product-gallery-favorite {
@@ -212,7 +220,7 @@
 }
 
 @media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
-    [data-product-scroll] .product-images .item img {
+    [data-product-scroll] .product-images .product-image > .im > img {
         transform: scale(var(--product-photo-scale, 1));
         transform-origin: center;
         transition: none;

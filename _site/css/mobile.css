@@ -260,6 +260,9 @@ body.has-hero, body {
 		.tags {
 			gap: 8px;
 		}
+		&:not(:has(ul li)) {
+		    display: none;
+		}
 	}
 
 	&.mb-grid .slider {
@@ -300,11 +303,10 @@ body.has-hero, body {
 }
 .catalog {
 	--catalog-row-gap: 32px;
-	&.grid.per3 {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+	&.grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 	}
 	&.grid.per5 {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
 		.item:nth-child(5) {
 			display: none;
 		}
@@ -707,6 +709,7 @@ body.has-hero, body {
 	.product-block {
 		grid-column: none;
 		position: static;
+		padding-top: 24px;
 
 		.product-info {
 			flex-wrap: wrap;
