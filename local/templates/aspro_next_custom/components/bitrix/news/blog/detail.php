@@ -2,6 +2,7 @@
 <?$this->setFrameMode(true);?>
 <?
 \Bitrix\Main\Loader::includeModule('iblock');
+require_once __DIR__ . '/blog-tags.php';
 
 $IBLOCK_ID   = (int)$arParams['IBLOCK_ID'];
 $elementCode = (string)($arResult['VARIABLES']['ELEMENT_CODE'] ?? '');
@@ -14,7 +15,7 @@ if ($elementCode === '') {
 /* ─── Элемент ─── */
 $rsEl = CIBlockElement::GetList(
     [],
-    ['IBLOCK_ID' => $IBLOCK_ID, 'ACTIVE' => 'Y', 'ACTIVE_DATE' => 'Y', '=CODE' => $elementCode],
+    formulaBlogPublicationFilter($IBLOCK_ID) + ['=CODE' => $elementCode],
     false,
     false,
     ['ID', 'CODE', 'NAME', 'PREVIEW_TEXT', 'DETAIL_TEXT', 'PREVIEW_PICTURE', 'DETAIL_PICTURE',
@@ -102,13 +103,7 @@ if ($content !== '') {
 }
 
 /* ─── Теги ─── */
-$tags = [];
-if (!empty($el['TAGS'])) {
-    foreach (explode(',', $el['TAGS']) as $t) {
-        $t = trim($t);
-        if ($t !== '') $tags[] = $t;
-    }
-}
+$tags = formulaBlogParseTags((string)($el['~TAGS'] ?? $el['TAGS']));
 
 /* ─── Related: 2 статьи по дате рядом ─── */
 $related = [];
@@ -342,11 +337,11 @@ if ($productsPropCode !== '') {
                     </div>
                     <?endif?>
                     <?if($tags):?>
-                        <div class="item-tags">
-                            <ul class="tags ui l">
-                                <?foreach($tags as $tag):?>
+                        <div class="item-tags blog-tags--detail">
+                            <ul class="tags blog-tags ui l">
+                                <?foreach($tags as $key => $tag):?>
                                     <li>
-                                        <a href="<?=SITE_DIR?>search/?q=<?=urlencode($tag)?>"><?=htmlspecialcharsbx($tag)?></a>
+                                        <a class="blog-tag" href="<?=htmlspecialcharsbx(formulaBlogTagUrl($backUrl, (string)$key))?>"><?=htmlspecialcharsbx($tag)?></a>
                                     </li>
                                 <?endforeach?>
                             </ul>
@@ -402,7 +397,7 @@ if ($productsPropCode !== '') {
                 ?>
                     <div class="item">
                         <?if($rImg):?>
-                            <div class="im ar cover">
+                            <div class="im ar round-clip cover">
                                 <a href="<?=htmlspecialcharsbx($rUrl)?>">
                                     <img src="<?=htmlspecialcharsbx($rImg)?>" alt="<?=htmlspecialcharsbx($item['NAME'])?>">
                                 </a>

@@ -982,18 +982,41 @@ $(function () {
         var $btn = $(this);
         var url  = $btn.attr('data-next-url');
         if (!url) return;
+        var $blog = $btn.closest('.section-blog-list .column-last');
 
         BUSY = true;
         $btn.prop('disabled', true).addClass('loading');
 
-        var ajaxUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + 'ajax_get=Y';
-
-        $.ajax({
-            url: ajaxUrl,
-            type: 'GET',
-            dataType: 'html',
-            cache: false
-        }).done(function (html) {
+        var request;
+        if ($blog.length) {
+            // Fetch the same HTML as a direct visit, without jQuery's AJAX header.
+            request = $.Deferred();
+            fetch(url).then(function (response) {
+                if (!response.ok) throw new Error('Could not load the next blog page');
+                return response.text();
+            }).then(request.resolve, request.reject);
+        } else {
+            request = $.ajax({
+                url: url + (url.indexOf('?') === -1 ? '?' : '&') + 'ajax_get=Y',
+                type: 'GET',
+                dataType: 'html',
+                cache: false
+            });
+        }
+        request.done(function (html) {
+            if ($blog.length) {
+                var responseDocument = new DOMParser().parseFromString(html, 'text/html');
+                var $responseBlog = $(responseDocument.querySelector('.section-blog-list .column-last'));
+                var $posts = $responseBlog.children('.blog.items').children('.item');
+                var $pager = $responseBlog.children('.pagination');
+                if (!$posts.length || !$pager.length) {
+                    window.location.href = url;
+                    return;
+                }
+                $blog.children('.blog.items').append($posts);
+                $blog.children('.pagination').replaceWith($pager);
+                return;
+            }
             var $tmp  = $('<div>').html(html);
             var $grid = $('#catalog-products .catalog.grid.items').first();
 

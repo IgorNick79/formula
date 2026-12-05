@@ -2,6 +2,7 @@
 <?$this->setFrameMode(true);?>
 <?
 \Bitrix\Main\Loader::includeModule('iblock');
+require_once __DIR__ . '/blog-tags.php';
 
 $IBLOCK_ID = (int)$arParams['IBLOCK_ID'];
 $perPage   = (int)($arParams['NEWS_COUNT'] ?: 6);
@@ -55,12 +56,11 @@ while ($s = $rsSec->GetNext()) {
 }
 
 /* ─── 3. Список статей текущей категории ─── */
-$listFilter = [
-    'IBLOCK_ID'   => $IBLOCK_ID,
-    'ACTIVE'      => 'Y',
-    'ACTIVE_DATE' => 'Y',
-    'SECTION_ID'  => $currentSection['ID'],
-];
+$listFilter = formulaBlogPublicationFilter($IBLOCK_ID) + ['SECTION_ID' => (int)$currentSection['ID']];
+$tagIndex = formulaBlogTagIndex($listFilter);
+$selectedTag = formulaBlogSelectedTag();
+$tagBaseUrl = $currentSection['SECTION_PAGE_URL'];
+if ($selectedTag !== '') $listFilter['ID'] = $tagIndex[$selectedTag]['ids'] ?? [0];
 
 $rsList = CIBlockElement::GetList(
     ['DATE_ACTIVE_FROM' => 'DESC', 'ID' => 'DESC'],
@@ -70,14 +70,14 @@ $rsList = CIBlockElement::GetList(
     ['ID', 'CODE', 'NAME', 'PREVIEW_TEXT', 'PREVIEW_PICTURE', 'DETAIL_PICTURE',
      'DATE_ACTIVE_FROM', 'DATE_CREATE', 'IBLOCK_SECTION_ID']
 );
-$rsList->NavStart($perPage);
+$rsList->NavStart($perPage, false);
 
 $items = [];
 while ($ob = $rsList->GetNextElement()) {
     $items[] = $ob->GetFields();
 }
 
-$navString = $rsList->GetPageNavString('', 'main', false);
+$navString = $rsList->GetPageNavString('', 'custom', false);
 
 /* ─── 4. Популярные (по всему блогу) ─── */
 $popular = [];
@@ -167,6 +167,7 @@ $getUrl = static function (array $item) use ($arResult, $sectionsMap): string {
 <section class="section-blog-list">
     <div class="container grid-gap">
         <div class="column-last">
+            <?php require __DIR__ . '/tag-navigation.php'; ?>
             <?if($items):?>
                 <div class="title heading l">Свежие публикации</div>
                 <div class="blog items grid per2">
@@ -201,17 +202,13 @@ $getUrl = static function (array $item) use ($arResult, $sectionsMap): string {
                     <?endforeach?>
                 </div>
 
-                <?if($navString):?>
-                    <div class="pagination">
-                        <?=$navString?>
-                    </div>
-                <?endif?>
+                <?=$navString?>
             <?else:?>
-                <div class="alert alert-warning">В этой категории пока нет статей</div>
+                <div class="alert alert-warning"> <?=$selectedTag !== '' ? 'По этому тегу нет статей' : 'В этой категории пока нет статей'?></div>
             <?endif?>
         </div>
 
-        <?if($popular):?>
+        <?if($popular && $selectedTag === ''):?>
             <div class="column-popular">
                 <div class="title heading l">Популярные публикации</div>
                 <ul>

@@ -2,9 +2,15 @@
 <?$this->setFrameMode(true);?>
 <?
 \Bitrix\Main\Loader::includeModule('iblock');
+require_once __DIR__ . '/blog-tags.php';
 
 $IBLOCK_ID = (int)$arParams['IBLOCK_ID'];
 $perPage   = (int)($arParams['NEWS_COUNT'] ?: 6);
+
+$publication = formulaBlogPublicationFilter($IBLOCK_ID);
+$tagIndex = formulaBlogTagIndex($publication);
+$selectedTag = formulaBlogSelectedTag();
+$tagBaseUrl = ($arResult['FOLDER'] ?: SITE_DIR . 'blog/') . ($arResult['URL_TEMPLATES']['news'] ?? '');
 
 /* ─── 1. Категории ─── */
 $arSections  = [];
@@ -23,40 +29,38 @@ while ($s = $rsSec->GetNext()) {
 /* ─── 2. Featured ─── */
 $featured = null;
 
-$rsF = CIBlockElement::GetList(
-    ['SORT' => 'ASC'],
-    [
-        'IBLOCK_ID'               => $IBLOCK_ID,
-        'ACTIVE'                  => 'Y',
-        'ACTIVE_DATE'             => 'Y',
-        'PROPERTY_POSITION_BLOCK' => 'top',
-    ],
-    false,
-    ['nTopCount' => 1],
-    ['ID', 'CODE', 'NAME', 'PREVIEW_TEXT', 'PREVIEW_PICTURE', 'DETAIL_PICTURE',
-     'DATE_ACTIVE_FROM', 'DATE_CREATE', 'IBLOCK_SECTION_ID']
-);
-if ($ob = $rsF->GetNextElement()) {
-    $featured = $ob->GetFields();
-}
-
-/* Fallback: если явно не помечено — берём самый свежий */
-if (!$featured) {
-    $rsF2 = CIBlockElement::GetList(
+if ($selectedTag === '') {
+    $rsF = CIBlockElement::GetList(
         ['SORT' => 'ASC'],
-        ['IBLOCK_ID' => $IBLOCK_ID, 'ACTIVE' => 'Y', 'ACTIVE_DATE' => 'Y'],
+        $publication + ['PROPERTY_POSITION_BLOCK' => 'top'],
         false,
         ['nTopCount' => 1],
         ['ID', 'CODE', 'NAME', 'PREVIEW_TEXT', 'PREVIEW_PICTURE', 'DETAIL_PICTURE',
          'DATE_ACTIVE_FROM', 'DATE_CREATE', 'IBLOCK_SECTION_ID']
     );
-    if ($ob = $rsF2->GetNextElement()) {
+    if ($ob = $rsF->GetNextElement()) {
         $featured = $ob->GetFields();
+    }
+
+    /* Fallback: если явно не помечено — берём самый свежий */
+    if (!$featured) {
+        $rsF2 = CIBlockElement::GetList(
+            ['SORT' => 'ASC'],
+            $publication,
+            false,
+            ['nTopCount' => 1],
+            ['ID', 'CODE', 'NAME', 'PREVIEW_TEXT', 'PREVIEW_PICTURE', 'DETAIL_PICTURE',
+             'DATE_ACTIVE_FROM', 'DATE_CREATE', 'IBLOCK_SECTION_ID']
+        );
+        if ($ob = $rsF2->GetNextElement()) {
+            $featured = $ob->GetFields();
+        }
     }
 }
 
 /* ─── 3. Основной список (без featured) ─── */
-$filter = ['IBLOCK_ID' => $IBLOCK_ID, 'ACTIVE' => 'Y', 'ACTIVE_DATE' => 'Y'];
+$filter = $publication;
+if ($selectedTag !== '') $filter['ID'] = $tagIndex[$selectedTag]['ids'] ?? [0];
 if ($featured) {
     $filter['!ID'] = [(int)$featured['ID']];
 }
@@ -69,14 +73,14 @@ $rsList = CIBlockElement::GetList(
     ['ID', 'CODE', 'NAME', 'PREVIEW_TEXT', 'PREVIEW_PICTURE', 'DETAIL_PICTURE',
      'DATE_ACTIVE_FROM', 'DATE_CREATE', 'IBLOCK_SECTION_ID']
 );
-$rsList->NavStart($perPage);
+$rsList->NavStart($perPage, false);
 
 $items = [];
 while ($ob = $rsList->GetNextElement()) {
     $items[] = $ob->GetFields();
 }
 
-$navString = $rsList->GetPageNavString('', 'main', false);
+$navString = $rsList->GetPageNavString('', 'custom', false);
 
 /* ─── 4. Популярные ─── */
 $popularFilter = ['IBLOCK_ID' => $IBLOCK_ID, 'ACTIVE' => 'Y', 'ACTIVE_DATE' => 'Y'];
@@ -152,7 +156,7 @@ $getUrl = static function (array $item) use ($arResult, $sectionsMap): string {
     );?>
 </div>
 
-<?if($featured || $items):?>
+<?if($featured || $items || $selectedTag !== ''):?>
 
     <?// ─── Категории под H1 ───?>
     <?if($arSections):?>
@@ -212,6 +216,7 @@ $getUrl = static function (array $item) use ($arResult, $sectionsMap): string {
     <section class="section-blog-list">
         <div class="container grid-gap">
             <div class="column-last">
+                <?php require __DIR__ . '/tag-navigation.php'; ?>
                 <?if($items):?>
                     <div class="title heading l">Свежие публикации</div>
                     <div class="blog items grid per2">
@@ -246,17 +251,13 @@ $getUrl = static function (array $item) use ($arResult, $sectionsMap): string {
                         <?endforeach?>
                     </div>
 
-                    <?if($navString):?>
-                        <div class="pagination">
-                            <?=$navString?>
-                        </div>
-                    <?endif?>
+                    <?=$navString?>
                 <?else:?>
-                    <div class="alert alert-warning">Статей пока нет</div>
+                    <div class="alert alert-warning"> <?=$selectedTag !== '' ? 'По этому тегу нет статей' : 'Статей пока нет'?></div>
                 <?endif?>
             </div>
 
-            <?if($popular):?>
+            <?if($popular && $selectedTag === ''):?>
                 <div class="column-popular">
                     <div class="block-sticky">
                         <div class="title heading l">Популярные публикации</div>

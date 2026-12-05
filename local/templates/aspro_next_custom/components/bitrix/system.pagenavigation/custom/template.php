@@ -22,7 +22,7 @@ if ($query !== '') {
         $params['_'],
         $params['bxajaxid']
     );
-    $query = $params ? http_build_query($params) . '&' : '';
+    $query = $params ? http_build_query($params) : '';
 }
 
 $urlTpl = $arResult['sUrlPath'] . '?' . $query . ($query !== '' ? '&' : '') . 'PAGEN_' . $navNum . '=#PAGE#';
