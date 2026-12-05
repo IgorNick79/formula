@@ -38,9 +38,10 @@ $assets = $templateFolder . '/assets';
                     <a class="link-slide underline" href="<?= SITE_DIR ?>catalog/all/"><span>посмотреть все букеты</span></a>
                 </section>
                 <nav class="search-links search-categories links-slides underline" aria-label="Поиск по категориям">
-                    <?php foreach (['Авторский букет', 'Роза', 'Пион', 'Подарочная карта'] as $term): ?>
+                    <?php foreach (['Авторский букет', 'Роза', 'Пион'] as $term): ?>
                         <a href="<?= $arResult['FORM_ACTION'] ?>?q=<?= rawurlencode($term) ?>" data-search-term><span><?= htmlspecialcharsbx($term) ?></span></a>
                     <?php endforeach ?>
+                    <a href="<?= SITE_DIR ?>gift-card/"><span>Подарочная карта</span></a>
                 </nav>
             </div>
             <section data-search-results hidden>

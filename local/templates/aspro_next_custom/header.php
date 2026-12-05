@@ -319,7 +319,7 @@ $mmFinderData = getFinderFilterData([
                 <div class="item">
                     <div class="ui l beige">Аксессуары и подарки</div>
                     <ul class="flex-column heading l">
-                        <li><a href="#"><span>Подарочная карта</span></a></li>
+                        <li><a href="<?=SITE_DIR?>gift-card/"><span>Подарочная карта</span></a></li>
                         <li><a href="/catalog/vozdushnye_shary/"><span>Воздушные шары</span></a></li>
                         <li><a href="/catalog/vazy/"><span>Вазы</span></a></li>
                     </ul>

@@ -2,10 +2,24 @@
 $slider  = $arParams['SLIDER'] ?? false;
 $class = '';
 if ($slider) $class = ' slider dots edges desktop-deny';
+$cards = $arParams['CARDS'] ?? null;
 ?>
 	<section class="section-advantages">
 		<div class="container<?=$class?>">
 			<div class="items grid per4 mb-column">
+                <?if ($cards):?>
+                    <?foreach ($cards as $card):?>
+                        <div class="item round-clip">
+                            <div class="image">
+                                <div class="im ar round-clip cover"><img src="<?=htmlspecialcharsbx($card['image'])?>" alt="" loading="lazy"></div>
+                            </div>
+                            <div class="text">
+                                <div class="display s beige"><?=nl2br(htmlspecialcharsbx($card['title']))?></div>
+                                <div class="label"><?=htmlspecialcharsbx($card['description'])?></div>
+                            </div>
+                        </div>
+                    <?endforeach;?>
+                <?else:?>
 				<div class="item round-clip">
 					<div class="image">
 						<div class="im ar round-clip cover"><img src="<?=SITE_TEMPLATE_PATH?>/images/advantages/adv_60-min.jpg" alt=""></div>
@@ -42,6 +56,7 @@ if ($slider) $class = ' slider dots edges desktop-deny';
 						<div class="label">ОТПРАВЛЯЕМ БУКЕТЫ В АКВАБОКСЕ И ФИРМЕННОЙ КОРОБКЕ. ЦВЕТЫ СОХРАНЯЮТ ПРИРОДНУЮ СВЕЖЕСТЬ И НАДЕЖНО ЗАЩИЩЕНЫ ОТ КАПРИЗОВ ПОГОДЫ</div>
 					</div>
 				</div>
+                <?endif;?>
 			</div>
 		</div>
 	</section>

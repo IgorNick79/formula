@@ -3,6 +3,14 @@
 $this->setFrameMode(true);
 $this->addExternalJs($templateFolder . '/mobile-scroll.js');
 
+$isGiftCertificate = (int)$arResult['IBLOCK_ID'] === \FormulaBuketa\GiftCertificate::CATALOG_ID
+    && $arResult['CODE'] === \FormulaBuketa\GiftCertificate::PRODUCT_CODE;
+if ($isGiftCertificate) {
+    $giftDirectory = $_SERVER['DOCUMENT_ROOT'] . SITE_TEMPLATE_PATH . '/include/product/gift-card/';
+    require $giftDirectory . 'content.php';
+    $this->addExternalCss(SITE_TEMPLATE_PATH . '/include/product/gift-card/style.css');
+}
+
 /* ─────────────────────────────────────────────────────
    СЛУЖЕБНЫЕ ДАННЫЕ (нужны для корзины, избранного, JS)
    ───────────────────────────────────────────────────── */
@@ -101,6 +109,9 @@ if (empty($allPhotos) && !empty($arResult['DETAIL_PICTURE'])) {
     ]];
 }
 
+if ($isGiftCertificate && $allPhotos) {
+    $allPhotos = array_pad($allPhotos, 3, reset($allPhotos));
+}
 $wideFirstPhoto = $allPhotos && (count($allPhotos) + 1) % 2 !== 0;
 $firstPhotoKey = array_key_first($allPhotos);
 
@@ -164,7 +175,7 @@ $(document).ready(function(){
 /* ───── Хлебные крошки ───── */
 $breadcrumbs   = [];
 
-if ($sectionId) {
+if ($sectionId && !$isGiftCertificate) {
     $breadcrumbs[] = ['NAME' => 'Каталог цветов', 'URL' => SITE_DIR . 'catalog/all/'];
 
     $navChain = CIBlockSection::GetNavChain(
@@ -214,7 +225,7 @@ if (empty($arResult['CAN_BUY'])) {
     ['MODE' => 'php', 'NAME' => 'Хлебные крошки']
 );?>
 
-<section class="section-product" data-product-scroll>
+<section class="section-product<?=$isGiftCertificate ? ' section-gift-certificate' : ''?>" data-product-scroll>
     <div class="container grid-gap">
         <div class="product-images slider dots desktop-deny" data-mobile='{"slidesToShow":1,"infinite":false}'>
             <?if ($stickers || $saleSticker):?>
@@ -255,16 +266,25 @@ if (empty($arResult['CAN_BUY'])) {
                 <?endif;?>
 
                 <div class="product-image item">
+                    <?if ($isGiftCertificate):?>
+                        <?include $giftDirectory . 'guarantee.php';?>
+                    <?else:?>
                 	<div class="im cover">
                     	<img src="<?=$garantyImg?>" alt="Соберем бережно, доставим свежим">
                     </div>
+                    <?endif;?>
                 </div>
             </div>
 
         </div>
 
 		<div class="mb-navigation mobile-only">
-			<?if ($sectionName && $sectionUrl):?>
+			<?if ($isGiftCertificate):?>
+                <a href="<?=SITE_DIR?>catalog/all/" class="flex ui meta">
+                    <svg class="icon s" aria-hidden="true"><use href="#icon-arrs"></use></svg>
+                    <span>Каталог</span>
+                </a>
+			<?elseif ($sectionName && $sectionUrl):?>
 		        <a href="<?=htmlspecialcharsbx($sectionUrl)?>" class="flex ui meta">
 					<svg class="icon s"><use href="#icon-arrs"></use></svg>
 					<span><?=$sectionName?></span>
@@ -276,7 +296,9 @@ if (empty($arResult['CAN_BUY'])) {
             <h1 class="display page" data-product-title><?=htmlspecialcharsbx(typographQuotes($arResult['~NAME'] ?? $arResult['NAME']))?></h1>
             <div class="product-info flex">
 				<div class="flex-grow">
-					<?if ($sectionName && $sectionUrl):?>
+					<?if ($isGiftCertificate):?>
+                        <span class="label beige"><?=htmlspecialcharsbx($arResult['~PREVIEW_TEXT'] ?? $arResult['PREVIEW_TEXT'])?></span>
+					<?elseif ($sectionName && $sectionUrl):?>
 				        <a href="<?=htmlspecialcharsbx($sectionUrl)?>"
 				           class="label beige"><?=typographQuotes($sectionName)?></a>
 				    <?elseif ($sectionName):?>
@@ -365,6 +387,10 @@ if (empty($arResult['CAN_BUY'])) {
 				        $basketHtmls = $offerBasketHtml ?: [0 => $arAddToBasketData['HTML'] ?? ''];
 				        $basketClassFrom = ['btn btn-default', 'btn-lg', 'w_icons', 'transition_bg', 'class="more_text"'];
 				        $basketClassTo = ['button l beige', '', '', '', 'class="more_text body m center"'];
+				        if ($isGiftCertificate) {
+				            $basketClassFrom[] = '>В корзину<';
+				            $basketClassTo[] = '>Положить в корзину<';
+				        }
 				        ?>
 				        <?if ($offerBasketHtml):?>
 				            <div id="<?=$arItemIDs["ALL_ITEM_IDS"]['BASKET_ACTIONS']?>">
@@ -402,6 +428,11 @@ if (empty($arResult['CAN_BUY'])) {
 				</div>
             </div>
 
+            <?if ($isGiftCertificate):?>
+                <div class="product-item">
+                    <?$giftAccordion = $giftTabs; include $giftDirectory . 'accordion.php';?>
+                </div>
+            <?else:?>
             <?$APPLICATION->IncludeFile(
                 SITE_TEMPLATE_PATH . '/include/product/product-set.php',
                 ['RESULT' => $arResult],
@@ -417,6 +448,7 @@ if (empty($arResult['CAN_BUY'])) {
 					'PARAMS' => $arParams,
 			    ]
 			);?>
+            <?endif;?>
 
 			<?$APPLICATION->IncludeFile(
 			    SITE_TEMPLATE_PATH . '/include/product/feedback.php',
@@ -454,10 +486,13 @@ if ($buyBarPhoto === '') {
 
 <?$APPLICATION->IncludeFile(
     SITE_TEMPLATE_PATH . '/include/blocks/advantages.php',
-    ['SLIDER' => true],
+    ['SLIDER' => true, 'CARDS' => $giftAdvantages ?? null],
     ['MODE' => 'php', 'NAME' => 'Преимущества']
 );?>
 
+<?if ($isGiftCertificate):?>
+    <?include $giftDirectory . 'details.php';?>
+<?else:?>
 <?$APPLICATION->IncludeFile(
     SITE_TEMPLATE_PATH . '/include/product/product-description.php',
     ['RESULT' => $arResult],
@@ -476,6 +511,7 @@ if ($buyBarPhoto === '') {
     [],
     ['MODE' => 'php', 'NAME' => 'Специальные предложения']
 );?>
+<?endif;?>
 
 <?$APPLICATION->IncludeFile(
     SITE_TEMPLATE_PATH . '/include/product/product-associated.php',

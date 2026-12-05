@@ -6,8 +6,7 @@ $panels = [SITE_DIR . 'catalog/all/' => 'catalog', SITE_DIR . 'catalog/' => 'col
 <ul class="mobile-navigation-list heading l">
     <?php foreach ($arResult as $item):
         $url = $item['LINK'];
-        // These desktop menu destinations have no working page in the current release.
-        if (in_array($url, [SITE_DIR . 'gift-card/', SITE_DIR . 'corporative/'], true)) continue;
+        if ($url === SITE_DIR . 'corporative/') continue;
         if ($url === SITE_DIR . 'actions/') $url = SITE_DIR . 'sale/';
         $label = htmlspecialcharsbx($item['TEXT']);
         $panel = $panels[$url] ?? null;

@@ -18,6 +18,9 @@ elseif(strlen(trim($arResult["VARIABLES"]["SECTION_CODE"])) > 0){
 	$arSectionFilter = array('GLOBAL_ACTIVE' => 'Y', "=CODE" => $arResult["VARIABLES"]["SECTION_CODE"], "IBLOCK_ID" => $arParams["IBLOCK_ID"]);
 }
 if($arSectionFilter){
+	if ((int)$arParams['IBLOCK_ID'] === \FormulaBuketa\GiftCertificate::CATALOG_ID) {
+		$arSectionFilter['!CODE'] = \FormulaBuketa\GiftCertificate::SECTION_CODE;
+	}
 	$section = CNextCache::CIBlockSection_GetList(array('CACHE' => array("MULTI" =>"N", "TAG" => CNextCache::GetIBlockCacheTag($arParams["IBLOCK_ID"]))), CNext::makeSectionFilterInRegion($arSectionFilter), false, array("ID", "IBLOCK_ID", "NAME", "DESCRIPTION", "UF_SECTION_DESCR", "UF_OFFERS_TYPE", 'UF_FILTER_VIEW', $arParams["SECTION_DISPLAY_PROPERTY"], "IBLOCK_SECTION_ID", "DEPTH_LEVEL", "LEFT_MARGIN", "RIGHT_MARGIN"));
 }
 
@@ -374,6 +377,9 @@ if ($isAllSection) {
         'IBLOCK_ID' => $arParams['IBLOCK_ID'], 'GLOBAL_ACTIVE' => 'Y',
         'CHECK_PERMISSIONS' => 'Y',
     ];
+    if ((int)$arParams['IBLOCK_ID'] === \FormulaBuketa\GiftCertificate::CATALOG_ID) {
+        $publicSectionFilter['!CODE'] = \FormulaBuketa\GiftCertificate::SECTION_CODE;
+    }
     $publicSections = CIBlockSection::GetList(
         ['ID' => 'ASC'],
         CNext::makeSectionFilterInRegion($publicSectionFilter),

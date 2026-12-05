@@ -20,8 +20,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let lastProgress;
 
     function updateGallery() {
-        frame = 0;
-        if (!mobile.matches || reduceMotion.matches) return;
+        if (reduceMotion.matches) return;
         const progress = Math.max(0, Math.min(window.scrollY / 500, 1));
         if (progress === lastProgress) return;
         lastProgress = progress;
@@ -30,8 +29,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function onScroll() {
-        if (mobile.matches && !reduceMotion.matches && !frame)
-            frame = requestAnimationFrame(updateGallery);
+        if (!mobile.matches || frame) return;
+        frame = requestAnimationFrame(function () {
+            frame = 0;
+            if (!mobile.matches) return;
+            checkBarPosition();
+            updateGallery();
+        });
     }
 
     function setBarVisible(visible) {

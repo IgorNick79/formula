@@ -1,0 +1,126 @@
+.section-gift-certificate .product-block h1 {
+    padding-inline-end: clamp(0px, 5vw, 80px);
+}
+
+.section-gift-certificate .product-images .product-image {
+    overflow: hidden;
+}
+
+.gift-certificate-guarantee {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(16px, 2vw, 32px);
+    height: 100%;
+    padding: clamp(16px, 2.3vw, 44px);
+    border-radius: 2px;
+    background: #c2c2c2;
+    color: #fff;
+}
+
+.gift-certificate-guarantee__items {
+    display: grid;
+    gap: clamp(16px, 2vw, 32px);
+}
+
+.gift-certificate-guarantee__items .flex {
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.gift-certificate-guarantee__items p {
+    margin-top: 8px;
+}
+
+.gift-certificate-guarantee__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: clamp(44px, 4vw, 72px);
+    aspect-ratio: 1;
+    border: 1px solid currentColor;
+    overflow: hidden;
+}
+
+.gift-certificate-guarantee__icon img {
+    display: block;
+    max-width: 90%;
+    height: auto;
+}
+
+.gift-certificate-accordion details {
+    border-bottom: 1px solid var(--Warm);
+}
+
+.gift-certificate-accordion summary {
+    min-height: 46px;
+    align-items: center;
+    gap: 16px;
+    padding-block: 8px;
+    list-style: none;
+    cursor: pointer;
+}
+
+.gift-certificate-accordion summary::-webkit-details-marker {
+    display: none;
+}
+
+.gift-certificate-accordion summary .icon {
+    flex: 0 0 auto;
+}
+
+.gift-certificate-accordion details:not([open]) .close,
+.gift-certificate-accordion details[open] .open {
+    display: none;
+}
+
+.gift-certificate-accordion .answer {
+    padding: 6px min(4vw, 64px) 20px 0;
+}
+
+.gift-certificate-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: stretch;
+    gap: clamp(24px, 4vw, 80px);
+    padding: clamp(32px, 5vw, 96px);
+    background: var(--WhiteWarm);
+}
+
+.gift-certificate-steps__text > h2 {
+    margin-bottom: clamp(32px, 5vw, 80px);
+}
+
+.gift-certificate-steps__text ol {
+    display: grid;
+    gap: clamp(20px, 2.1vw, 40px);
+}
+
+.gift-certificate-steps__text p {
+    margin-top: 8px;
+}
+
+.gift-certificate-steps figure {
+    aspect-ratio: 16 / 9;
+}
+
+.section-gift-certificate-faq h2 {
+    margin-bottom: 24px;
+}
+
+@media (max-width: 999px) {
+    .section-gift-certificate .product-block h1 {
+        padding-inline-end: 0;
+    }
+
+    .gift-certificate-guarantee {
+        padding: 24px;
+        justify-content: center;
+        gap: 32px;
+    }
+
+    .gift-certificate-steps {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 24px var(--edge);
+    }
+}
