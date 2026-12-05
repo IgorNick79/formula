@@ -1044,3 +1044,23 @@ $(function () {
         });
     });
 })();
+
+(function () {
+    var video = document.querySelector('video[data-care-video-src]');
+    if (!video || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting || entry.intersectionRatio === 0) {
+                video.pause();
+                return;
+            }
+            if (video.ended || video.error) return;
+            if (!video.hasAttribute('src')) video.src = video.dataset.careVideoSrc;
+            video.play().catch(function () {
+                // Keep the poster if the browser blocks autoplay.
+            });
+        });
+    });
+    observer.observe(video);
+})();
