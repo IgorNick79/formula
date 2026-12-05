@@ -927,6 +927,34 @@ $(function () {
         }
     });
 
+    $(document).ajaxSend(function (event, xhr, settings) {
+        if (settings.type !== 'POST' || !/\/ajax\/item\.php(?:\?|$)/i.test(settings.url))
+            return;
+
+        var data = new URLSearchParams(settings.data);
+        var productId = data.get('item');
+        if (data.get('add_item') !== 'Y' || !/^\d+$/.test(productId))
+            return;
+
+        var buttons = $('[data-addons] .buy-set.to-cart[data-item="' + productId + '"]');
+        if (!buttons.is('.clicked'))
+            return;
+
+        var loadingStarted = performance.now();
+        var minimumLoadingMs = 2000;
+        buttons.addClass('is-loading').prop('disabled', true).attr('aria-busy', 'true');
+
+        xhr.always(function () {
+            var remaining = Math.max(0, minimumLoadingMs - (performance.now() - loadingStarted));
+            setTimeout(function () {
+                buttons.removeClass('is-loading clicked').prop('disabled', false).removeAttr('aria-busy');
+            }, remaining);
+        }).done(function () {
+            if (buttons[0].style.display === 'none')
+                reload();
+        });
+    });
+
     /* ── Открытие панели после добавления в корзину ──
        Флаг ставится только по клику пользователя, поэтому:
        - фоновый опрос корзины при загрузке НЕ открывает панель
@@ -938,6 +966,8 @@ $(function () {
 
         /* Клик по любой кнопке добавления → ставим флаг */
         $(document).on('click', '.to-cart, .buy-set:not(.in-cart), .in-cart:not(.buy-set)', function () {
+            if ($(this).is('.buy-set') && $(this).closest('[data-addons]').length)
+                return;
             pendingOpen = true;
 
             /* Страховка: если AJAX не придёт (ошибка, отмена) — сбрасываем через 3 с */

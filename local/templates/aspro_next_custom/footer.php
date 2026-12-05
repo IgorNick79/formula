@@ -186,8 +186,9 @@ if (!empty($aboutBodyBufferLevel) && ob_get_level() === $aboutBodyBufferLevel) {
                 <?php endif; ?>
 			</nav>
 		</div>
-
-        <div class="footline body legal und">
+	</div>
+	<div class="footline body legal und">
+    	<div class="container">
             <div class="grid-gap">
             	<div class="col-4 copy">© 2020-<?=date('Y')?> Формула букета. Все права защищены</div>
                 <div class="col-6">

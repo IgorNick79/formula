@@ -2547,7 +2547,7 @@ html:has(body.show-cart) {
 			pointer-events: auto;
 		}
 		.heading {
-			padding: 24px 0 4px;
+			padding: 24px 48px 4px 0;
 		}
 		.data {
 			padding: 16px 0;

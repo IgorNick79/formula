@@ -188,7 +188,12 @@ $firstKey = array_key_first($active);
                                         data-tab="<?=htmlspecialcharsbx($key)?>"
                                         aria-label="Добавить в заказ"
                                         aria-pressed="false">
-                                    <svg class="icon s" viewBox="0 0 16 16" fill="none"><path d="M7.99512 2.25488C8.40923 2.25495 8.74505 2.59077 8.74512 3.00488V7.25H13C13.4142 7.25 13.75 7.58579 13.75 8C13.75 8.41421 13.4142 8.75 13 8.75H8.74512V13.0049C8.74512 13.4191 8.40927 13.7548 7.99512 13.7549C7.5809 13.7549 7.24512 13.4191 7.24512 13.0049V8.75H3C2.58579 8.75 2.25 8.41421 2.25 8C2.25 7.58579 2.58579 7.25 3 7.25H7.24512V3.00488C7.24518 2.59072 7.58094 2.25488 7.99512 2.25488Z" fill="currentColor"/></svg>
+                                    <svg class="icon s buy-set__plus" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M7.99512 2.25488C8.40923 2.25495 8.74505 2.59077 8.74512 3.00488V7.25H13C13.4142 7.25 13.75 7.58579 13.75 8C13.75 8.41421 13.4142 8.75 13 8.75H8.74512V13.0049C8.74512 13.4191 8.40927 13.7548 7.99512 13.7549C7.5809 13.7549 7.24512 13.4191 7.24512 13.0049V8.75H3C2.58579 8.75 2.25 8.41421 2.25 8C2.25 7.58579 2.58579 7.25 3 7.25H7.24512V3.00488C7.24518 2.59072 7.58094 2.25488 7.99512 2.25488Z" fill="currentColor"/></svg>
+                                    <svg class="buy-set__loader" width="20" height="4" viewBox="0 0 20 4" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <circle opacity="0.3" cx="2" cy="2" r="2" fill="white"/>
+                                        <circle cx="10" cy="2" r="2" fill="white"/>
+                                        <circle cx="18" cy="2" r="2" fill="white"/>
+                                    </svg>
                                 </button>
                                 <button type="button" class="buy-set in-cart" title="Открыть корзину"
                                         data-item="<?=(int)$item['ID']?>" aria-label="Товар в корзине. Открыть корзину"

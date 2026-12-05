@@ -316,7 +316,7 @@ body.has-hero, body {
 			display: none;
 		}
 		.heading {
-			padding-top: 16px;
+			padding: 16px 0 4px 0;
 		}
 		.data {
 			padding-bottom: 0;

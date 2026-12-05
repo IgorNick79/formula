@@ -250,6 +250,14 @@ body {
 }
 .catalog {
 	--catalog-row-gap: 60px;
+	.item {
+		.heading {
+			padding: 20px 40px 4px 0;
+		}
+		.data {
+			padding-top: 12px;
+		}
+	}
 }
 @media (max-width: 1320px) {
 	.catalog {
@@ -257,10 +265,7 @@ body {
 
 		.item {
 			.heading {
-				padding-top: 20px;
-			}
-			.data {
-				padding-top: 12px;
+				padding: 12px 32px 4px 0;
 			}
 		}
 	}
