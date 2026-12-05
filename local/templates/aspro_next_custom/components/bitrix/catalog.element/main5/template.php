@@ -88,8 +88,8 @@ $saleSticker = ($arParams["SALE_STIKER"] && $arResult["PROPERTIES"][$arParams["S
 /* ─────────────────────────────────────────────────────
    ГАЛЕРЕЯ — все фото + логика гарантии
    ─────────────────────────────────────────────────────
-   Чётное N: (N-1) фото + гарантия в сетке, N-е — большим снизу
-   Нечётное N: первое фото во всю ширину, остальные по два, гарантия последней
+   При нечётном числе карточек (фото + гарантия) первое фото занимает всю ширину.
+   Гарантия всегда завершает галерею.
    ───────────────────────────────────────────────────── */
 $allPhotos = $arResult['MORE_PHOTO'] ?: [];
 if (empty($allPhotos) && !empty($arResult['DETAIL_PICTURE'])) {
@@ -100,15 +100,8 @@ if (empty($allPhotos) && !empty($arResult['DETAIL_PICTURE'])) {
     ]];
 }
 
-$totalPhotos = count($allPhotos);
-$isEven      = ($totalPhotos > 0 && $totalPhotos % 2 === 0);
-$wideFirstPhoto = $totalPhotos % 2 !== 0;
-$gridPhotos  = $allPhotos;
-$bigPhoto    = null;
-
-if ($isEven) {
-    $bigPhoto = array_pop($gridPhotos);
-}
+$wideFirstPhoto = $allPhotos && (count($allPhotos) + 1) % 2 !== 0;
+$firstPhotoKey = array_key_first($allPhotos);
 
 // ПУТЬ К КАРТИНКЕ ГАРАНТИИ — поправьте под себя, если файл в другом месте
 $garantyImg = SITE_TEMPLATE_PATH . '/images/garanty.png';
@@ -234,11 +227,11 @@ if (empty($arResult['CAN_BUY'])) {
                 </div>
             <?endif?>
             <div class="grid per2 ar-items items">
-                <?if ($gridPhotos):?>
-                    <?foreach ($gridPhotos as $i => $photo):?>
-                        <div class="product-image item<?=$wideFirstPhoto && $i === array_key_first($gridPhotos) ? ' product-image--wide' : ''?>">
+                <?if ($allPhotos):?>
+                    <?foreach ($allPhotos as $i => $photo):?>
+                        <div class="product-image item<?=$wideFirstPhoto && $i === $firstPhotoKey ? ' product-image--wide' : ''?>">
                             <div class="im cover">
-                                <img src="<?=htmlspecialcharsbx($photo['BIG']['src'] ?: $photo['SRC'])?>"
+                                <img src="<?=htmlspecialcharsbx(($photo['BIG']['src'] ?? '') ?: $photo['SRC'])?>"
                                      alt="<?=htmlspecialcharsbx($photo['ALT'] ?: $arResult['NAME'])?>"
                                      title="<?=htmlspecialcharsbx($photo['TITLE'])?>">
                             </div>
@@ -259,13 +252,6 @@ if (empty($arResult['CAN_BUY'])) {
                 </div>
             </div>
 
-            <?if ($bigPhoto):?>
-                <div class="product-image desktop-only product-image--big ar cover">
-                    <img src="<?=htmlspecialcharsbx($bigPhoto['BIG']['src'] ?: $bigPhoto['SRC'])?>"
-                         alt="<?=htmlspecialcharsbx($bigPhoto['ALT'] ?: $arResult['NAME'])?>"
-                         title="<?=htmlspecialcharsbx($bigPhoto['TITLE'])?>">
-                </div>
-            <?endif;?>
         </div>
 
 		<div class="mb-navigation mobile-only">
