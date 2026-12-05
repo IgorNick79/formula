@@ -129,8 +129,7 @@
         align-items: center;
         gap: 12px;
         min-height: calc(73px + env(safe-area-inset-bottom, 0px));
-        padding: 0 max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-        border-top: 1px solid var(--Warm);
+        padding: 1px max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
         background: #fff;
         opacity: 0;
         transform: translateY(100%);
@@ -144,6 +143,15 @@
         inset: auto 0 100%;
         height: 32px;
         background: linear-gradient(transparent, #fff);
+        pointer-events: none;
+    }
+
+    .product-buy-bar::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset: 0 0 auto;
+        border-top: 1px solid var(--Beige);
         pointer-events: none;
     }
 

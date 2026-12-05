@@ -941,7 +941,7 @@ $(function () {
             return;
 
         var loadingStarted = performance.now();
-        var minimumLoadingMs = 2000;
+        var minimumLoadingMs = 1500;
         buttons.addClass('is-loading').prop('disabled', true).attr('aria-busy', 'true');
 
         xhr.always(function () {

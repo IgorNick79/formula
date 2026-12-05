@@ -266,7 +266,7 @@ if (empty($arResult['CAN_BUY'])) {
 		<div class="mb-navigation mobile-only">
 			<?if ($sectionName && $sectionUrl):?>
 		        <a href="<?=htmlspecialcharsbx($sectionUrl)?>" class="flex ui meta">
-					<svg class="icon s"><use href="#icon-arr"></use></svg>
+					<svg class="icon s"><use href="#icon-arrs"></use></svg>
 					<span><?=$sectionName?></span>
 				</a>
 		    <?endif;?>
