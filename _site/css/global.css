@@ -1287,8 +1287,10 @@ body.menu-opened {
 	    overflow: hidden;
 	    line-clamp: 2;
 	    box-orient: vertical;
-	    margin-top: 12px;
+	    margin: 12px 12px 0 0;
 	    min-height: 38px;
+	    font-size: 16px;
+	    line-height: 1.1;
 	    overflow: hidden;
 	}
 	.price {
