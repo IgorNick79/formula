@@ -250,7 +250,6 @@ a[href^="tel:"]:hover {
 		font-size: 14px;
 	}
 	&.legal {
-		font-style: normal;
 		font-size: 13px;
 	}
 	&.strong { font-weight: 700; }
@@ -886,6 +885,9 @@ button.button, input.button {
 		gap: 16px;
 		svg {
 			fill: none;
+		}
+		> :is(button, a):hover {
+			color: var(--Beige);
 		}
 	}
 
@@ -3687,6 +3689,9 @@ body.show-cart {
 		}
 		.jur-info {
 			padding-top: 16px;
+		}
+		a:hover {
+			color: var(--Beige);
 		}
 	}
 }

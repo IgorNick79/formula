@@ -264,7 +264,7 @@ if (empty($arResult['CAN_BUY'])) {
 		</div>
 
         <div class="product-block">
-            <h1 class="display page"><?=$arResult['NAME']?></h1>
+            <h1 class="display page"><?=htmlspecialcharsbx(typographQuotes($arResult['~NAME'] ?? $arResult['NAME']))?></h1>
             <div class="product-info flex">
 				<div class="flex-grow">
 					<?if ($sectionName && $sectionUrl):?>
@@ -275,7 +275,7 @@ if (empty($arResult['CAN_BUY'])) {
 				    <?endif;?>
 				</div>
                 
-                <div class="body legal nowrap"><?=$availabilityText?></div>
+                <div class="body caption nowrap"><?=$availabilityText?></div>
                 <?if ($article):?>
                     <div class="label default nowrap">арт. <?=$article?></div>
                 <?endif;?>
