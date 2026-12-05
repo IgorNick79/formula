@@ -1309,6 +1309,11 @@ body.menu-opened {
 		justify-content: center;
 		color: #fff;
 		border-radius: 50%;
+
+		&:hover {
+			background: #fff;
+			color: var(--Beige);
+		}
 	}
 }
 .block-head {
@@ -1739,9 +1744,9 @@ body.has-hero {
 		}
 	}
 }
-body.show-cart {
-	position: fixed;
-	padding-right: var(--scrollbar-width, 0);
+html:has(body.show-cart) {
+	overflow: hidden;
+	scrollbar-gutter: var(--cart-scrollbar-gutter, auto);
 }
 #cart-panel {
 	position: fixed;
@@ -1778,6 +1783,7 @@ body.show-cart {
 		padding-top: 20px;
 		overflow: hidden;
 		overflow-y: auto; 
+		overscroll-behavior: contain;
 		scrollbar-width: thin;
 		scrollbar-width: none;
 		-ms-overflow-style: none;
@@ -1936,8 +1942,10 @@ body.show-cart {
 	z-index: 999;
 
 	body.show-cart & {
+		position: fixed;
 		opacity: 1;
 		pointer-events: auto;
+		touch-action: none;
 	}
 }
 

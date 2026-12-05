@@ -321,8 +321,6 @@ if (empty($arResult['CAN_BUY'])) {
                             </li>
                         <?endforeach;?>
                     </ul>
-                    <?else:?>
-                    <div></div>
                     <?endif;?>
 
                     <div class="data price-l">

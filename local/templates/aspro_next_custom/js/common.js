@@ -722,14 +722,12 @@ $(function () {
         if (!$overlay || !$overlay.length) $overlay = $('#cart-panel-overlay');
         return $overlay;
     }
-    let scrollbarSet = false;
-      
     function open() {
         if (!$p().length) return;
-        if (!scrollbarSet) {
-          const sw = window.innerWidth - document.documentElement.clientWidth;
-          document.documentElement.style.setProperty('--scrollbar-width', sw + 'px');
-          scrollbarSet = true;
+        if (!$p().hasClass('open')) {
+            const root = document.documentElement;
+            if (window.innerWidth > root.clientWidth)
+                root.style.setProperty('--cart-scrollbar-gutter', 'stable');
         }
         $p().addClass('open');
         $o().addClass('open');
@@ -741,6 +739,7 @@ $(function () {
         $p().removeClass('open');
         $o().removeClass('open');
         $('body').removeClass('show-cart');
+        document.documentElement.style.removeProperty('--cart-scrollbar-gutter');
     }
 
     function reload() {
@@ -915,7 +914,7 @@ $(function () {
     });
 
     /* Закрытие — клик по оверлею */
-    $(document).on('click', '#cart-panel-overlay', close);
+    $(document).on('click', '#cart-panel-overlay, body.show-cart .overlay', close);
 
     /* Закрытие — Esc */
     $(document).on('keydown', function (e) {
