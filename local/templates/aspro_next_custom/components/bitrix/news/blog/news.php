@@ -11,6 +11,7 @@ $publication = formulaBlogPublicationFilter($IBLOCK_ID);
 $tagIndex = formulaBlogTagIndex($publication);
 $selectedTag = formulaBlogSelectedTag();
 $tagBaseUrl = ($arResult['FOLDER'] ?: SITE_DIR . 'blog/') . ($arResult['URL_TEMPLATES']['news'] ?? '');
+$pageHeading = $selectedTag === '' ? 'Журнал' : ($tagIndex[$selectedTag]['label'] ?? 'Тег не найден');
 
 /* ─── 1. Категории ─── */
 $arSections  = [];
@@ -159,14 +160,18 @@ $getUrl = static function (array $item) use ($arResult, $sectionsMap): string {
 <?if($featured || $items || $selectedTag !== ''):?>
 
     <?// ─── Категории под H1 ───?>
-    <?if($arSections):?>
+    <?if($arSections || $selectedTag !== ''):?>
         <section class="section-head indent-s">
             <div class="wrap">
 				<div class="block display page">
-					<h1>Журнал</h1>
+					<h1><?=htmlspecialcharsbx($pageHeading)?></h1>
 				</div>
                 <ul class="categories heading l">
-                    <li class="active"><span>Все</span></li>
+                    <?if($selectedTag === ''):?>
+                        <li class="active"><span>Все</span></li>
+                    <?else:?>
+                        <li><a href="<?=htmlspecialcharsbx($tagBaseUrl)?>" class="link-slide underline"><span>Все</span></a></li>
+                    <?endif?>
                     <?foreach($arSections as $s):?>
                         <li>
                             <a href="<?=htmlspecialcharsbx($s['SECTION_PAGE_URL'])?>" class="link-slide underline">

@@ -60,6 +60,7 @@ $listFilter = formulaBlogPublicationFilter($IBLOCK_ID) + ['SECTION_ID' => (int)$
 $tagIndex = formulaBlogTagIndex($listFilter);
 $selectedTag = formulaBlogSelectedTag();
 $tagBaseUrl = $currentSection['SECTION_PAGE_URL'];
+$pageHeading = $selectedTag === '' ? $currentSection['NAME'] : ($tagIndex[$selectedTag]['label'] ?? 'Тег не найден');
 if ($selectedTag !== '') $listFilter['ID'] = $tagIndex[$selectedTag]['ids'] ?? [0];
 
 $rsList = CIBlockElement::GetList(
@@ -138,7 +139,7 @@ $getUrl = static function (array $item) use ($arResult, $sectionsMap): string {
 <section class="section-head indent-s">
     <div class="wrap">
         <div class="block display page">
-            <h1><?=htmlspecialcharsbx($currentSection['NAME'])?></h1>
+            <h1><?=htmlspecialcharsbx($pageHeading)?></h1>
         </div>
         <ul class="categories heading l">
             <li>
@@ -147,7 +148,7 @@ $getUrl = static function (array $item) use ($arResult, $sectionsMap): string {
                 </a>
             </li>
             <?foreach($arSections as $s):
-                $isActive = ((int)$s['ID'] === (int)$currentSection['ID']);
+                $isActive = $selectedTag === '' && (int)$s['ID'] === (int)$currentSection['ID'];
             ?>
                 <li class="<?=($isActive ? 'active' : '')?>">
                     <?if($isActive):?>
