@@ -405,8 +405,9 @@ body {
 	}
 }
 .section-offer {
-	.item .flex-column {
-		padding-right: 100px;
+	--indent: 100px;
+	@media (max-width: 1320px) {
+		--indent: 60px;
 	}
 }
 .section-soon {
