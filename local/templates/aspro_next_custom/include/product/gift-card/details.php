@@ -9,7 +9,7 @@
                     <?php foreach ($giftSteps as $title => $description): ?>
                         <li>
                             <h3 class="heading m beige">Шаг <?=++$step?>. <?=htmlspecialcharsbx($title)?></h3>
-                            <p class="body m"><?=htmlspecialcharsbx($description)?></p>
+                            <p class="body m"><?=nl2br(htmlspecialcharsbx($description), false)?></p>
                         </li>
                     <?php endforeach; ?>
                 </ol>

@@ -252,7 +252,7 @@ body {
 	--catalog-row-gap: 60px;
 	.item {
 		.heading {
-			padding: 20px 40px 4px 0;
+			padding-right: 40px;
 		}
 		.data {
 			padding-top: 12px;

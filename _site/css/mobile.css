@@ -36,7 +36,9 @@ input[type=button],
 [role=button] {
     touch-action: manipulation;
 }
-input[type=submit], input[type=button], input[type=text], input[type=password], textarea { -webkit-appearance: none !important; }
+input[type=submit], input[type=button], input[type=text], input[type=password], textarea {
+	-webkit-appearance: none !important;
+}
 button, [role=button] {
     -webkit-user-select: none;
     user-select: none;
@@ -316,7 +318,7 @@ body.has-hero, body {
 			display: none;
 		}
 		.heading {
-			padding: 16px 0 4px 0;
+			padding-right: 0;
 		}
 		.data {
 			padding-bottom: 0;

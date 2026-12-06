@@ -65,7 +65,7 @@ while ($ob = $rs->GetNextElement()) {
 
     $items[$el['ID']] = [
         'ID'         => (int)$el['ID'],
-        'NAME'       => $el['NAME'],
+        'NAME'       => typographQuotes($el['~NAME'] ?? $el['NAME']),
         'URL'        => $el['DETAIL_PAGE_URL'] ?: '#',
         'IMG'        => $img,
         'PRICE_HTML' => $price > 0 ? \CCurrencyLang::CurrencyFormat($price, 'RUB') : '',
@@ -112,7 +112,7 @@ if (!$ordered) return;
                     </div>
                     <div class="text flex-column">
                         <div class="heading card">
-                            <a href="<?=htmlspecialcharsbx($item['URL'])?>"><?=$item['NAME']?></a>
+                            <a href="<?=htmlspecialcharsbx($item['URL'])?>"><?=htmlspecialcharsbx($item['NAME'])?></a>
                         </div>
                         <?if ($item['SECTION']):?>
                             <div class="label beige">
