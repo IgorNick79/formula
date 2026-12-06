@@ -805,6 +805,13 @@ button.button, input.button {
 		width: 32px;
 		height: 32px;
 		cursor: pointer;
+		&:is(:disabled, .slick-disabled) {
+			opacity: .35;
+			cursor: default;
+		}
+		&:not(:disabled, .slick-disabled):hover {
+			color: var(--Beige);
+		}
 	}
 	.arr.next svg {
 		transform: scale(-1, 1);

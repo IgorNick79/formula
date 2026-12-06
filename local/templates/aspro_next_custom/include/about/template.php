@@ -10,10 +10,10 @@ $stats = [
     ['Доставка', 'до 23:00', 'По Петербургу от 60 минут, с фото букета перед отправкой'],
 ];
 $benefits = [
-    ['flowers.png', 'Свежие цветы<br>каждый день', 'Сами принимаем поставки и следим за каждой партией цветов'],
-    ['creative.png', 'Авторский<br>подход', 'Флорист подбирает состав, форму и настроение под ваш повод'],
-    ['team-care.png', 'Забота в каждом заказе', 'Вложим в букет памятку по уходу и средство для воды, чтобы цветы радовали вас как можно дольше'],
-    ['history.png', 'Победители<br>в команде', 'Наши флористы берут награды на чемпионатах Петербурга и России'],
+    ['flowers.png', 'Свежие цветы <br>каждый день', 'Сами принимаем поставки и следим за каждой партией цветов'],
+    ['creative.png', 'Авторский <br>подход', 'Флорист подбирает состав, форму и настроение под ваш повод'],
+    ['team-care.png', 'Забота в каждом <br>заказе', 'Вложим в букет памятку по уходу и средство для воды, чтобы цветы радовали вас как можно дольше'],
+    ['history.png', 'Победители <br>в команде', 'Наши флористы берут награды на чемпионатах Петербурга и России'],
 ];
 $history = [
     ['2026', 'Свадьбы и Luxury Collection', 'Собираем свадебные образы целиком, оформляем рестораны и запускаем Luxury Collection.', 'history-2026.png'],
@@ -28,12 +28,6 @@ $awards = [
     ['2024', 'Чемпионат Санкт-Петербурга', 'по профессиональной флористике', '1 место, второй год подряд'],
     ['2024', 'Чемпионат России по флористике,', 'Москва', '3 место, бронза'],
 ];
-$services = [
-    ['Подобрать индивидуальный букет', 'service-custom.png', '#about-request'],
-    ['Свадебное оформление под ключ', 'service-wedding.png', SITE_DIR . 'services/svadebnye-bukety-i-oformlenie/'],
-    ['Цветы для дома', 'service-home.png', SITE_DIR . 'services/tsvety-v-dom/'],
-    ['Оформление мероприятий', 'service-events.png', SITE_DIR . 'services/Oformlenie_meropriyati/'],
-];
 $salons = [
     ['Литейный проспект, 26', 'м. Чернышевская', 'salon-liteyny.png', 'contact1'],
     ['Улица Нахимова, 5', 'м. Приморская', 'salon-nakhimova.png', 'contact2'],
@@ -45,12 +39,6 @@ if (\Bitrix\Main\Loader::includeModule('iblock')) {
     ], ['IBLOCK_ID' => 9, 'ACTIVE' => 'Y', 'ACTIVE_DATE' => 'Y', 'CHECK_PERMISSIONS' => 'Y'],
         false, ['nTopCount' => 12], ['ID', 'NAME', 'PREVIEW_PICTURE', 'PREVIEW_TEXT', 'PROPERTY_POST']);
 }
-$arrows = static function (string $target) use ($aboutImages): void { ?>
-    <div class="about-arrows">
-        <button type="button" data-about-step="-1" aria-controls="<?= $target ?>" aria-label="Назад"><img src="<?= $aboutImages ?>arrow-prev.svg" alt=""></button>
-        <button type="button" data-about-step="1" aria-controls="<?= $target ?>" aria-label="Вперёд"><img src="<?= $aboutImages ?>arrow-next.svg" alt=""></button>
-    </div>
-<?php };
 ?>
 <div class="company-about">
     <header class="about-wrap about-title" id="about-us">
@@ -80,12 +68,12 @@ $arrows = static function (string $target) use ($aboutImages): void { ?>
                 <figure><img src="<?= $aboutImages . $file ?>" alt="" loading="lazy"><figcaption class="body xs"><?= $caption ?></figcaption></figure>
             <?php endforeach; ?>
         </div>
-        <p class="body s about-hero-note">Мы начинали как салон цветов на Литейном проспекте и выросли в бутик со своим почерком. Любим классику, и «Зефирный букет» остаётся нашей визитной карточкой, — но так же любим выходить за рамки: ягоды, фрукты, необычная зелень и сезонные цвета.</p>
+        <p class="body l about-hero-note">Мы начинали как салон цветов на Литейном проспекте и выросли в бутик со своим почерком. Любим классику, и «Зефирный букет» остаётся нашей визитной карточкой, — но так же любим выходить за рамки: ягоды, фрукты, необычная зелень и сезонные цвета.</p>
     </div>
 
     <section class="about-wrap about-grid-four about-stats" aria-label="Формула букета в цифрах">
         <?php foreach ($stats as [$label, $value, $caption]): ?>
-            <div><p class="label strong"><?= $label ?></p><p class="data metric-m"><?= $value ?></p><p class="body xs"><?= $caption ?></p></div>
+            <div><p class="label strong"><?= $label ?></p><p class="data metric-m"><?= $value ?></p><p class="body m"><?= $caption ?></p></div>
         <?php endforeach; ?>
     </section>
 
@@ -99,8 +87,11 @@ $arrows = static function (string $target) use ($aboutImages): void { ?>
     <section class="about-wrap about-history" id="about-history">
         <h2 class="heading l">История</h2>
         <div class="about-section-heading">
-            <div><p class="display m">20 лет в профессии</p><p class="editorial l">С 2006 года мы собираем букеты и оформляем праздники. Вот как менялась «Формула букета»: от одного небольшого салона до двух бутиков и большой команды.</p></div>
-            <?php $arrows('about-timeline'); ?>
+            <div class="text"><p class="display m">20 лет в профессии</p><p class="editorial l">С 2006 года мы собираем букеты и оформляем праздники. Вот как менялась «Формула букета»: от одного небольшого салона до двух бутиков и большой команды.</p></div>
+            <div class="arrows flex">
+                <button class="arr flex center prev" type="button" data-about-step="-1" aria-controls="about-timeline" aria-label="Назад" disabled><svg class="icon" aria-hidden="true"><use href="#icon-arr"></use></svg></button>
+                <button class="arr flex center next" type="button" data-about-step="1" aria-controls="about-timeline" aria-label="Вперёд"><svg class="icon" aria-hidden="true"><use href="#icon-arr"></use></svg></button>
+            </div>
         </div>
         <ol class="about-track about-timeline" id="about-timeline" tabindex="0" aria-label="История по годам">
             <?php foreach ($history as [$year, $title, $caption, $file]): ?>
@@ -160,24 +151,15 @@ $arrows = static function (string $target) use ($aboutImages): void { ?>
         </div>
     </section>
 
-    <section class="about-services">
-        <div class="about-wrap about-section-heading">
-            <h2 class="heading l">Что мы делаем</h2>
-            <div class="about-section-actions"><a class="link-slide underline ui m" href="<?= SITE_DIR ?>services/">все услуги</a><?php $arrows('about-services'); ?></div>
-        </div>
-        <div class="about-track about-service-track" id="about-services" tabindex="0" aria-label="Услуги">
-            <?php foreach ($services as [$title, $file, $url]): ?>
-                <a class="about-service heading l beige" href="<?= $url ?>">
-                    <div class="about-service-image"><img src="<?= $aboutImages . $file ?>" alt="" loading="lazy"><img src="<?= $aboutImages ?>service-gradient.png" alt="" loading="lazy"></div>
-                    <span><?= $title ?></span>
-                </a>
-            <?php endforeach; ?>
-        </div>
-    </section>
+    <?php $APPLICATION->IncludeFile(
+        SITE_TEMPLATE_PATH . '/include/blocks/services.php',
+        ['INDIVIDUAL_URL' => '#about-request'],
+        ['MODE' => 'php', 'NAME' => 'Услуги']
+    ); ?>
 
     <div class="about-places">
         <section class="about-wrap about-salons" id="about-salons">
-            <div class="about-section-heading"><div><h2 class="heading l">Наши салоны</h2><p class="body s">В салонах можно увидеть цветы вживую, собрать букет<br> вместе с флористом и выбрать подарок.</p></div>
+            <div class="about-section-heading"><div><h2 class="heading l">Наши салоны</h2><p class="body l">В салонах можно увидеть цветы вживую, собрать букет<br> вместе с флористом и выбрать подарок.</p></div>
                 <a class="link-slide underline ui m" href="<?= SITE_DIR ?>contacts/">все салоны</a></div>
             <div class="about-salon-grid">
                 <?php foreach ($salons as [$name, $metro, $file, $anchor]): ?>

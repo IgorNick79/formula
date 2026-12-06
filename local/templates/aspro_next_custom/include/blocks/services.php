@@ -12,7 +12,7 @@
 					<div class="arr flex center next"><svg class="icon"><use href="#icon-arr"></use></svg></div>
 				</div>
 				<div class="items gap beige ar-portrait">
-					<a href="service_item.php" class="item">
+					<a href="<?=htmlspecialcharsbx($arParams['INDIVIDUAL_URL'] ?? 'service_item.php')?>" class="item">
 						<div class="im gradient cover"><img src="<?=SITE_TEMPLATE_PATH?>/images/services/service_individual.webp" alt=""></div>
 						<div class="heading l">Подобрать индивидуальный букет</div>
 					</a>

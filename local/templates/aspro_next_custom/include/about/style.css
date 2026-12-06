@@ -5,6 +5,8 @@
     --about-inset: 24px;
     --about-nav-gap: 96px;
     --about-card: calc((100% - 3 * var(--about-gutter)) / 4);
+    --stat_right: 48px;
+    --stat_top: 40px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     padding-block: 24px;
@@ -38,19 +40,34 @@
 .about-hero-grid figcaption { margin-top: 12px; font-style: italic; }
 .about-hero .about-hero-note { margin-top: 24px; max-width: 340px; }
 .about-grid-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--about-gutter); }
-.about-stats > div, .about-awards article { display: grid; align-content: start; gap: 12px; padding-top: var(--about-inset); border-top: 1px solid var(--Warm); }
+.about-awards article { display: grid; align-content: start; gap: 12px; padding-top: var(--about-inset); border-top: 1px solid var(--Warm); }
+.about-stats {
+    border-top: 1px solid var(--Warm);
+    padding-top: var(--stat_top);
+}
+.about-stats > div {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding-right: var(--stat_right);
+}
+.about-stats .body {
+    padding-top: 4px;
+}
 .about-approach article { display: grid; align-content: start; gap: var(--about-inset); padding: var(--about-inset); box-shadow: inset 0 0 0 1px var(--Warm); border-radius: 2px; }
 .about-approach article img { width: clamp(104px, 8vw, 152px); aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
 .about-approach h2 { margin-bottom: 12px; }
-.about-approach .label { max-width: 36ch; }
 .about-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
-.about-section-actions, .about-arrows { display: flex; flex: none; align-items: center; gap: 8px; }
-.about-section-actions { gap: var(--about-inset); }
-.about-arrows button { display: grid; place-items: center; padding: 0; cursor: pointer; }
-.about-arrows button:disabled { opacity: .35; cursor: default; }
-.about-history > .about-section-heading { margin-top: var(--about-inset); }
+.about-history .arrows { flex: none; gap: 8px; }
+.about-history > .about-section-heading {
+    margin-top: var(--about-inset);
+    gap: 8px;
+}
+.about-history .text {
+    width: 50%;
+}
 .about-history .editorial { margin-top: 16px; max-width: 55ch; }
-.about-track { display: flex; gap: var(--about-gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-inline: contain; }
+.about-track { display: flex; gap: var(--about-gutter); overflow: hidden; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-inline: contain; }
 .about-track > * { scroll-snap-align: start; min-width: 0; }
 .company-about .about-timeline { margin-top: calc(var(--about-inset) * 2); padding: 0; list-style: none; }
 .about-timeline li { flex: 0 0 var(--about-card); }
@@ -58,7 +75,7 @@
 .about-year::after { content: ''; position: absolute; inset: auto auto -6px 0; width: 12px; height: 12px; border-radius: 50%; background: var(--LightGrey); }
 .about-timeline li[data-current] .about-year::after { background: var(--Beige); }
 .about-timeline li:not([data-current]) .about-year { color: var(--Black); }
-.about-timeline article { margin-top: var(--about-inset); border: 1px solid var(--Warm); border-radius: 2px; overflow: hidden; min-height: calc(100% - 66px); }
+.about-timeline article { margin-top: var(--about-inset); border-radius: 2px; overflow: hidden; min-height: calc(100% - 66px); }
 .about-timeline article img { display: block; width: 100%; aspect-ratio: 414 / 440; object-fit: cover; }
 .about-timeline article .heading { padding: 16px 0; }
 .about-awards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--about-gutter); margin-top: 48px; }
@@ -77,11 +94,6 @@
 .about-career-bottom { margin-top: 64px; }
 .about-career-bottom p { font-style: italic; }
 .about-career-bottom .button { width: min(320px,100%); flex-shrink: 0; }
-.about-services > .about-wrap { margin-bottom: var(--about-inset); }
-.about-service-track { padding-inline: var(--about-edge); scroll-padding-inline: var(--about-edge); }
-.about-service { flex: 0 0 calc((100% - 2 * var(--about-gutter)) / 3); }
-.about-service-image { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 2px; margin-bottom: var(--about-inset); }
-.about-service-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .about-places, .about-request { background: var(--WhiteWarm); }
 .about-salons { padding-block: var(--about-gap); }
 .about-salons .body { margin-top: 12px; }
@@ -100,10 +112,16 @@
 .about-request-form .checkbox { margin-block: 8px; }
 .about-request-form .button { width: 100%; }
 @media (max-width: 1680px) {
-    .company-about { --about-gap: 100px; --about-inset: 20px; --about-nav-gap: 80px; }
+    .company-about { --about-gap: 100px; --about-inset: 20px; --about-nav-gap: 80px;
+        --stat_right: 40px;
+        --stat_top: 28px;
+    }
 }
 @media (max-width: 1366px) {
-    .company-about { --about-gap: 80px; --about-inset: 16px; --about-gutter: 4px; --about-nav-gap: 64px; }
+    .company-about { --about-gap: 80px; --about-inset: 16px; --about-gutter: 4px; --about-nav-gap: 64px;
+        --stat_right: 32px;
+        --stat_top: 24px;
+    }
 }
 @media (max-width: 767px) {
     .company-about { --about-edge: 16px; --about-gap: 56px; --about-inset: 16px; --about-gutter: 8px; --about-card: min(74vw,255px); --about-nav-gap: 32px; padding-block-start: 28px; }
@@ -118,10 +136,8 @@
     .about-approach { grid-template-columns: 1fr; }
     .about-approach article { grid-template-columns: 104px minmax(0,1fr); align-items: start; }
     .about-approach h2 { font-size: 24px; margin-bottom: 8px; }
-    .about-approach .label { font-size: 10px; }
-    .about-history .about-arrows, .about-services .about-arrows, .about-salons .about-section-heading p { display: none; }
+    .about-history .arrows, .about-salons .about-section-heading p { display: none; }
     .company-about .about-timeline { margin-top: 24px; margin-inline-end: calc(-1 * var(--about-edge)); }
-    .about-timeline article { border: 0; }
     .about-awards { grid-template-columns: 1fr; margin-top: 24px; gap: 24px; }
     .about-florist, .about-request-grid { grid-template-columns: 1fr; gap: 32px; }
     .about-florist > div { margin: 0; }
@@ -131,7 +147,6 @@
     .about-career-formula img { width: 96px; }
     .about-career-bottom { margin-top: 32px; }
     .about-career-bottom .button { width: 100%; }
-    .about-service { flex-basis: var(--about-card); }
     .about-salon-grid { margin-top: var(--about-inset); }
     .about-salon-grid article img { aspect-ratio: 1; }
     .about-request { margin-inline: 0; }
