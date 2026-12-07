@@ -2271,7 +2271,7 @@ html:has(body.show-cart) {
 		.item {
 			display: flex;
 			height: 274px;
-			gap: var(--boxGap);
+			gap: 16px;
 			padding-right: var(--soon-gap);
 
 			.image {
@@ -2300,7 +2300,7 @@ html:has(body.show-cart) {
 			flex: 4;
 		}
 		.flex-column {
-			padding: 0 var(--indent) 0 16px;
+			padding: 0 var(--indent) 0 8px;
 		}
 		.body {
 			padding: 24px 0;
