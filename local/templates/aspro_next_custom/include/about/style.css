@@ -107,12 +107,49 @@
 .about-request-grid > .about-request-form { grid-column: 5 / span 4; min-width: 0; }
 .about-request-grid > div:first-child h3 { margin-top: 32px; }
 .about-request-grid > div:first-child p { margin-top: 20px; }
-.about-request-grid > div:first-child a.ui { display: inline-block; margin-top: 8px; }
-.about-request-form .form, .about-request-form .flex-column { display: grid; gap: 16px; }
-.about-request-form .form > .flex-column:first-child { margin-bottom: 16px; }
-.about-request-form textarea { field-sizing: content; min-height: 32px; }
-.about-request-date label { display: block; color: var(--Muted); }
-.about-request-form .checkbox { margin-block: 8px; }
+.about-request-grid > div:first-child h3 + a { display: inline-block; margin-top: 8px; }
+.about-request-form :is(.form, .flex-column, .about-request-actions) {
+    display: grid;
+    height: auto;
+    aspect-ratio: auto;
+}
+.about-request-form .form { gap: 32px; }
+.about-request-form .flex-column { gap: 16px; }
+.about-request-form .about-request-actions { gap: 24px; }
+.about-request-form .form .input {
+    height: 40px;
+    padding-block: 16px 4px;
+}
+.about-request-form .form textarea.input {
+    display: block;
+    field-sizing: content;
+    height: auto;
+    min-height: 40px;
+}
+.about-request-form .form .input::placeholder { color: #999; }
+.about-request-form .form .form-label {
+    top: 0;
+    height: auto;
+    color: #999;
+    font: 400 11px/1.2 var(--PTSans);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+.about-request-date .form-label {
+    pointer-events: none;
+    opacity: 1;
+    transition: transform .2s ease;
+}
+.about-request-date:not(:focus-within, [data-filled]) .input { color: transparent; }
+.about-request-date:not(:focus-within, [data-filled]) .form-label {
+    transform: translateY(16px);
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .about-request-date .form-label { transition: none; }
+}
 .about-request-form .button { width: 100%; }
 @media (max-width: 1680px) {
     .company-about { --about-gap: 100px; --about-inset: 20px; --about-nav-gap: 80px;

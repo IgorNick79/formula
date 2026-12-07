@@ -23,7 +23,7 @@ $fields = [
         <input type="hidden" name="WEB_FORM_ID" value="<?= (int)$arParams['WEB_FORM_ID'] ?>">
         <input type="hidden" name="web_form_submit" value="Y">
         <div class="flex-column">
-            <?php if (!$callback): ?><div class="heading m">контакты</div><?php endif; ?>
+            <?php if (!$callback): ?><div class="heading <?= $about ? 's' : 'm' ?>"><?= $about ? 'Контакты' : 'контакты' ?></div><?php endif; ?>
             <?php foreach ($fields as $sid => [$label, $type, $autocomplete]):
                 $question = $arResult['QUESTIONS'][$sid] ?? null;
                 if ($about && $sid === 'EMAIL' && ($question['REQUIRED'] ?? '') !== 'Y') continue;
@@ -33,24 +33,27 @@ $fields = [
                 $value = $arResult['arrVALUES'][$name] ?? '';
                 $value = is_string($value) ? htmlspecialcharsbx($value) : '';
                 $required = $question['REQUIRED'] === 'Y' ? 'required' : '';
+                $fieldLabel = $label . ($about && $required ? ' *' : '');
                 ?>
-                <?php if ($sid === $messageSid): ?></div><div class="flex-column"><div class="heading m">сообщение</div><?php endif; ?>
-                <div class="inputbox<?= $contacts ? ' floating-label-field' : '' ?>">
+                <?php if ($sid === $messageSid): ?></div><div class="flex-column"><div class="heading <?= $about ? 's' : 'm' ?>"><?= $about ? 'Сообщение' : 'сообщение' ?></div><?php endif; ?>
+                <div class="inputbox<?= $contacts || $about ? ' floating-label-field' : '' ?>">
                     <?php if ($about && $sid === 'POST'): ?>
-                        <textarea name="<?= htmlspecialcharsbx($name) ?>" rows="1" class="input body m"
-                                  placeholder="<?= htmlspecialcharsbx($label) ?>" aria-label="<?= htmlspecialcharsbx($label) ?>" <?= $required ?>><?= $value ?></textarea>
+                        <textarea name="<?= htmlspecialcharsbx($name) ?>" rows="1" class="input body s"
+                                  placeholder="<?= htmlspecialcharsbx($fieldLabel) ?>" aria-label="<?= htmlspecialcharsbx($label) ?>" <?= $required ?>><?= $value ?></textarea>
                     <?php else: ?>
                         <input type="<?= $type ?>" name="<?= htmlspecialcharsbx($name) ?>" value="<?= $value ?>"
-                        class="input body m" placeholder="<?= htmlspecialcharsbx($label) ?>"
+                        class="input body <?= $about ? 's' : 'm' ?>" placeholder="<?= htmlspecialcharsbx($fieldLabel) ?>"
                         aria-label="<?= htmlspecialcharsbx($label) ?>" autocomplete="<?= $autocomplete ?>" <?= $required ?>>
                     <?php endif; ?>
-                    <?php if ($contacts): ?>
-                        <span class="form-label" aria-hidden="true"><?= htmlspecialcharsbx($label) ?></span>
+                    <?php if ($contacts || $about): ?>
+                        <span class="form-label" aria-hidden="true"><?= htmlspecialcharsbx($fieldLabel) ?></span>
                     <?php endif; ?>
                 </div>
                 <?php if ($about && $sid === 'PHONE'): ?>
-                    <div class="about-request-date"><label for="about-event-date" class="label">Дата события</label>
-                        <input type="date" id="about-event-date" name="event_date" class="input body m"></div>
+                    <div class="inputbox about-request-date body s">
+                        <input type="date" id="about-event-date" name="event_date" class="input body s">
+                        <label for="about-event-date" class="form-label">Дата события</label>
+                    </div>
                 <?php endif; ?>
             <?php endforeach; ?>
         </div>

@@ -1,6 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
     const about = document.querySelector('.company-about');
     if (!about) return;
+    about.addEventListener('input', event => {
+        if (event.target.matches('.about-request-date input')) {
+            event.target.parentElement.toggleAttribute('data-filled', Boolean(event.target.value));
+        }
+    });
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     const scrollers = new Map();
     about.querySelectorAll('[data-about-step]').forEach(button => {
