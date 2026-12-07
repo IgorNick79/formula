@@ -474,15 +474,28 @@ body {
 }
 /* section reviews */
 .section-reviews {
-	--reviews-gap: 100px;
-	.slider .arrows {
-		top: -32px;
+	--reviews_inset: 100px;
+	--reviews-quote: 344px;
+	--reviews-gap: 85px;
+	.reviews-box {
+		padding: 28px 40px 32px;
 	}
-	.slider .items {
-		height: calc(100% - 24px);
+	.slider {
+		.arrows {
+			top: -32px;
+		}
+		.items {
+			height: calc(100% - 24px);
+		}
 	}
 	@media (max-width: 1320px) {
-		--reviews-gap: 80px;
+		--reviews_inset: 80px;
+		--reviews-quote: 277px;
+		--reviews-gap: 66px;
+		
+		.reviews-box {
+			padding: 20px 32px 28px;
+		}
 	}
 }
 .section-subscribe {

@@ -89,7 +89,7 @@ if (!function_exists('renderPriceFilterBlock')) {
                            value="<?=htmlspecialcharsbx($priceItem['VALUES']['MAX']['HTML_VALUE'])?>">
                 </div>
                 <div class="buttons flex-column">
-                    <button type="button" class="button long beige" data-price-apply><?=$buttonLabel?></button>
+                    <button type="button" class="button long beige sm" data-price-apply><?=$buttonLabel?></button>
                     <span class="link-slide dashed pointer reset" data-price-reset><span>Сбросить</span></span>
                 </div>
             </div>
@@ -255,7 +255,7 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
 	                    <?endforeach?>
 	                </ul>
 	                <div class="buttons flex-column">
-	                    <button type="button" class="button long beige" data-filter-apply>Применить</button>
+	                    <button type="button" class="button long beige sm" data-filter-apply>Применить</button>
 	                    <span class="link-slide dashed pointer reset" data-filter-reset><span>Сбросить</span></span>
 	                </div>
 	            </div>

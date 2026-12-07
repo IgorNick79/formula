@@ -543,7 +543,7 @@ body.has-hero, body {
 
 .section-reviews {
 	height: auto;
-	--reviews-gap: 48px;
+	--reviews_inset: 48px;
 
 	.container {
 		display: flex;
