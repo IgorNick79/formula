@@ -6,48 +6,6 @@
     overflow: hidden;
 }
 
-.gift-certificate-guarantee {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: clamp(16px, 2vw, 32px);
-    height: 100%;
-    padding: clamp(16px, 2.3vw, 44px);
-    border-radius: 2px;
-    background: #c2c2c2;
-    color: #fff;
-}
-
-.gift-certificate-guarantee__items {
-    display: grid;
-    gap: clamp(16px, 2vw, 32px);
-}
-
-.gift-certificate-guarantee__items .flex {
-    align-items: flex-start;
-    gap: 16px;
-}
-
-.gift-certificate-guarantee__items p {
-    margin-top: 8px;
-}
-
-.gift-certificate-guarantee__icon {
-    display: grid;
-    place-items: center;
-    flex: 0 0 auto;
-    width: clamp(44px, 4vw, 72px);
-    aspect-ratio: 1;
-    border: 1px solid currentColor;
-    overflow: hidden;
-}
-
-.gift-certificate-guarantee__icon img {
-    display: block;
-    max-width: 90%;
-    height: auto;
-}
-
 .gift-certificate-accordion__item {
     border-bottom: 1px solid var(--Warm);
 }
@@ -128,12 +86,6 @@
 @media (max-width: 999px) {
     .section-gift-certificate .product-block h1 {
         padding-inline-end: 0;
-    }
-
-    .gift-certificate-guarantee {
-        padding: 24px;
-        justify-content: center;
-        gap: 32px;
     }
 
     .gift-certificate-steps {

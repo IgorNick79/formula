@@ -101,7 +101,7 @@ $saleSticker = ($arParams["SALE_STIKER"] && $arResult["PROPERTIES"][$arParams["S
    При нечётном числе карточек (фото + гарантия) первое фото занимает всю ширину.
    Гарантия всегда завершает галерею.
    ───────────────────────────────────────────────────── */
-$allPhotos = $arResult['MORE_PHOTO'] ?: [];
+$allPhotos = $isGiftCertificate ? $giftGallery : ($arResult['MORE_PHOTO'] ?: []);
 if (empty($allPhotos) && !empty($arResult['DETAIL_PICTURE'])) {
     $allPhotos = [[
         'SRC'   => CFile::GetPath($arResult['DETAIL_PICTURE']),
@@ -110,9 +110,6 @@ if (empty($allPhotos) && !empty($arResult['DETAIL_PICTURE'])) {
     ]];
 }
 
-if ($isGiftCertificate && $allPhotos) {
-    $allPhotos = array_pad($allPhotos, 3, reset($allPhotos));
-}
 $wideFirstPhoto = $allPhotos && (count($allPhotos) + 1) % 2 !== 0;
 $firstPhotoKey = array_key_first($allPhotos);
 

@@ -15,7 +15,7 @@
                 </ol>
             </div>
             <figure class="im cover round-clip">
-                <img src="<?=htmlspecialcharsbx($giftImages)?>certificate.png"
+                <img src="<?=htmlspecialcharsbx($giftImages)?>how-it-works.jpg"
                      alt="Печатный сертификат в фирменном конверте" loading="lazy">
             </figure>
         </div>

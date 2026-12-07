@@ -1,7 +1,12 @@
 <?php
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 
-$giftImages = SITE_TEMPLATE_PATH . '/include/product/gift-card/images/';
+$giftImages = SITE_TEMPLATE_PATH . '/images/gift-card/gift-certificate_';
+$giftGallery = [
+    ['SRC' => $giftImages . 'gallery-1.webp', 'ALT' => 'Подарочный сертификат в фирменном конверте', 'TITLE' => ''],
+    ['SRC' => $giftImages . 'gallery-2.webp', 'ALT' => 'Подарочный сертификат вместе с букетом', 'TITLE' => ''],
+    ['SRC' => $giftImages . 'gallery-3.webp', 'ALT' => 'Сертификат и конверт на фоне цветов', 'TITLE' => ''],
+];
 $contact = '<a class="link-slide underline" href="/contacts/#feedback-contact">Спросить у менеджера</a>';
 $giftTabs = [
     'Как воспользоваться' => 'Подробности оформления и использования подскажет менеджер. ' . $contact . '.',
@@ -17,10 +22,10 @@ $giftQuestions = [
     'Можно ли купить сертификаты для сотрудников или клиентов?' => 'Обсудить корпоративный заказ можно с менеджером. ' . $contact . '.',
 ];
 $giftAdvantages = [
-    ['image' => $giftImages . 'bouquet.png', 'title' => "Вместе\nс букетом", 'description' => 'Сертификат можно подарить отдельно или вместе с букетом'],
-    ['image' => $giftImages . 'choice.png', 'title' => "Свобода\nвыбора", 'description' => 'Получатель сам выберет букет или композицию'],
-    ['image' => $giftImages . 'envelope.png', 'title' => "Приятно\nвручить лично", 'description' => 'Плотная бумага и конверт в стиле салона: подарок, который хочется сохранить'],
-    ['image' => $giftImages . 'experience.png', 'title' => "Опыт\nи вкус", 'description' => 'Двадцать лет создаём букеты и оформляем события в Санкт-Петербурге'],
+    ['image' => $giftImages . 'adv-1_vmeste-s-buketom.webp', 'title' => "Вместе\nс букетом", 'description' => 'Сертификат можно подарить отдельно или вместе с букетом'],
+    ['image' => $giftImages . 'adv-2_svoboda-vybora.webp', 'title' => "Свобода\nвыбора", 'description' => 'Получатель сам выберет букет или композицию'],
+    ['image' => $giftImages . 'adv-3_priyatno-vruchit.webp', 'title' => "Приятно\nвручить лично", 'description' => 'Плотная бумага и конверт в стиле салона: подарок, который хочется сохранить'],
+    ['image' => $giftImages . 'adv-4_opyt-i-vkus.webp', 'title' => "Опыт\nи вкус", 'description' => 'Двадцать лет создаём букеты и оформляем события в Санкт-Петербурге'],
 ];
 $giftSteps = [
     'Оформите заказ' => "Добавьте сертификат в корзину отдельно\nили вместе с букетом",
