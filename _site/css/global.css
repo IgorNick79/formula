@@ -619,7 +619,6 @@ svg {
 
 	span {
 		display: inline-block;
-		/*transform: translateY(-2px);*/
 	}
 	&.xs {
 		height: 24px;
@@ -646,10 +645,6 @@ svg {
 		padding: 0 36px;
 	}
 
-	&[disabled] {
-		cursor: default;
-	}
-
 	&.white {
 		background: #fff;
 		color: var(--Black);
@@ -667,7 +662,7 @@ svg {
 				border-color: var(--Beige);
 			}
 			&[disabled] {
-				border: 1px solid var(--LightGrey);
+				border: 1px solid #EAEAEA;
 			}
 		}
 	}
@@ -680,8 +675,8 @@ svg {
 			background: #B19579;
 		}
 		&[disabled] {
-			background: #E8DBCF;
-			color: #fff;
+			background: #fff;
+			background: #EAEAEA;
 		}
 	}
 
@@ -690,8 +685,9 @@ svg {
 		text-decoration: none;
 	}
 	&[disabled] {
-		background: var(--LightGrey);
-		color: var(--Grey30);
+		color: #C2C2C2;
+		cursor: default;
+		opacity: 1;
 	}
 
 	&.has-icon {
@@ -3298,9 +3294,6 @@ html:has(body.show-cart) {
 		.input {
 			height: 40px;
 		}
-		.form-label {
-			top: -12px;
-		}
 		.button {
 			margin-top: 24px;
 		}
@@ -3321,7 +3314,7 @@ html:has(body.show-cart) {
 		color: var(--Muted);
 		position: absolute;
 		left: 0;
-		top: -20px;
+		top: -8px;
 		opacity: 0;
 		will-change: opacity;
 		transition: opacity .1s;

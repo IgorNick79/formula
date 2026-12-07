@@ -9,12 +9,14 @@
                         <input type="email" id="email" name="EMAIL" class="input body m" placeholder="Ваш email" autocomplete="email" maxlength="255" required>
                         <span class="form-label" aria-hidden="true">Ваш email</span>
                     </div>
-                    <button type="submit" class="button beige">Подписаться</button>
+                    <button type="submit" class="button beige" disabled>Подписаться</button>
                 </div>
                 <label class="checkbox">
                     <input type="checkbox" name="agree" value="Y" required>
                     <span class="box top"></span>
-                    <p class="body xs">Нажимая кнопку «Подписаться», я подтверждаю ознакомление и согласие с Политикой конфиденциальности, а также даю Cогласие на обработку персональных данных и получение информационно-рекламных рассылок.</p>
+                    <p class="body xs">
+                        Даю <a href="/soglasie/" class="und" target="_blank">согласие на обработку персональных данных</a> и на получение рекламных рассылок в соответствии с <a href="/politika_konfidencialnosti/" class="und" target="_blank">Политикой конфиденциальности</a>
+                    </p>
                 </label>
                 <p data-feedback-status role="status" hidden></p>
             </form>

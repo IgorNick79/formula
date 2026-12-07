@@ -2,6 +2,6 @@
 <label class="checkbox">
     <input type="checkbox" name="agree" value="Y" required>
     <span class="box top"></span>
-    <p class="body xs">Нажимая кнопку «Отправить сообщение», я подтверждаю ознакомление и согласие с <a href="/oferta/" class="und">Условиями оферты</a> и <a href="/politika_konfidencialnosti/" class="und">Политикой конфиденциальности</a>, а также даю <a href="/soglasie/" class="und">согласие на обработку персональных данных</a>.</p>
+    <p class="body xs">Даю <a href="/soglasie/" target="_blank" class="und">Согласие на обработку персональных данных</a> в соответствии с <a href="/politika_konfidencialnosti/" target="_blank" class="und">Политикой конфиденциальности</a></p>
 </label>
 <button type="submit" class="button l long beige" disabled>Отправить сообщение</button>
