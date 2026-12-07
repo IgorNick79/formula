@@ -6,18 +6,22 @@
 					<div class="item">
 						<div class="heading m beige">Вода</div>
 						<p class="body m">Меняйте воду каждые 1–2 дня. Перед заменой подрезайте стебли под углом — это продлит жизнь цветов.</p>
+						<div class="im mobile-only"><img src="<?=SITE_TEMPLATE_PATH?>/images/flower-care/image-1.webp" alt=""></div>
 					</div>
 					<div class="item">
 						<div class="heading m beige">Средство Chrysal</div>
 						<p class="body m">Входит в состав каждого заказа — добавьте его в воду при первой смене. Оно питает цветы и замедляет увядание.</p>
+						<div class="im mobile-only"><img src="<?=SITE_TEMPLATE_PATH?>/images/flower-care/image-2.webp" alt=""></div>
 					</div>
 					<div class="item">
 						<div class="heading m beige">Место</div>
 						<p class="body m">Держите букет подальше от прямых солнечных лучей, сквозняков и батарей.</p>
+						<div class="im mobile-only"><img src="<?=SITE_TEMPLATE_PATH?>/images/flower-care/image-3.webp" alt=""></div>
 					</div>
 					<div class="item">
 						<div class="heading m beige">Температура</div>
 						<p class="body m">Оптимально — 18–20 °С. На ночь можно убирать в прохладное место.</p>
+						<div class="im mobile-only"><img src="<?=SITE_TEMPLATE_PATH?>/images/flower-care/image-4.webp" alt=""></div>
 					</div>
 				</div>
 			</div>

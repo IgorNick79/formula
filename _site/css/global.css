@@ -1326,7 +1326,7 @@ body.menu-opened {
 		color: #fff;
 		border-radius: 50%;
 
-		&:hover {
+		&:not(.is-loading):hover {
 			background: #fff;
 			color: var(--Beige);
 		}
@@ -1530,7 +1530,8 @@ body.menu-opened {
 .section-anchor {
 	position: sticky;
 	top: 0;
-	background: #fff;
+	background: #FFFFFFB2;
+	backdrop-filter: blur(40px);
 	z-index: 10;
 
 	.block {
@@ -2165,6 +2166,9 @@ html:has(body.show-cart) {
 			.nowrap {
 				color: #999999;
 			}
+			button:hover {
+				color: var(--Beige);
+			}
 		}
 		.product-item {
 			padding-top: 48px;
@@ -2663,7 +2667,7 @@ html:has(body.show-cart) {
 			bottom: 0;
 			color: #fff;
 			width: 100%;
-			padding: 40px;
+			padding: 32px;
 			pointer-events: none;
 			z-index: 2;
 			gap: 4px;

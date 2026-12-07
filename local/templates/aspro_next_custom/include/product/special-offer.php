@@ -1,8 +1,9 @@
 	<section class="section-offer">
+		<div class="heading l mobile-only">Наш сервис для вас</div>
 		<div class="container">
 			<div class="columns same gap">
 				<div class="item flex gap">
-					<div class="im ar cover"><img src="<?= SITE_TEMPLATE_PATH ?>/images/offer.webp" alt=""></div>
+					<div class="im ar cover"><img src="<?= SITE_TEMPLATE_PATH ?>/images/offer.webp" alt="Индивидуальный букет по вашим пожеланиям"></div>
 					<div class="block">
 						<div class="flex-column space-between">
 							<div class="text flex-grow">
@@ -18,11 +19,11 @@
 					</div>
 				</div>
 				<div class="item flex gap">
-					<div class="im ar cover"><img src="<?= SITE_TEMPLATE_PATH ?>/images/offer.webp" alt=""></div>
+					<div class="im ar cover"><a href="/gift-card/"><img src="<?= SITE_TEMPLATE_PATH ?>/images/gift.webp" alt="Подарочный сертификат"></a></div>
 					<div class="block">
 						<div class="flex-column space-between">
 							<div class="text flex-grow">
-								<div class="heading l beige">Подарочный <br>сертификат</div>
+								<div class="heading l beige"><a href="/gift-card/">Подарочный <br>сертификат</a></div>
 								<div class="body m">Если не знаете, какой букет выбрать — подарите возможность выбрать самому. Сертификат на любую сумму, оформляем и отправляем в день обращения.</div>
 							</div>
 							<div class="ui l">

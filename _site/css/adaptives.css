@@ -349,7 +349,7 @@ body {
 		height: 644px;
 	}
 	.item .flex-column {
-		padding: 32px;
+		padding: 24px;
 	}
 	@media (max-width: 1320px) {
 		.collection {
@@ -360,7 +360,7 @@ body {
 			}
 		}
 		.item .flex-column {
-			padding: 24px;
+			padding: 20px 16px;
 		}
 	}
 }
@@ -492,7 +492,7 @@ body {
 		--reviews_inset: 80px;
 		--reviews-quote: 277px;
 		--reviews-gap: 66px;
-		
+
 		.reviews-box {
 			padding: 20px 32px 28px;
 		}
