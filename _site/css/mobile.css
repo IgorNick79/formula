@@ -854,9 +854,11 @@ body.has-hero, body {
 		p {
 			padding: 12px 0;
 		}
-		.im img {
-			display: block;
-			width: 100%;
+		.im {
+			height: calc((100vw - 32px)*.51);
+			video {
+				height: 100% !important;
+			}
 		}
 	}
 }
