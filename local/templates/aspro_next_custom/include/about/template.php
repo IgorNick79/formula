@@ -2,7 +2,6 @@
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 
 $aboutImages = SITE_TEMPLATE_PATH . '/include/about/images/';
-$benefitImages = SITE_TEMPLATE_PATH . '/components/bitrix/news/vacancy/images/';
 $stats = [
     ['Радуем вас', '20 лет', 'Работаем в Петербурге с 2006 года'],
     ['Открыто', '2 салона', 'Литейный, 26 и Нахимова, 5'],
@@ -10,10 +9,10 @@ $stats = [
     ['Доставка', 'до 23:00', 'По Петербургу от 60 минут, с фото букета перед отправкой'],
 ];
 $benefits = [
-    ['flowers.png', 'Свежие цветы <br>каждый день', 'Сами принимаем поставки и следим за каждой партией цветов'],
-    ['creative.png', 'Авторский <br>подход', 'Флорист подбирает состав, форму и настроение под ваш повод'],
-    ['team-care.png', 'Забота в каждом <br>заказе', 'Вложим в букет памятку по уходу и средство для воды, чтобы цветы радовали вас как можно дольше'],
-    ['history.png', 'Победители <br>в команде', 'Наши флористы берут награды на чемпионатах Петербурга и России'],
+    ['flowers.webp', 'Свежие цветы <br>каждый день', 'Сами принимаем поставки и следим за каждой партией цветов'],
+    ['creative.webp', 'Авторский <br>подход', 'Флорист подбирает состав, форму и настроение под ваш повод'],
+    ['team-care.webp', 'Забота в каждом <br>заказе', 'Вложим в букет памятку по уходу и средство для воды, чтобы цветы радовали вас как можно дольше'],
+    ['history.webp', 'Победители <br>в команде', 'Наши флористы берут награды на чемпионатах Петербурга и России'],
 ];
 $history = [
     ['2026', 'Свадьбы и Luxury Collection', 'Собираем свадебные образы целиком, оформляем рестораны и запускаем Luxury Collection.', 'history-2026.webp'],
@@ -79,7 +78,8 @@ if (\Bitrix\Main\Loader::includeModule('iblock')) {
 
     <section class="about-wrap about-grid-four about-approach" aria-label="Наш подход">
         <?php foreach ($benefits as [$file, $title, $caption]): ?>
-            <article><img src="<?= $benefitImages . $file ?>" alt="" loading="lazy">
+            <article>
+                <div class="im ar cover round-clip"><img src="<?= $aboutImages . $file ?>" alt="" width="304" height="304" loading="lazy"></div>
                 <div><h2 class="display s beige"><?= $title ?></h2><p class="label"><?= $caption ?></p></div></article>
         <?php endforeach; ?>
     </section>
