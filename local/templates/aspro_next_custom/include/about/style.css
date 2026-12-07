@@ -68,6 +68,13 @@
 .company-about .about-timeline { margin-top: calc(var(--about-inset) * 2); padding: 0; list-style: none; }
 .about-timeline li { flex: 0 0 var(--about-card); }
 .about-year { padding-bottom: 28px; border-bottom: 1px solid var(--Warm); position: relative; }
+.about-timeline li:not(:last-child) .about-year::before {
+    content: '';
+    position: absolute;
+    inset-inline: 100% calc(-1 * var(--about-gutter));
+    inset-block-end: -1px;
+    border-bottom: inherit;
+}
 .about-year::after { content: ''; position: absolute; inset: auto auto -6px 0; width: 12px; height: 12px; border-radius: 50%; background: var(--LightGrey); }
 .about-timeline li[data-current] .about-year::after { background: var(--Beige); }
 .about-timeline li:not([data-current]) .about-year { color: var(--Black); }
