@@ -428,7 +428,7 @@ if (empty($arResult['CAN_BUY'])) {
 
             <?if ($isGiftCertificate):?>
                 <div class="product-item">
-                    <?$giftAccordion = $giftTabs; include $giftDirectory . 'accordion.php';?>
+                    <?$giftAccordion = $giftTabs; $giftAnswerSize = 's'; include $giftDirectory . 'accordion.php';?>
                 </div>
             <?else:?>
             <?$APPLICATION->IncludeFile(

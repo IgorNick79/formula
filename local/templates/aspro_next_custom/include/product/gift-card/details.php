@@ -25,6 +25,6 @@
 <section class="section-gift-certificate-faq">
     <div class="container">
         <h2 class="heading l">Вопросы и ответы</h2>
-        <?php $giftAccordion = $giftQuestions; include __DIR__ . '/accordion.php'; ?>
+        <?php $giftAccordion = $giftQuestions; $giftAnswerSize = 'm'; include __DIR__ . '/accordion.php'; ?>
     </div>
 </section>
