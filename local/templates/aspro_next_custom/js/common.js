@@ -1117,11 +1117,12 @@ $(function () {
     });
 })();
 (function () {
-    var video = document.querySelector('video[data-care-video-src]');
-    if (!video || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var videos = document.querySelectorAll('video[data-care-video-src]');
+    if (!videos.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     var observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
+            var video = entry.target;
             if (!entry.isIntersecting || entry.intersectionRatio === 0) {
                 video.pause();
                 return;
@@ -1133,5 +1134,7 @@ $(function () {
             });
         });
     });
-    observer.observe(video);
+    videos.forEach(function (video) {
+        observer.observe(video);
+    });
 })();

@@ -2,15 +2,9 @@
     min-width: 0;
 }
 
-.product-care-media video,
+.section-care video[data-care-video-src],
 .product-care-media img {
     display: block;
     width: 100%;
     height: auto;
-}
-
-@media (max-width: 999px) {
-    .product-care-media {
-        margin-top: 32px;
-    }
 }

@@ -45,7 +45,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="product-care-media col-8">
+			<div class="product-care-media col-8 desktop-only">
 				<video width="1920" height="1080" muted playsinline loop preload="none"
 					poster="<?=SITE_TEMPLATE_PATH?>/assets/product-care/flower-care.webp"
 					data-care-video-src="<?=SITE_TEMPLATE_PATH?>/assets/product-care/flower-care.mp4" aria-hidden="true">
