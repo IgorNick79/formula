@@ -1,7 +1,7 @@
 	<section class="section-subscribe indent-null" id="newsletter">
 		<div class="container grid-gap mb-column">
 			<div class="flex col-7 display s beige">Подпишитесь на нашу рассылку, чтобы <br>быть в курсе наших новинок и акций!</div>
-            <form action="/local/ajax/newsletter.php" method="post" class="form col-5" data-feedback-form>
+            <form action="/local/ajax/newsletter.php" method="post" class="form col-5" data-feedback-form data-feedback-consent>
                 <?= bitrix_sessid_post() ?>
                 <div class="flex mb-column">
                 	<label class="hidden" for="email">Email для подписки</label>
