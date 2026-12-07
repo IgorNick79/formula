@@ -21,6 +21,19 @@
         return node;
     }
 
+    function syncSubmitState(form) {
+        const busy = form.getAttribute('aria-busy') === 'true';
+        const consentRequired = form.hasAttribute('data-feedback-consent');
+        const agreed = form.querySelector('input[type="checkbox"][name="agree"]')?.checked;
+        form.querySelector('[type=submit]').disabled = busy || (consentRequired && !agreed);
+    }
+
+    document.addEventListener('change', event => {
+        if (event.target.matches('[data-feedback-consent] input[name="agree"]')) {
+            syncSubmitState(event.target.form);
+        }
+    });
+
     document.addEventListener('click', async event => {
         const opener = event.target.closest('[data-popup="callback"], .vacancy-page [data-popup="resume"]');
         if (opener) {
@@ -96,15 +109,16 @@
         if (!form.matches('[data-feedback-form]')) return;
         event.preventDefault();
         if (form.getAttribute('aria-busy') === 'true') return;
+        syncSubmitState(form);
+        if (form.querySelector('[type=submit]').disabled) return;
 
         const body = new FormData(form);
-        const submit = form.querySelector('[type=submit]');
         const currentStatus = form.querySelector('[data-feedback-status]');
         const pending = message('Отправляем…');
         if (currentStatus) currentStatus.replaceWith(pending);
         else form.append(pending);
         form.setAttribute('aria-busy', 'true');
-        submit.disabled = true;
+        syncSubmitState(form);
         try {
             const page = await request(form.action, { method: 'POST', body });
             const status = page.querySelector('[data-feedback-status]');
@@ -121,7 +135,7 @@
             pending.replaceWith(message('Не удалось отправить форму. Повторите попытку.', true));
         } finally {
             form.removeAttribute('aria-busy');
-            submit.disabled = false;
+            syncSubmitState(form);
         }
     });
 })();
