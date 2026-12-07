@@ -328,10 +328,14 @@ body.has-hero, body {
 			top: 8px;
 		}
 		.fav {
-			right: 4px;
-			top: 4px;
+			right: 0;
+			top: 0;
 			width: 32px;
 			height: 32px;
+			svg {
+				width: 14px;
+				height: 14px;
+			}
 		}
 		.hover {
 			opacity: 1;

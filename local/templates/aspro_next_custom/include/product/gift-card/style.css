@@ -50,7 +50,7 @@
 }
 
 .gift-certificate-accordion .answer {
-    padding: 6px min(4vw, 64px) 20px 0;
+    padding: 6px 0 20px;
 }
 
 .gift-certificate-steps {

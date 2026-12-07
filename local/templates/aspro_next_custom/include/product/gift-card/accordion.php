@@ -12,8 +12,8 @@
                 </svg>
             </button>
             <div class="gift-certificate-accordion__panel" id="<?=$panelId?>" inert>
-                <div class="gift-certificate-accordion__inner">
-                    <div class="text editorial <?=$giftAnswerSize?> answer"><?=$answer?></div>
+                <div class="gift-certificate-accordion__inner grid grid-gap">
+                    <div class="text editorial <?=$giftAnswerSize?> answer col-8"><?=$answer?></div>
                 </div>
             </div>
         </div>
