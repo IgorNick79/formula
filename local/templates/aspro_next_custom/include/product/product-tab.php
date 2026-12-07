@@ -176,8 +176,8 @@ $firstOpen = $order[0];
             </svg>
         </div>
         <div class="block"><div class="inner">
-            <div class="text ui l">
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>
+            <div class="text editorial m">
+                При оформлении заказа выберите курьерскую доставку или самовывоз из салона. Подробнее о <a class="link-slide underline" href="/help/delivery/">доставке</a> и <a class="link-slide underline" href="/help/payment/">способах оплаты</a>.
             </div>
         </div></div>
     </div>
@@ -193,8 +193,8 @@ $firstOpen = $order[0];
             </svg>
         </div>
         <div class="block"><div class="inner">
-            <div class="text ui l">
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+            <div class="text editorial m">
+                Баланс бонусов и историю операций можно посмотреть в личном кабинете. Подробнее об <a class="link-slide underline" href="/help/loyality/">условиях программы лояльности</a>.
             </div>
         </div></div>
     </div>
@@ -210,8 +210,8 @@ $firstOpen = $order[0];
             </svg>
         </div>
         <div class="block"><div class="inner">
-            <div class="text ui l">
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+            <div class="text editorial m">
+                Подрежьте стебли под углом, поставьте букет в чистую воду и держите его подальше от батарей и прямого солнца. <a class="link-slide underline" href="/blog/ukhod-za-tsvetami/ukhod-za-tsvetami-kak-sokhranit-buket-i-kompozitsiyu-svezhimi/">Больше советов по уходу за цветами</a> — в журнале.
             </div>
         </div></div>
     </div>

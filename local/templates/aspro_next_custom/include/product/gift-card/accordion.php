@@ -13,7 +13,7 @@
             </button>
             <div class="gift-certificate-accordion__panel" id="<?=$panelId?>" inert>
                 <div class="gift-certificate-accordion__inner">
-                    <div class="body m answer"><?=$answer?></div>
+                    <div class="text editorial m answer"><?=$answer?></div>
                 </div>
             </div>
         </div>
