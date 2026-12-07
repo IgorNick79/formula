@@ -24,7 +24,7 @@ $giftQuestions = [
 ];
 $giftAdvantages = [
     ['image' => $giftImages . 'adv-1_vmeste-s-buketom.webp', 'title' => "Вместе\nс букетом", 'description' => 'Вложим сертификат в букет или привезём отдельно по Санкт-Петербургу до 23:00'],
-    ['image' => $giftImages . 'adv-2_svoboda-vybora.webp', 'title' => "Свобода\nвыбора", 'description' => 'Скидка действует на букеты и композиции <nobr>на сайте</nobr> и в наших салонах'],
+    ['image' => $giftImages . 'adv-2_svoboda-vybora.webp', 'title' => "Свобода\nвыбора", 'description' => 'Скидка действует на букеты и композиции на сайте и в наших салонах'],
     ['image' => $giftImages . 'adv-3_priyatno-vruchit.webp', 'title' => "Приятно\nвручить лично", 'description' => 'Плотная бумага и конверт в стиле салона: подарок, который хочется сохранить'],
     ['image' => $giftImages . 'adv-4_opyt-i-vkus.webp', 'title' => "Опыт\nи вкус", 'description' => 'Двадцать лет создаём букеты и оформляем события в Санкт-Петербурге'],
 ];
