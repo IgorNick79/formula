@@ -2,7 +2,7 @@
 		<div class="container">
 			<div class="columns same gap">
 				<div class="item flex gap">
-					<div class="im ar cover"><img src="<?= SITE_TEMPLATE_PATH ?>/images/2.webp" alt=""></div>
+					<div class="im ar cover"><img src="<?= SITE_TEMPLATE_PATH ?>/images/offer.webp" alt=""></div>
 					<div class="block">
 						<div class="flex-column space-between">
 							<div class="text flex-grow">
@@ -18,7 +18,7 @@
 					</div>
 				</div>
 				<div class="item flex gap">
-					<div class="im ar cover"><img src="<?= SITE_TEMPLATE_PATH ?>/images/2.webp" alt=""></div>
+					<div class="im ar cover"><img src="<?= SITE_TEMPLATE_PATH ?>/images/offer.webp" alt=""></div>
 					<div class="block">
 						<div class="flex-column space-between">
 							<div class="text flex-grow">
