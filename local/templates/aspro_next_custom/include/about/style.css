@@ -24,11 +24,7 @@
 .about-nav a { display: flex; align-items: center; height: 100%; }
 .about-nav a:is([aria-current], :hover) { color: var(--Beige); }
 .about-hero .about-statement { margin: 0 0 48px; max-width: 83.3%; text-indent: 60%; }
-@media (min-width: 1000px) {
-    body:has(.header.fixed) .about-nav.section-anchor { top: var(--about-header-height, 89px); }
-}
 @media (max-width: 999px) {
-    .about-nav.section-anchor { top: var(--about-header-height, 56px); }
     .about-nav ul { min-width: 0; overflow-x: auto; scrollbar-width: none; gap: 24px; white-space: nowrap; }
     .about-nav ul li { flex: 0 0 auto; }
 }

@@ -33,13 +33,6 @@ document.addEventListener('DOMContentLoaded', () => {
     updateTimeline();
 
     const nav = about.querySelector('.about-nav');
-    const header = document.querySelector('.header');
-    if (header) {
-        const syncHeaderHeight = () => about.style.setProperty('--about-header-height', header.offsetHeight + 'px');
-        syncHeaderHeight();
-        new ResizeObserver(syncHeaderHeight).observe(header);
-    }
-
     const syncNavigation = () => {
         const hash = window.location.hash || '#about-us';
         nav.querySelectorAll('a[href^="#"]').forEach(link => {
