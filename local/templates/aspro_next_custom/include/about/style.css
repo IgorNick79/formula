@@ -104,7 +104,7 @@
 .about-salon-grid article img { display: block; width: 100%; aspect-ratio: 836 / 480; object-fit: cover; border-radius: 2px; margin-bottom: var(--about-inset); }
 .about-salon-grid .ui { display: inline-block; margin-top: 12px; }
 .about-request { margin-inline: var(--edge); padding-block: var(--about-gap); }
-.about-request-grid { display: grid; grid-template-columns: minmax(0, 342px) minmax(0, 554px); gap: clamp(24px, 8vw, 152px); }
+.about-request-grid > .about-request-form { grid-column: 5 / span 4; min-width: 0; }
 .about-request-grid > div:first-child h3 { margin-top: 32px; }
 .about-request-grid > div:first-child p { margin-top: 20px; }
 .about-request-grid > div:first-child a.ui { display: inline-block; margin-top: 8px; }
@@ -142,7 +142,9 @@
     .about-history .arrows, .about-salons .about-section-heading p { display: none; }
     .company-about .about-timeline { margin-top: 24px; margin-inline-end: calc(-1 * var(--about-edge)); }
     .about-awards { grid-template-columns: 1fr; margin-top: 24px; gap: 24px; }
-    .about-florist, .about-request-grid { grid-template-columns: 1fr; gap: 32px; }
+    .about-florist { grid-template-columns: 1fr; gap: 32px; }
+    .about-request-grid { row-gap: 32px; }
+    .about-request-grid > :is(.col-3, .about-request-form) { grid-column: 1 / -1; }
     .about-florist > div { margin: 0; }
     .about-staff { margin-top: 32px; }
     .about-careers { padding: 48px clamp(16px, 8.53vw, 32px); }

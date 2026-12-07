@@ -109,7 +109,7 @@ if (\Bitrix\Main\Loader::includeModule('iblock')) {
         <div class="about-awards">
             <?php foreach ($awards as [$year, $title, $subtitle, $result]): ?>
                 <article><p class="display s beige"><img src="<?= $aboutImages ?>laurel-left.svg" alt=""><?= $year ?><img src="<?= $aboutImages ?>laurel-right.svg" alt=""></p>
-                    <p class="body m"><?= $title ?><br><?= $subtitle ?></p><p class="body xs beige"><?= $result ?></p></article>
+                    <p class="body m"><?= $title ?><br><?= $subtitle ?></p><p class="body m beige"><?= $result ?></p></article>
             <?php endforeach; ?>
         </div>
     </section>
@@ -176,8 +176,8 @@ if (\Bitrix\Main\Loader::includeModule('iblock')) {
     </div>
 
     <section class="about-request" id="about-request">
-        <div class="about-wrap about-request-grid">
-            <div><h2 class="heading l beige">Отправить заявку</h2>
+        <div class="about-wrap grid-gap about-request-grid">
+            <div class="col-3"><h2 class="heading l beige">Отправить заявку</h2>
                 <p class="body s">Расскажите, что вы задумали: букет, оформление события или подарок, даже если пока это только настроение. Мы перезвоним, ответим на вопросы и вместе продумаем все детали.</p>
                 <h3 class="heading m">Справочная служба:</h3><a class="ui l" href="tel:+78123170800">+7 (812) 317-08-00</a>
                 <h3 class="heading m">E-mail:</h3><a class="ui l" href="mailto:info@formulabuketa.ru">info@formulabuketa.ru</a>
