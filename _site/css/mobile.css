@@ -1040,6 +1040,7 @@ body.has-hero, body {
 
 
 #cart-panel:has(.cart-items) {
+    --panel-addon-edge: 16px;
     top: 32px;
     height: calc(100dvh - 32px);
     padding: 16px;
@@ -1047,6 +1048,18 @@ body.has-hero, body {
     .panel-top { padding-bottom: 16px; }
     .cart-items .item > .flex-grow { min-width: 0; }
     .panel-bottom a { width: 100%; }
+}
+
+.cart-panel .panel-addons {
+    --panel-addon-card: 104px;
+
+    .tab-data {
+        margin-top: 8px;
+    }
+
+    .arrows {
+        display: none;
+    }
 }
 
 .section-product .product-item {

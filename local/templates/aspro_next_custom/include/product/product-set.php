@@ -156,13 +156,10 @@ $active = array_filter($tabs, static fn($t) => !empty($t['items']));
 if (!$active) return;
 
 $firstKey = array_key_first($active);
-if ($inPanel) {
-    require __DIR__ . '/product-set-panel.php';
-    return;
-}
+$basketIds = $arParams['BASKET_IDS'] ?? [];
 ?>
 
-<div class="product-item product-set" data-addons>
+<div class="product-item product-set<?= $inPanel ? ' panel-addons' : '' ?>" data-addons<?= $inPanel ? ' data-panel-addons' : '' ?>>
     <div class="tab-nav flex center space-between">
         <div class="ui l flex">
             <span class="beige">Добавить:</span>
@@ -177,12 +174,13 @@ if ($inPanel) {
     </div>
 
     <?foreach ($active as $key => $tab):?>
-        <div class="tab-data slider mobile-deny" 
-             data-settings='{"slidesToShow":5, "slidesToScroll":5}'
+        <div class="tab-data<?= $inPanel ? '' : ' slider mobile-deny' ?>"
+             <?if (!$inPanel):?>data-settings='{"slidesToShow":5, "slidesToScroll":5}'<?endif;?>
              data-tab-content="<?=htmlspecialcharsbx($key)?>"
              <?=($key !== $firstKey ? 'style="display:none"' : '')?>>
             <div class="items">
                 <?foreach ($tab['items'] as $item):?>
+                    <?$inBasket = $inPanel && in_array($item['ID'], $basketIds, true);?>
                     <div class="item">
                         <div class="im ar round-clip cover">
                             <a href="<?=htmlspecialcharsbx($item['URL'])?>">
@@ -193,11 +191,11 @@ if ($inPanel) {
                             <?if ($item['PRICE_HTML']):?>
                                 <button type="button" class="buy-set to-cart" title="Добавить к заказу"
                                         data-item="<?=(int)$item['ID']?>"
-                                        data-iblockid="<?=CATALOG_IBLOCK_ID?>"
+                                        data-iblockid="<?=$IBLOCK_ID?>"
                                         data-quantity="1"
                                         data-tab="<?=htmlspecialcharsbx($key)?>"
                                         aria-label="Добавить в заказ"
-                                        aria-pressed="false">
+                                        aria-pressed="false"<?=$inBasket ? ' style="display: none;"' : ''?>>
                                     <svg class="icon s buy-set__plus" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M7.99512 2.25488C8.40923 2.25495 8.74505 2.59077 8.74512 3.00488V7.25H13C13.4142 7.25 13.75 7.58579 13.75 8C13.75 8.41421 13.4142 8.75 13 8.75H8.74512V13.0049C8.74512 13.4191 8.40927 13.7548 7.99512 13.7549C7.5809 13.7549 7.24512 13.4191 7.24512 13.0049V8.75H3C2.58579 8.75 2.25 8.41421 2.25 8C2.25 7.58579 2.58579 7.25 3 7.25H7.24512V3.00488C7.24518 2.59072 7.58094 2.25488 7.99512 2.25488Z" fill="currentColor"/></svg>
                                     <svg class="buy-set__loader" width="20" height="4" viewBox="0 0 20 4" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                         <circle opacity="0.3" cx="2" cy="2" r="2" fill="white"/>
@@ -205,9 +203,9 @@ if ($inPanel) {
                                         <circle cx="18" cy="2" r="2" fill="white"/>
                                     </svg>
                                 </button>
-                                <button type="button" class="buy-set in-cart" title="Открыть корзину"
-                                        data-item="<?=(int)$item['ID']?>" aria-label="Товар в корзине. Открыть корзину"
-                                        style="display: none;">
+                                <button type="button" class="buy-set in-cart" title="<?=$inPanel ? 'Товар уже в корзине' : 'Открыть корзину'?>"
+                                        data-item="<?=(int)$item['ID']?>" aria-label="<?=$inPanel ? 'Товар уже в корзине' : 'Товар в корзине. Открыть корзину'?>"
+                                        style="display: none;"<?=$inPanel ? ' disabled' : ''?>>
                                     <svg class="icon s" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                         <path d="M12.6904 4.19238C12.9914 3.90783 13.4793 3.90783 13.7803 4.19238C14.0811 4.47694 14.0812 4.93815 13.7803 5.22266L6.84277 11.7793C6.83982 11.7822 6.83797 11.7862 6.83496 11.7891C6.53402 12.0735 6.04516 12.0734 5.74414 11.7891L2.23438 8.4707C1.93357 8.18614 1.93344 7.72492 2.23438 7.44043C2.53531 7.15595 3.0232 7.15608 3.32422 7.44043L6.28906 10.2432L12.6904 4.19238Z" fill="currentColor"/>
                                     </svg>
@@ -216,7 +214,7 @@ if ($inPanel) {
                         </div>
                         <div class="text">
                             <div class="heading s">
-                                <a href="<?=htmlspecialcharsbx($item['URL'])?>"><?=typographQuotes($item['NAME'])?></a>
+                                <a href="<?=htmlspecialcharsbx($item['URL'])?>"><?=htmlspecialcharsbx(typographQuotes($item['NAME']), ENT_QUOTES, false)?></a>
                             </div>
                             <?if ($item['PRICE_HTML']):?>
                                 <div class="price s"><?=$item['PRICE_HTML']?></div>
@@ -227,31 +225,13 @@ if ($inPanel) {
             </div>
 
             <div class="arrows desktop-only flex center">
-                <button type="button" class="arr flex center prev" aria-label="Предыдущий слайд">
+                <button type="button" class="arr flex center prev" aria-label="Предыдущий слайд"<?=$inPanel ? ' data-addon-step="-1" disabled' : ''?>>
                     <svg class="icon s" aria-hidden="true"><use href="#icon-arrs"></use></svg>
                 </button>
-                <button type="button" class="arr flex center next" aria-label="Следующий слайд">
+                <button type="button" class="arr flex center next" aria-label="Следующий слайд"<?=$inPanel ? ' data-addon-step="1"' : ''?>>
                     <svg class="icon s" aria-hidden="true"><use href="#icon-arrs"></use></svg>
                 </button>
             </div>
         </div>
     <?endforeach;?>
 </div>
-
-<script>
-(function () {
-    var $root = $('[data-addons]');
-    if (!$root.length) return;
-
-    $root.on('click', '.tab-nav li', function () {
-        var key = $(this).data('tab');
-        if ($(this).hasClass('active')) return;
-
-        $(this).addClass('active').siblings().removeClass('active');
-        $root.find('[data-tab-content]').hide();
-        $root.find('[data-tab-content="' + key + '"]').show();
-
-        setTimeout(function () { $(window).trigger('resize'); }, 50);
-    });
-})();
-</script>

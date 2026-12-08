@@ -404,6 +404,16 @@ body {
 		}
 	}
 }
+@media (max-width: 1320px) {
+	.cart-panel .panel-addons {
+		--panel-addon-card: 120px;
+		--panel-addon-gap: 4px;
+
+		.tab-data {
+			margin-top: 12px;
+		}
+	}
+}
 .section-offer {
 	--indent: 100px;
 	@media (max-width: 1320px) {
