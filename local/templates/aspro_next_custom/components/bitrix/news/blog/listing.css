@@ -1,0 +1,7 @@
+.section-blog-list--journal .pagination .pageline {
+    justify-content: center;
+}
+
+.section-blog-list--journal .pagination .pageline > :is(.page-prev, .page-next) {
+    display: none;
+}

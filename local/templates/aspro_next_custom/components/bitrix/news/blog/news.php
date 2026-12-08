@@ -1,5 +1,6 @@
 <?if(!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED!==true)die();?>
 <?$this->setFrameMode(true);?>
+<?$this->addExternalCss($templateFolder . '/listing.css');?>
 <?
 \Bitrix\Main\Loader::includeModule('iblock');
 require_once __DIR__ . '/blog-tags.php';
@@ -8,8 +9,8 @@ $IBLOCK_ID = (int)$arParams['IBLOCK_ID'];
 $perPage   = (int)($arParams['NEWS_COUNT'] ?: 6);
 
 $publication = formulaBlogPublicationFilter($IBLOCK_ID);
-$tagIndex = formulaBlogTagIndex($publication);
 $selectedTag = formulaBlogSelectedTag();
+$tagIndex = $selectedTag !== '' ? formulaBlogTagIndex($publication) : [];
 $tagBaseUrl = ($arResult['FOLDER'] ?: SITE_DIR . 'blog/') . ($arResult['URL_TEMPLATES']['news'] ?? '');
 $pageHeading = formulaBlogTagHeading($tagIndex, $selectedTag, 'Журнал');
 
@@ -218,10 +219,9 @@ $getUrl = static function (array $item) use ($arResult, $sectionsMap): string {
     <?endif?>
 
     <?// ─── Список + популярные ───?>
-    <section class="section-blog-list">
+    <section class="section-blog-list section-blog-list--journal">
         <div class="container grid-gap">
             <div class="column-last">
-                <?php require __DIR__ . '/tag-navigation.php'; ?>
                 <?if($items):?>
                     <div class="title heading l">Свежие публикации</div>
                     <div class="blog items grid per2">
