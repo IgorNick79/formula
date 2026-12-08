@@ -309,6 +309,11 @@ if ($isAuth && $discountSum > 0 && $baseTotal > 0) {
                 </div>
             </div>
         </div>
+        <?php $APPLICATION->IncludeFile(
+            SITE_TEMPLATE_PATH . '/include/product/product-set.php',
+            ['PANEL' => true, 'BASKET_IDS' => $productIds],
+            ['MODE' => 'php', 'NAME' => 'Дополнения к заказу']
+        ); ?>
     </div>
     <div class="panel-bottom">
         <a href="/order/" class="button long l beige">Оформить заказ</a>

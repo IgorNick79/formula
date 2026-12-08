@@ -1,9 +1,10 @@
 <?if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 
 $arResult = is_array($arParams['RESULT'] ?? null) ? $arParams['RESULT'] : [];
+$inPanel = ($arParams['PANEL'] ?? false) === true;
 $ELEMENT_ID = (int)($arResult['ID'] ?? 0);
 $SECTIONS   = [ 'balls' => 119, 'cards' => 135, 'vases' => 136 ];
-$LIMIT      = 10;
+$LIMIT      = $inPanel ? 5 : 10;
 $IBLOCK_ID  = 18;
 
 if (!$SECTIONS) return;
@@ -39,6 +40,10 @@ foreach ($tabs as $key => &$tab) {
     if ($ELEMENT_ID) {
         $baseFilter['!ID'] = $ELEMENT_ID;
     }
+    if ($inPanel) {
+        $baseFilter['CHECK_PERMISSIONS'] = 'Y';
+        $baseFilter['CATALOG_AVAILABLE'] = 'Y';
+    }
 
     $collectedIds = [];
     $items        = [];
@@ -49,7 +54,7 @@ foreach ($tabs as $key => &$tab) {
         $colorFilter['PROPERTY_COLOR_REF2'] = $productColors;
 
         $rsColor = \CIBlockElement::GetList(
-            ['RAND' => 'RAND'],
+            $inPanel ? ['SORT' => 'ASC', 'ID' => 'ASC'] : ['RAND' => 'RAND'],
             $colorFilter,
             false,
             ['nTopCount' => $LIMIT],
@@ -73,7 +78,7 @@ foreach ($tabs as $key => &$tab) {
         }
 
         $rsRest = \CIBlockElement::GetList(
-            ['RAND' => 'RAND'],
+            $inPanel ? ['SORT' => 'ASC', 'ID' => 'ASC'] : ['RAND' => 'RAND'],
             $restFilter,
             false,
             ['nTopCount' => $need],
@@ -124,6 +129,7 @@ foreach ($tabs as $key => &$tab) {
         } elseif (!empty($opt['PRICE'])) {
             $price = (float)$opt['PRICE'];
         }
+        if ($inPanel && ($price <= 0 || empty($el['DETAIL_PAGE_URL']))) continue;
 
         $displayName = $el['NAME'];
         $shortName   = $el['PROPERTIES']['SHORT_NAME']['VALUE'] ?? '';
@@ -150,6 +156,10 @@ $active = array_filter($tabs, static fn($t) => !empty($t['items']));
 if (!$active) return;
 
 $firstKey = array_key_first($active);
+if ($inPanel) {
+    require __DIR__ . '/product-set-panel.php';
+    return;
+}
 ?>
 
 <div class="product-item product-set" data-addons>

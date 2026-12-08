@@ -1780,7 +1780,7 @@ html:has(body.show-cart) {
 	height: 100vh;
 	height: 100dvh;
 	background: #fff;
-	padding: 52px 64px;
+	padding: 32px 40px;
 	z-index: 1000;
 	transform: translateX(100%);
 	transition: transform .35s ease;
@@ -1885,9 +1885,14 @@ html:has(body.show-cart) {
 			.im {
 				height: 80px;
 			}
+			.flex-grow {
+				display: flex;
+				flex-direction: column;
+				gap: 4px;
+				justify-content: space-between;
+			}
 			.title {
 				gap: 10px;
-				margin-bottom: 4px;
 			}
 			.size {
 				width: 20px;
@@ -1926,6 +1931,42 @@ html:has(body.show-cart) {
 	}
 	.product-set .tab-data{
 		background: var(--WhiteWarm);
+	}
+	.panel-addons {
+		.tab-nav {
+			min-height: 46px;
+			height: auto;
+			gap: 8px;
+			flex-wrap: wrap;
+			padding-block: 4px;
+
+			> .flex { flex-wrap: wrap; }
+			.arrows { flex-shrink: 0; }
+		}
+		.tab-data .item {
+			gap: 12px;
+			padding: 12px;
+		}
+		.im {
+			flex: 0 0 56px;
+			width: 56px;
+		}
+		.flex-grow { min-width: 0; }
+		.icons { gap: 8px; }
+		.fav {
+			width: 24px;
+			height: 32px;
+			&.added { color: var(--Beige); }
+		}
+		.panel-addon-buy {
+			width: 32px;
+			height: 32px;
+			color: #fff;
+			background: var(--Beige);
+			border-radius: 50%;
+			&.is-loading { opacity: .5; }
+		}
+		[hidden] { display: none; }
 	}
 	.promocode {
 		gap: 10px;
@@ -2418,6 +2459,11 @@ html:has(body.show-cart) {
 					z-index: -1;
 					border-radius: 4px;
 					overflow: hidden;
+					will-change: border-radius;
+					transition: border-radius .2s;
+				}
+				&:not(.active):hover span {
+					border-radius: 50%;
 				}
 				svg {
 					color: #fff;

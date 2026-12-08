@@ -755,6 +755,38 @@ $(function () {
         document.documentElement.style.removeProperty('--cart-scrollbar-gutter');
     }
 
+    function showPanelAddon(root, tab, index) {
+        var tabs = Array.from(root.querySelectorAll('[data-panel-addon-tab]'));
+        var current = tabs.find(function (button) { return button.dataset.panelAddonTab === tab; }) || tabs[0];
+        tabs.forEach(function (button) {
+            button.setAttribute('aria-pressed', String(button === current));
+            button.parentElement.classList.toggle('active', button === current);
+        });
+        root.querySelectorAll('[data-panel-addon-items]').forEach(function (group) {
+            group.hidden = group.dataset.panelAddonItems !== current.dataset.panelAddonTab;
+            if (group.hidden) return;
+            var items = Array.from(group.querySelectorAll('[data-panel-addon-item]'));
+            index = Math.max(0, Math.min(index, items.length - 1));
+            items.forEach(function (item, i) { item.hidden = i !== index; });
+            root.dataset.panelAddonIndex = index;
+            root.querySelector('[data-panel-addon-count]').textContent = (index + 1) + ' из ' + items.length;
+            root.querySelector('[data-panel-addon-step="-1"]').disabled = index === 0;
+            root.querySelector('[data-panel-addon-step="1"]').disabled = index === items.length - 1;
+        });
+    }
+
+    $(document).on('click', '[data-panel-addon-tab], [data-panel-addon-step]', function () {
+        var root = this.closest('[data-panel-addons]');
+        var current = root.querySelector('[data-panel-addon-tab][aria-pressed="true"]');
+        if (this === current) return;
+        if (this.hasAttribute('data-panel-addon-tab')) {
+            showPanelAddon(root, this.dataset.panelAddonTab, 0);
+        } else {
+            showPanelAddon(root, current.dataset.panelAddonTab,
+                Number(root.dataset.panelAddonIndex || 0) + Number(this.dataset.panelAddonStep));
+        }
+    });
+
     function reload() {
         if (!$p().length) return;
         return $.ajax({
@@ -764,7 +796,16 @@ $(function () {
             cache:    false,
             timeout:  15000,
             success:  function (html) {
+                var previous = $p().find('[data-panel-addons]')[0];
+                var scroll = $p().find('.panel-main').scrollTop();
                 $p().html(html);
+                var addons = $p().find('[data-panel-addons]')[0];
+                if (previous && addons) {
+                    var tab = previous.querySelector('[data-panel-addon-tab][aria-pressed="true"]');
+                    showPanelAddon(addons, tab.dataset.panelAddonTab, Number(previous.dataset.panelAddonIndex || 0));
+                    $p().find('.panel-main').scrollTop(scroll);
+                }
+                if (addons) document.dispatchEvent(new Event('formula:wishlist:render'));
                 setBasketCount($p().find('[data-basket-item]').length);
             },
             error: function () {
@@ -949,8 +990,8 @@ $(function () {
         if (data.get('add_item') !== 'Y' || !/^\d+$/.test(productId))
             return;
 
-        var buttons = $('[data-addons] .buy-set.to-cart[data-item="' + productId + '"]');
-        if (!buttons.is('.clicked'))
+        var buttons = $('[data-addons] .buy-set.to-cart.clicked[data-item="' + productId + '"]');
+        if (!buttons.length)
             return;
 
         var loadingStarted = performance.now();
