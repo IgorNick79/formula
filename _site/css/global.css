@@ -1559,6 +1559,12 @@ body.menu-opened {
 		flex-shrink: 0;
 	}
 }
+@media (min-width: 1000px) {
+	body:has(.header.fixed) .section-anchor {
+		top: var(--anchor-header-offset, 0px);
+		transition: top .3s ease;
+	}
+}
 .section-image {
 	.block {
 		position: relative;
@@ -2431,6 +2437,7 @@ html:has(body.show-cart) {
 		}
 		.circ-wrap {
 			gap: 4px;
+			margin: 0 2px;
 			&:not(.active) {
 				display: none;
 			}

@@ -5,7 +5,7 @@
 					<div class="heading l flex-grow">Наш сервис для вас</div>
 					<div class="all-link ui l">
 						<a href="/services/" class="link-slide underline">
-							<span>все наши услуги</span>
+							<span>все <span class="desktop-only">наши</span> услуги</span>
 						</a>
 					</div>
 					<div class="arr flex center prev"><svg class="icon"><use href="#icon-arr"></use></svg></div>

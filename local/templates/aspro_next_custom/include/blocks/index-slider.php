@@ -36,7 +36,7 @@ $uid = 'slider_' . substr(md5($title . $link . $slides), 0, 8);
                 <?if ($link && $linkText):?>
                     <div class="all-link ui l">
                         <a href="<?=htmlspecialcharsbx($link)?>" class="link-slide underline">
-                            <span><?=htmlspecialcharsbx($linkText)?></span>
+                            <span><?=$linkText?></span>
                         </a>
                     </div>
                 <?endif;?>

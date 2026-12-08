@@ -320,6 +320,16 @@ $(function () {
   var $top = $('.header');
   var lastY = $(window).scrollTop();
   var threshold = 20;
+  const header = $top[0];
+  const anchor = document.querySelector('.section-anchor');
+  const syncAnchorOffset = () => {
+    if (header?.classList.contains('fixed') && anchor) {
+      anchor.style.setProperty('--anchor-header-offset', header.offsetHeight + 'px');
+    }
+  };
+  if (header && anchor && 'ResizeObserver' in window) {
+    new ResizeObserver(syncAnchorOffset).observe(header);
+  }
 
   $(window).on('scroll', function () {
     var y = $(window).scrollTop();
@@ -327,8 +337,9 @@ $(function () {
 
     if (y <= $(window).height()) {
       $top.removeClass('fixed');
-    } else if (diff > threshold) {
+    } else if (diff > threshold && !$top.hasClass('fixed')) {
       $top.addClass('fixed');
+      syncAnchorOffset();
     } else if (diff < -threshold) {
       $top.removeClass('fixed');
     }

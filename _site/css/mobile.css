@@ -67,6 +67,7 @@ body.has-hero, body {
 :root {
 	--edge: 16px;
 	--section-gap: 56px;
+	--section-gap-s: 40px;
 	--boxGap: 16px;
 }
 .heading {
@@ -148,7 +149,7 @@ body.has-hero, body {
 /* blocks ---------------------------------------------- */
 .finder {
 	margin-top: 24px;
-	
+
 	.select {
 		display: flex;
 		align-items: center;
@@ -160,8 +161,9 @@ body.has-hero, body {
 	.select-lay {
 		margin-top: 4px;
 	}
-	.options {
+	.tags {
 		display: flex;
+		flex-wrap: nowrap;
 		overflow-x: auto;
 		-webkit-overflow-scrolling: touch;
 		gap: 8px;
@@ -218,9 +220,20 @@ body.has-hero, body {
 	}
 }
 
-.section-anchor .block:has(.viewtype) > ul {
-	min-width: 0;
-	overflow-x: auto;
+.section-anchor {
+	ul {
+		min-width: 0;
+		height: 36px;
+		overflow-x: auto;
+		gap: 24px;
+		-webkit-overflow-scrolling: touch;
+	}
+	li {
+		white-space: nowrap;
+	}
+	.viewtype {
+		display: none;
+	}
 }
 
 .section-catalog {
@@ -363,10 +376,10 @@ body.has-hero, body {
 	}
 	
 	.collection {
-		height: 772px;
+		height: calc((100vw - 32px)*1.25);
 
 		&::after {
-			height: 250px;
+			height: 132px;
 		}
 		.im {
 			height: 100%;
@@ -376,7 +389,8 @@ body.has-hero, body {
 		display: flex;
 		flex-direction: column;
 		.item {
-			aspect-ratio: 1 / 1.25;
+			aspect-ratio: auto;
+			height: calc((100vw - 32px)*1.25);
 		}
 	}
 	.item {
@@ -430,6 +444,9 @@ body.has-hero, body {
 	--section-grad: 110px;
 	overflow: hidden;
 	.slider {
+		.items {
+			width: calc(75% - 2px);
+		}
 		.items:not(.slick-initialized) {
 			.item:not(:nth-child(-n+2)) {
 				display: none;
