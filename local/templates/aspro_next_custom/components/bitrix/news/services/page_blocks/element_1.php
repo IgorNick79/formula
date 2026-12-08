@@ -1,7 +1,8 @@
 <?$APPLICATION->IncludeComponent(
 	"bitrix:news.detail",
-	!empty($useWeddingLayout) ? "wedding-service" : "news",
+	!empty($servicePath) ? "service" : "news",
 	Array(
+		"SERVICE_CONTENT_PATH" => $servicePath ?? '',
 		"S_ASK_QUESTION" => $arParams["S_ASK_QUESTION"],
 		"S_ORDER_SERVISE" => $arParams["S_ORDER_SERVISE"],
 		"T_GALLERY" => $arParams["T_GALLERY"],
@@ -60,7 +61,7 @@
 	),
 	$component
 );?>
-<?if (!empty($useWeddingLayout)) return;?>
+<?if (!empty($servicePath)) return;?>
 <?global $isHideLeftBlock;?>
 <?if(in_array('FORM_QUESTION', $arParams['DETAIL_PROPERTY_CODE']) && $arElement['PROPERTY_FORM_QUESTION_VALUE'] && $isHideLeftBlock):?>
 	<div class="row">

@@ -7,7 +7,7 @@ $arItemFilter = CNext::GetCurrentElementFilter($arResult['VARIABLES'], $arParams
 global $APPLICATION;
 $APPLICATION->SetAdditionalCSS(SITE_TEMPLATE_PATH.'/css/animation/animate.min.css');
 
-$arElement = CNextCache::CIblockElement_GetList(array('CACHE' => array('TAG' => CNextCache::GetIBlockCacheTag($arParams['IBLOCK_ID']), 'MULTI' => 'N')), $arItemFilter, false, false, array('ID', 'PREVIEW_TEXT', 'IBLOCK_SECTION_ID', 'PREVIEW_PICTURE', 'DETAIL_PICTURE', 'DETAIL_PAGE_URL', 'LIST_PAGE_URL', 'PROPERTY_LINK_PROJECTS', 'PROPERTY_LINK_GOODS', 'PROPERTY_LINK_REVIEWS', 'PROPERTY_LINK_STAFF', 'PROPERTY_FORM_QUESTION', 'PROPERTY_LINK_SERVICES', 'PROPERTY_LINK_GOODS_FILTER'));
+$arElement = CNextCache::CIblockElement_GetList(array('CACHE' => array('TAG' => CNextCache::GetIBlockCacheTag($arParams['IBLOCK_ID']), 'MULTI' => 'N')), $arItemFilter, false, false, array('ID', 'CODE', 'PREVIEW_TEXT', 'IBLOCK_SECTION_ID', 'PREVIEW_PICTURE', 'DETAIL_PICTURE', 'DETAIL_PAGE_URL', 'LIST_PAGE_URL', 'PROPERTY_LINK_PROJECTS', 'PROPERTY_LINK_GOODS', 'PROPERTY_LINK_REVIEWS', 'PROPERTY_LINK_STAFF', 'PROPERTY_FORM_QUESTION', 'PROPERTY_LINK_SERVICES', 'PROPERTY_LINK_GOODS_FILTER'));
 
 if($arParams["SHOW_NEXT_ELEMENT"] == "Y")
 {
@@ -56,8 +56,15 @@ if($arParams["SHOW_NEXT_ELEMENT"] == "Y")
 		)
 	);?>
 	<?
-	$useWeddingLayout = ($arResult['VARIABLES']['ELEMENT_CODE'] ?? '') === 'svadebnye-bukety-i-oformlenie';
-	if ($useWeddingLayout) {
+	$serviceCode = (string)($arElement['CODE'] ?? '');
+	$servicePath = '';
+	if (preg_match('/\A[a-z0-9][a-z0-9_-]*\z/i', $serviceCode)) {
+		$contentPath = SITE_TEMPLATE_PATH . '/include/service/' . $serviceCode;
+		if (is_file($_SERVER['DOCUMENT_ROOT'] . $contentPath . '/content.php')) {
+			$servicePath = $contentPath;
+		}
+	}
+	if ($servicePath !== '') {
 		require __DIR__ . '/page_blocks/element_1.php';
 		return;
 	}

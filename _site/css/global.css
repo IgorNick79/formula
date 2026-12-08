@@ -3026,9 +3026,13 @@ html:has(body.show-cart) {
 	}
 }
 .section-step {
+	--gradH: 100px;
 	.heading.card {
 		text-transform: none;
 		margin: 16px 0 12px;
+	}
+	.im {
+		position: relative;
 	}
 }
 .section-about {
