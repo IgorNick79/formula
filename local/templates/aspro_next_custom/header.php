@@ -16,6 +16,37 @@ if ($isAboutOverview) {
 ?>
 <?
 require_once __DIR__ . '/include/functions.php';
+
+$headerCartCount = 0;
+if (\Bitrix\Main\Loader::includeModule('sale') && ($basketUserId = \Bitrix\Sale\Fuser::getId(true))) {
+    $headerCartCount = (int)\Bitrix\Sale\Internals\BasketTable::getCount([
+        '=FUSER_ID' => $basketUserId,
+        '=LID' => SITE_ID,
+        '=ORDER_ID' => null,
+        '=CAN_BUY' => 'Y',
+        '=DELAY' => 'N',
+    ]);
+}
+
+$renderHeaderCart = static function (string $areaId) use ($headerCartCount): void {
+    ?>
+    <a href="/basket/" aria-label="Корзина" aria-describedby="<?=$areaId?>-value" class="cart-trigger">
+        <svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
+        <span id="<?=$areaId?>">
+            <?php
+            // Shared composite HTML must contain no visitor-specific basket data.
+            $frame = new \Bitrix\Main\Composite\BufferArea($areaId, false);
+            $frame->setBrowserStorage(false);
+            $frame->begin();
+            ?>
+            <span id="<?=$areaId?>-value" data-cart-count<?= $headerCartCount === 0 ? ' hidden' : '' ?>><?=$headerCartCount?></span>
+            <?php $frame->beginStub(); ?>
+            <span id="<?=$areaId?>-value" data-cart-count hidden></span>
+            <?php $frame->end(); ?>
+        </span>
+    </a>
+    <?php
+};
 ?>
 <!DOCTYPE html>
 <html lang="<?=LANGUAGE_ID?>">
@@ -240,9 +271,7 @@ window.setBasketStatusBtn = window.setBasketStatusBtn || function () {};
                 <a href="/favorites/" aria-label="Избранное">
                     <svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg>
                 </a>
-                <a href="/basket/" aria-label="Корзина" class="cart-trigger">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
-                </a>
+                <?php $renderHeaderCart('formula-cart-desktop'); ?>
             </div>
         </div>
     </div>
@@ -264,9 +293,7 @@ window.setBasketStatusBtn = window.setBasketStatusBtn || function () {};
             <button type="button" aria-label="Поиск" class="search-trigger">
                 <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
             </button>
-            <a href="/basket/" aria-label="Корзина" class="cart-trigger">
-                <svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
-            </a>
+            <?php $renderHeaderCart('formula-cart-mobile'); ?>
         </div>
     </div>
 </header>

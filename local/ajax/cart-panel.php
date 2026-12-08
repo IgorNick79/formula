@@ -22,8 +22,12 @@ $fuserId = Sale\Fuser::getId();
 $basket  = Sale\Basket::loadItemsForFUser($fuserId, $siteId);
 
 $productIds = [];
+$basketCount = 0;
 foreach ($basket as $item) {
     $productIds[] = (int)$item->getProductId();
+    if (!$item->isDelay() && $item->canBuy()) {
+        $basketCount++;
+    }
 }
 $productIds = array_values(array_unique($productIds));
 
@@ -120,7 +124,7 @@ if ($isAuth && $discountSum > 0 && $baseTotal > 0) {
     </symbol>
 </svg>
 
-<div class="panel-top flex space-between">
+<div class="panel-top flex space-between" data-cart-position-count="<?=$basketCount?>">
     <div class="heading l">Ваша корзина</div>
     <div class="icons flex">
         <svg class="icon pointer cart-trigger" aria-hidden="true" viewBox="0 0 24 24" fill="none">

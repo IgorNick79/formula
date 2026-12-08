@@ -888,6 +888,9 @@ button.button, input.button {
 				color: inherit;
 			}
 		}
+		> ul > li.active {
+			color: var(--Beige);
+		}
 	}
 
 	.icons {
@@ -898,6 +901,25 @@ button.button, input.button {
 		}
 		> :is(button, a):hover {
 			color: var(--Beige);
+		}
+		.cart-trigger {
+			position: relative;
+		}
+		[data-cart-count] {
+			position: absolute;
+			inset: -6px -6px auto auto;
+			min-width: 16px;
+			height: 16px;
+			padding-inline: 3px;
+			border-radius: 999px;
+			background: var(--Black);
+			color: #fff;
+			font: 500 12px/1.4 var(--TTquaris);
+
+			&:not([hidden]) {
+				display: grid;
+				place-items: center;
+			}
 		}
 	}
 
@@ -1762,6 +1784,11 @@ body.has-hero {
 				position: relative;
 				z-index: 101;
 				color: #fff;
+
+				[data-cart-count] {
+					background: #fff;
+					color: var(--Black);
+				}
 			}
 		}
 	}
@@ -1973,11 +2000,27 @@ html:has(body.show-cart) {
 	}
 	.block-total {
 		gap: 6px;
+		border-top: 1px solid var(--Warm);
+		padding-top: 24px;
+
+		@media (max-width: 1840px) {
+			padding-top: 20px;
+		}
+
+		@media (min-width: 1000px) and (max-width: 1320px) {
+			padding-top: 16px;
+		}
+
 		.total {
 			padding: 8px 0 12px;
 			.flex {
 				gap: 16px;
 			}
+		}
+	}
+	@media (min-width: 1841px) {
+		.panel-addons + .block-total {
+			margin-top: 16px;
 		}
 	}
 	.panel-addons {

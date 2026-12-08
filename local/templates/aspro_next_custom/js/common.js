@@ -814,7 +814,9 @@ $(function () {
                 if (previous.length && addons.length) {
                     $p().find('.panel-main').scrollTop(scroll);
                 }
-                setBasketCount($p().find('[data-basket-item]').length);
+                var count = $p().find('[data-cart-position-count]').attr('data-cart-position-count');
+                if (count !== undefined)
+                    setBasketCount(Number(count));
             },
             error: function () {
               $p().html('<div class="cart-empty">Ошибка загрузки корзины</div>');
@@ -826,14 +828,7 @@ $(function () {
     var quantityControls = '#cart-panel, #bx-soa-basket, #basket-root';
 
     function setBasketCount(count) {
-        $('.header .cart-trigger').each(function () {
-            var link = $(this);
-            var badge = link.find('[data-cart-count]');
-            if (!badge.length)
-                badge = $('<span data-cart-count aria-hidden="true">').appendTo(link);
-            badge.text(count).prop('hidden', count === 0);
-            link.attr('aria-label', 'Корзина: ' + count);
-        });
+        $('.header [data-cart-count]').text(count).prop('hidden', count === 0);
     }
 
     $(function () {
@@ -864,16 +859,6 @@ $(function () {
                     // Keep the link to the homepage if the previous URL is unavailable.
                 }
             }
-        }
-        if (document.getElementById('formula-basket-empty')) {
-            setBasketCount(0);
-        } else if (document.getElementById('basket-root')) {
-            var basket = window.BX && BX.Sale && BX.Sale.BasketComponent;
-            var rows = basket && basket.result && basket.result.BASKET_ITEM_RENDER_DATA;
-            if (Array.isArray(rows))
-                setBasketCount(rows.filter(function (row) {
-                    return !row.DELAYED && !row.NOT_AVAILABLE;
-                }).length);
         }
     });
 
@@ -998,6 +983,11 @@ $(function () {
         if (data.get('add_item') !== 'Y' || !/^\d+$/.test(productId))
             return;
 
+        xhr.done(function (result) {
+            if (result && result.STATUS === 'OK')
+                reload();
+        });
+
         var buttons = $('[data-addons] .buy-set.to-cart.clicked[data-item="' + productId + '"]');
         if (!buttons.length)
             return;
@@ -1011,9 +1001,6 @@ $(function () {
             setTimeout(function () {
                 buttons.removeClass('is-loading clicked').prop('disabled', false).removeAttr('aria-busy');
             }, remaining);
-        }).done(function () {
-            if (buttons[0].style.display === 'none')
-                reload();
         });
     });
 
