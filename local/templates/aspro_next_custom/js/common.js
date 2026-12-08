@@ -828,7 +828,7 @@ $(function () {
     var quantityControls = '#cart-panel, #bx-soa-basket, #basket-root';
 
     function setBasketCount(count) {
-        $('.header [data-cart-count]').text(count).prop('hidden', count === 0);
+        $('[data-cart-count]').text(count).prop('hidden', count === 0);
     }
 
     $(function () {

@@ -140,11 +140,26 @@ body.has-hero, body {
 	background: #fff;
 }
 .mb-main {
+	position: relative;
 	display: flex;
-	justify-content: space-between;
+	justify-content: center;
 	align-items: center;
-	padding: 0 16px;
 	height: 56px;
+
+	.burger {
+		position: absolute;
+		left: 16px;
+	}
+	.icons {
+		position: absolute;
+		right: 16px;
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+	.mb-logo svg, .icons .icon {
+		display: block;
+	}
 }
 /* blocks ---------------------------------------------- */
 .finder {

@@ -28,9 +28,9 @@ if (\Bitrix\Main\Loader::includeModule('sale') && ($basketUserId = \Bitrix\Sale\
     ]);
 }
 
-$renderHeaderCart = static function (string $areaId) use ($headerCartCount): void {
+$renderHeaderCart = static function (string $areaId, bool $mobileLaunch = false) use ($headerCartCount): void {
     ?>
-    <a href="/basket/" aria-label="Корзина" aria-describedby="<?=$areaId?>-value" class="cart-trigger">
+    <a href="<?=SITE_DIR?>basket/" aria-label="Корзина" aria-describedby="<?=$areaId?>-value" class="cart-trigger"<?= $mobileLaunch ? ' data-mobile-launch' : '' ?>>
         <svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
         <span id="<?=$areaId?>">
             <?php

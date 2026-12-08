@@ -23,7 +23,7 @@ $levels = [
 <link rel="stylesheet" href="<?= $menuAssets ?>/style.css" media="(max-width: 999px)">
 <script src="<?= $menuAssets ?>/script.js" defer></script>
 <dialog id="mobile-navigation" class="mobile-only" aria-label="Меню сайта">
-    <div class="mobile-navigation-bar">
+    <div class="mb-main mobile-navigation-bar">
         <button type="button" data-mobile-close aria-label="Закрыть меню">
             <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
         </button>
@@ -34,9 +34,7 @@ $levels = [
             <button type="button" class="search-trigger" data-mobile-launch aria-label="Поиск">
                 <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
             </button>
-            <a href="<?= SITE_DIR ?>basket/" class="cart-trigger" data-mobile-launch aria-label="Корзина">
-                <svg class="icon" aria-hidden="true"><use href="#icon-cart"></use></svg>
-            </a>
+            <?php $renderHeaderCart('formula-cart-menu', true); ?>
         </div>
     </div>
     <div class="mobile-navigation-scroll">

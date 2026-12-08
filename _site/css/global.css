@@ -902,25 +902,6 @@ button.button, input.button {
 		> :is(button, a):hover {
 			color: var(--Beige);
 		}
-		.cart-trigger {
-			position: relative;
-		}
-		[data-cart-count] {
-			position: absolute;
-			inset: -6px -6px auto auto;
-			min-width: 16px;
-			height: 16px;
-			padding-inline: 3px;
-			border-radius: 999px;
-			background: var(--Black);
-			color: #fff;
-			font: 500 12px/1.4 var(--TTquaris);
-
-			&:not([hidden]) {
-				display: grid;
-				place-items: center;
-			}
-		}
 	}
 
 	&.fixed {
@@ -1771,6 +1752,26 @@ body.menu-opened {
 }
 body {
 	padding-top: 168px;
+}
+.icons > .cart-trigger {
+	position: relative;
+
+	[data-cart-count] {
+		position: absolute;
+		inset: -6px -6px auto auto;
+		min-width: 16px;
+		height: 16px;
+		padding-inline: 3px;
+		border-radius: 999px;
+		background: var(--Black);
+		color: #fff;
+		font: 500 12px/1.4 var(--TTquaris);
+
+		&:not([hidden]) {
+			display: grid;
+			place-items: center;
+		}
+	}
 }
 body.has-hero {
 	padding-top: 44px;
