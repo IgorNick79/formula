@@ -28,7 +28,7 @@
         <div class="tab-data round-clip" data-panel-addon-items="<?= htmlspecialcharsbx($key) ?>"<?= $key !== $firstKey ? ' hidden' : '' ?>>
             <?php foreach ($tab['items'] as $index => $item): ?>
                 <?php $inBasket = in_array($item['ID'], $arParams['BASKET_IDS'], true); ?>
-                <div class="item flex" data-panel-addon-item<?= $index ? ' hidden' : '' ?>>
+                <div class="flex" data-panel-addon-item<?= $index ? ' hidden' : '' ?>>
                     <a class="im ar cover round-clip" href="<?= htmlspecialcharsbx($item['URL']) ?>">
                         <img src="<?= htmlspecialcharsbx($item['IMG']) ?>" alt="" loading="lazy">
                     </a>
