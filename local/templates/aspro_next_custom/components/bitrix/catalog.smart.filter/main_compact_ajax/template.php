@@ -261,6 +261,7 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
 	            </div>
 	        </div>
 	   		<?endforeach?>
+			<div class="reset-all" data-filter-reset-all hidden><a href="#" class="link-slide dashed underline">Сбросить все</a></div>
 	   	</div>
 	   	<div class="mobile-only filters-toggle">
 	   		<svg class="icon s" viewBox="0 0 16 16" fill="none">
@@ -299,6 +300,9 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
 	</div>
 
     <?/* ───── 4. HIT-теги ───── */?>
+    <div class="mobile-only">
+        <div class="reset-all ui l" data-filter-reset-all hidden><a href="#" class="link-slide dashed underline">Сбросить все</a></div>
+    </div>
     <div class="block-tags flex space-between">
 	    <?if ($hitItem && !empty($hitItem['VALUES'])):?>
         <ul class="tags ui l">
@@ -362,6 +366,18 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
             if (o) o.value = order;
         }
 
+        var $resetAll = $(form).find('[data-filter-reset-all]');
+
+        function catalogBasePath() {
+            return window.location.pathname.replace(/\/filter(\/.*)?\/apply\/?$/, '/');
+        }
+
+        function syncResetAll() {
+            var checked = form.querySelector('input[type="checkbox"][name^="arrFilter_"]:checked');
+            var priceChanged = parseFloat($minField.val()) > priceMin || parseFloat($maxField.val()) < priceMax;
+            $resetAll.prop('hidden', !checked && !priceChanged);
+        }
+
 	    var fmt = function (n) {
 	        return Math.round(n).toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1 ') + ' ₽';
 	    };
@@ -386,7 +402,7 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
 		    }
 
 		    $circ.text(label);
-		    $circ.toggleClass('active', isActive);
+		    $circ.closest('.circ-wrap').toggleClass('active', isActive);
 		}
 
 		/* Обновить текст кнопки: диапазон или «Применить» */
@@ -482,8 +498,7 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
             }
 
             /* 3. База: pathname без /filter/.../apply/ */
-            var baseUrl = window.location.pathname
-                .replace(/\/filter(\/.*)?\/apply\/?$/, '/');
+            var baseUrl = catalogBasePath();
             if (!/\/$/.test(baseUrl)) baseUrl += '/';
 
             /* 4. Собираем SEF */
@@ -505,8 +520,13 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
             return url;
         }
         
-        function reload() {
-		    var url = new URL(window.location.origin + window.location.pathname);
+        var reloadRequest;
+        function reload(resetAll) {
+            syncResetAll();
+            if (reloadRequest) reloadRequest.abort();
+            var request = new AbortController();
+            reloadRequest = request;
+		    var url = new URL(resetAll === true ? catalogBasePath() : window.location.pathname, window.location.origin);
 
 		    /* 1. Все HIDDEN из формы */
 		    form.querySelectorAll('input[type="hidden"]').forEach(function(input) {
@@ -546,7 +566,7 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
 		    var $wrapper = $('#catalog-products');
 		    $wrapper.addClass('loading');
 
-		    fetch(finalUrl, { method: 'GET', credentials: 'same-origin', cache: 'no-cache' })
+		    fetch(finalUrl, { method: 'GET', credentials: 'same-origin', cache: 'no-cache', signal: request.signal })
 		    .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
 		    .then(function(html) {
 		        var $tmp = $('<div>').html(html);
@@ -567,6 +587,7 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
 		        syncSelectsFromInputs();
 		    })
 		    .catch(function(err) {
+		        if (request.signal.aborted) return;
 		        console.warn('Filter AJAX error:', err);
 		        $wrapper.removeClass('loading');
 		        window.location.href = finalUrl;
@@ -575,13 +596,12 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
 
 		/* ─── Цена: ion.rangeSlider ─── */
 		var $priceSelect = $('[data-price-select]');
+		var $rangeInput = $priceSelect.find('.price-range-input');
+		var $minField = $priceSelect.find('.min-price');
+		var $maxField = $priceSelect.find('.max-price');
+		var priceMin = <?= (float)($priceItem['VALUES']['MIN']['VALUE'] ?? 0) ?>;
+		var priceMax = <?= (float)($priceItem['VALUES']['MAX']['VALUE'] ?? 0) ?>;
 		if ($priceSelect.length && $.fn.ionRangeSlider) {
-		    var $rangeInput = $priceSelect.find('.price-range-input');
-		    var $minField = $priceSelect.find('.min-price');
-		    var $maxField = $priceSelect.find('.max-price');
-
-		    var priceMin = parseFloat('<?=(int)$priceItem["VALUES"]["MIN"]["VALUE"]?>');
-		    var priceMax = parseFloat('<?=(int)$priceItem["VALUES"]["MAX"]["VALUE"]?>');
 		    var priceFrom = parseFloat($minField.val()) || priceMin;
 		    var priceTo   = parseFloat($maxField.val()) || priceMax;
 
@@ -620,12 +640,7 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
 		    /* Кнопка «Сбросить» */
 		    $priceSelect.on('click', '[data-price-reset]', function (e) {
 		        e.preventDefault();
-		        var inst = $rangeInput.data('ionRangeSlider');
-		        if (inst) inst.update({ from: priceMin, to: priceMax });
-		        $minField.val('');
-		        $maxField.val('');
-		        updatePriceCircle();
-		        updatePriceButtonText(priceMin, priceMax);
+		        resetPrice();
 		        reload();
 		        $priceSelect.removeClass('open');
 		        if (typeof data !== 'undefined' && data["select_bind"] && typeof eventOpenSelect === 'function') {
@@ -633,6 +648,25 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
 		        }
 		    });
 		}
+
+        function resetPrice() {
+            var slider = $rangeInput.data('ionRangeSlider');
+            if (slider) slider.update({ from: priceMin, to: priceMax });
+            $minField.val('');
+            $maxField.val('');
+            updatePriceCircle();
+            updatePriceButtonText(priceMin, priceMax);
+        }
+
+        $resetAll.on('click', 'a', function (e) {
+            e.preventDefault();
+            $(form).find('input[type="checkbox"][name^="arrFilter_"]:checked').prop('checked', false);
+            $(form).find('[data-filter-select] li.active, [data-filter-tag].active').removeClass('active');
+            $(form).find('[data-filter-select]').each(function () { renderColorCirc($(this)); });
+            resetPrice();
+            reload(true);
+        });
+        syncResetAll();
 
 		function renderColorCirc($select) {
 		    var $circWrap = $select.find('.circ-wrap');
