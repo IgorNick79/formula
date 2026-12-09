@@ -18,7 +18,7 @@ return [
     ],
     'collage' => [
         'layout' => 'portfolio',
-        'description' => 'Мы дарим хорошее настроение, а интерьерам — оригинальность и изысканность. Подберём композицию, которая подчеркнёт стиль вашего дома.',
+        'description' => 'Мы дарим хорошее настроение, а интерьерам — оригинальность и изысканность. Подберём композицию, которая подчеркнёт стиль вашего дома.',
         'top_left' => ['home-portfolio-3.jpg', 'home-portfolio-2.jpg'],
         'top_right' => ['home-portfolio-1.jpg', 'home-portfolio-4.jpg'],
         'bottom_left' => ['home-portfolio-6.jpg', 'home-portfolio-7.jpg'],
