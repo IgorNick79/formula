@@ -2,6 +2,10 @@
     scroll-margin-top: 110px;
 }
 
+.service-detail .section-advantages .im {
+    align-self: start;
+}
+
 .service-detail {
     --service-motion-ease: cubic-bezier(.22, 1, .36, 1);
 }

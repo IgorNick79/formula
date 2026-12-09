@@ -84,13 +84,15 @@ if (\Bitrix\Main\Loader::includeModule('iblock')) {
         <?php endforeach; ?>
     </section>
 
-    <section class="about-wrap about-history" id="about-history">
-        <h2 class="heading l">История</h2>
-        <div class="about-section-heading">
-            <div class="text"><p class="display m">20 лет в профессии</p><p class="editorial l">С 2006 года мы собираем букеты и оформляем праздники. Вот как менялась «Формула букета»: от одного небольшого салона до двух бутиков и большой команды.</p></div>
-            <div class="arrows flex">
-                <button class="arr flex center prev" type="button" data-about-step="-1" aria-controls="about-timeline" aria-label="Назад" disabled><svg class="icon" aria-hidden="true"><use href="#icon-arr"></use></svg></button>
-                <button class="arr flex center next" type="button" data-about-step="1" aria-controls="about-timeline" aria-label="Вперёд"><svg class="icon" aria-hidden="true"><use href="#icon-arr"></use></svg></button>
+    <section class="about-history" id="about-history">
+        <div class="about-wrap">
+            <h2 class="heading l">История</h2>
+            <div class="about-section-heading">
+                <div class="text"><p class="display m">20 лет в профессии</p><p class="editorial l">С 2006 года мы собираем букеты и оформляем праздники. Вот как менялась «Формула букета»: от одного небольшого салона до двух бутиков и большой команды.</p></div>
+                <div class="arrows flex">
+                    <button class="arr flex center prev" type="button" data-about-step="-1" aria-controls="about-timeline" aria-label="Назад" disabled><svg class="icon" aria-hidden="true"><use href="#icon-arr"></use></svg></button>
+                    <button class="arr flex center next" type="button" data-about-step="1" aria-controls="about-timeline" aria-label="Вперёд"><svg class="icon" aria-hidden="true"><use href="#icon-arr"></use></svg></button>
+                </div>
             </div>
         </div>
         <ol class="about-track about-timeline" id="about-timeline" tabindex="0" aria-label="История по годам">
@@ -181,7 +183,7 @@ if (\Bitrix\Main\Loader::includeModule('iblock')) {
                 <p class="body s">Расскажите, что вы задумали: букет, оформление события или подарок, даже если пока это только настроение. Мы перезвоним, ответим на вопросы и вместе продумаем все детали.</p>
                 <h3 class="heading m">Справочная служба:</h3><a class="ui l" href="tel:+78123170800">+7 (812) 317-08-00</a>
                 <h3 class="heading m">E-mail:</h3><a class="editorial m" href="mailto:info@formulabuketa.ru">info@formulabuketa.ru</a>
-                <p class="editorial m">или будем рады вас видеть в любом из <a class="link-slide underline heading m" href="#about-salons">наших салонов</a></p>
+                <p class="editorial m">или будем рады вас видеть в любом из <a class="link-slide underline editorial m" href="#about-salons">наших салонов</a></p>
             </div>
             <div data-feedback-inline="/local/ajax/feedback.php?kind=about" class="about-request-form"></div>
         </div>

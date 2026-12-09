@@ -3,7 +3,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 $callback = $kind === 'callback';
 $about = $kind === 'about';
 $contacts = $kind === 'contacts';
-$messageSid = $kind === 'services' ? 'QUESTION' : 'POST';
+$services = $kind === 'services';
+$requiresConsent = $contacts || $about || $services;
+$messageSid = $services ? 'QUESTION' : 'POST';
 $fields = [
     'CLIENT_NAME' => [$callback ? 'Имя' : 'Ваше имя', 'text', 'name'],
     'PHONE' => ['Телефон', 'tel', 'tel'],
@@ -18,7 +20,7 @@ $fields = [
 <?php elseif (!empty($arResult['ERROR']) || (int)$arResult['F_RIGHT'] < 10): ?>
     <p data-feedback-status role="alert">Форма сейчас недоступна.</p>
 <?php else: ?>
-    <form action="/local/ajax/feedback.php?kind=<?= $kind ?>" method="post" class="form" data-feedback-form<?= $contacts || $about ? ' data-feedback-consent' : '' ?>>
+    <form action="/local/ajax/feedback.php?kind=<?= $kind ?>" method="post" class="form" data-feedback-form<?= $requiresConsent ? ' data-feedback-consent' : '' ?>>
         <?= bitrix_sessid_post() ?>
         <input type="hidden" name="WEB_FORM_ID" value="<?= (int)$arParams['WEB_FORM_ID'] ?>">
         <input type="hidden" name="web_form_submit" value="Y">
@@ -75,7 +77,7 @@ $fields = [
                 <span class="box top"></span>
                 <p class="body xs">Нажимая кнопку «Отправить сообщение», я подтверждаю ознакомление и согласие с <a href="/oferta/" class="und">Условиями оферты</a> и <a href="/politika_konfidencialnosti/" class="und">Политикой конфиденциальности</a>, а также даю <a href="/soglasie/" class="und">согласие на обработку персональных данных</a>.</p>
             </label>
-            <button type="submit" class="button l long beige">Отправить сообщение</button>
+            <button type="submit" class="button l long beige"<?= $requiresConsent ? ' disabled' : '' ?>>Отправить сообщение</button>
         <?php endif; ?>
         <?php if (!empty($arResult['FORM_ERRORS'])): ?>
             <p data-feedback-status role="alert"><?= htmlspecialcharsbx(implode(' ', array_map('strip_tags', (array)$arResult['FORM_ERRORS']))) ?></p>

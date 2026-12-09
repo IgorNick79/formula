@@ -65,8 +65,16 @@
 .about-history .editorial { margin-top: 16px; max-width: 55ch; }
 .about-track { display: flex; gap: var(--about-gutter); overflow: hidden; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-inline: contain; }
 .about-track > * { scroll-snap-align: start; min-width: 0; }
-.company-about .about-timeline { --timeline-line-color: #EAEAEA; margin-top: calc(var(--about-inset) * 2); padding: 0; list-style: none; }
+.company-about .about-timeline {
+    --timeline-line-color: #EAEAEA;
+    --timeline-edge: max(var(--about-edge), calc((100% - 1680px) / 2));
+    margin-top: calc(var(--about-inset) * 2);
+    padding: 0 var(--timeline-edge);
+    scroll-padding-inline: var(--timeline-edge);
+    list-style: none;
+}
 .about-timeline li { flex: 0 0 var(--about-card); }
+.about-timeline li:last-child { scroll-snap-align: end; }
 .about-year { padding-bottom: 28px; border-bottom: 1px solid var(--timeline-line-color); position: relative; }
 .about-timeline li:not(:last-child) .about-year::before {
     content: '';
@@ -177,7 +185,7 @@
     .about-approach article { grid-template-columns: 104px minmax(0,1fr); align-items: start; }
     .about-approach h2 { font-size: 24px; margin-bottom: 8px; }
     .about-history .arrows, .about-salons .about-section-heading p { display: none; }
-    .company-about .about-timeline { margin-top: 24px; margin-inline-end: calc(-1 * var(--about-edge)); }
+    .company-about .about-timeline { margin-top: 24px; }
     .about-awards { grid-template-columns: 1fr; margin-top: 24px; gap: 24px; }
     .about-florist { grid-template-columns: 1fr; gap: 32px; }
     .about-request-grid { row-gap: 32px; }
