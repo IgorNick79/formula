@@ -47,7 +47,7 @@ $serviceImage = static fn(string $image): string => htmlspecialcharsbx($image[0]
 			<div class="items grid per6">
 				<?php foreach ($service['steps'] as [$image, $label]): ?>
 				<div class="item">
-					<div class="im gradient ar cover round-clip"><img src="<?= $serviceImage($image) ?>" alt=""></div>
+					<div class="im gradient tone ar cover round-clip"><img src="<?= $serviceImage($image) ?>" alt=""></div>
 					<div class="heading card"><?= $label ?></div>
 				</div>
 				<?php endforeach; ?>
