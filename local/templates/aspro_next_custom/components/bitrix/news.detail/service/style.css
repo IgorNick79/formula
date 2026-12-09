@@ -2,6 +2,123 @@
     scroll-margin-top: 110px;
 }
 
+.service-detail {
+    --service-motion-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .service-detail .service-reveal {
+        transition: opacity 1200ms var(--service-motion-ease) var(--service-reveal-delay),
+                    transform 1200ms var(--service-motion-ease) var(--service-reveal-delay);
+
+        &:not(.service-reveal-visible) {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+    }
+
+    @media (max-width: 599px) {
+        .service-detail .service-reveal {
+            transition-delay: var(--service-reveal-narrow-delay);
+        }
+    }
+}
+
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+    .service-detail .section-promo .im {
+        /* Keep the placement transforms used by the collage layout. */
+        translate: 0 var(--service-photo-shift, 0px);
+    }
+
+    @media (hover: hover) {
+        .service-detail .section-step .item {
+            .im {
+                overflow: hidden;
+                border-radius: 2px;
+            }
+
+            .im img {
+                transition: transform 700ms var(--service-motion-ease);
+            }
+
+            &:hover .im img {
+                transform: scale(1.03);
+            }
+        }
+    }
+}
+
+@media (min-width: 1000px) {
+    .service-detail .service-portfolio {
+        .collage-top {
+            height: auto;
+            aspect-ratio: 1680 / 1050;
+
+            .img-left {
+                top: 35.52%;
+                bottom: auto;
+                width: 24.64%;
+
+                .img2 {
+                    left: var(--portfolio-secondary-left, 86.85%);
+                    top: 0;
+                    width: var(--portfolio-secondary-width, 61.2%);
+                    transform: translateY(var(--portfolio-secondary-shift, -39.46%));
+                }
+            }
+
+            .img-right {
+                left: 50.36%;
+                right: auto;
+                width: 32.98%;
+                .img { transform: none; }
+                .img2 {
+                    left: 75.63%;
+                    right: auto;
+                    top: 70.40%;
+                    width: 74.73%;
+                    transform: none;
+                }
+            }
+
+            .block {
+                top: 68.48%;
+                bottom: auto;
+            }
+        }
+
+        .collage-bottom {
+            height: auto;
+            aspect-ratio: 1680 / 837;
+
+            .img-left {
+                left: 4.17%;
+                top: 11.11%;
+                bottom: auto;
+                width: 37.20%;
+                .img2 {
+                    left: 78.88%;
+                    bottom: -19.04%;
+                    width: 61.28%;
+                }
+            }
+
+            .img-right {
+                right: 8.33%;
+                top: 0;
+                width: 24.70%;
+                transform: translateY(-6.59%);
+            }
+        }
+    }
+
+    .service-portfolio[data-portfolio="events"] {
+        --portfolio-secondary-left: 74.88%;
+        --portfolio-secondary-width: 73.19%;
+        --portfolio-secondary-shift: -66.01%;
+    }
+}
+
 @media (max-width: 999px) {
     .service-detail .section-advantages .display,
     .service-detail .section-step nobr {

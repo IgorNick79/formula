@@ -3,9 +3,12 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 $servicePath = $arParams['SERVICE_CONTENT_PATH'];
 $service = require $_SERVER['DOCUMENT_ROOT'] . $servicePath . '/content.php';
 $collage = $service['collage'] ?? [];
-$intro = trim($arResult['PREVIEW_TEXT'] ?? '') !== ''
+$intro = isset($service['intro']) ? htmlspecialcharsbx($service['intro']) : (trim($arResult['PREVIEW_TEXT'] ?? '') !== ''
     ? $arResult['PREVIEW_TEXT']
-    : htmlspecialcharsbx($service['intro'] ?? '');
+    : htmlspecialcharsbx($service['intro_fallback'] ?? ''));
+$serviceImage = static fn(string $image): string => htmlspecialcharsbx($image[0] === '/'
+    ? SITE_TEMPLATE_PATH . $image
+    : $servicePath . '/images/' . $image);
 ?>
 <div class="service-detail">
 <section class="section-head">
@@ -26,7 +29,7 @@ $intro = trim($arResult['PREVIEW_TEXT'] ?? '') !== ''
 			<div class="items grid per3">
 				<?php foreach ($service['advantages'] as [$image, $label]): ?>
 				<div class="item">
-					<div class="im cover"><img src="<?= htmlspecialcharsbx(SITE_TEMPLATE_PATH . $image) ?>" alt=""></div>
+					<div class="im cover"><img src="<?= $serviceImage($image) ?>" alt=""></div>
 					<div class="display s beige"><?= $label ?></div>
 				</div>
 				<?php endforeach; ?>
@@ -44,7 +47,7 @@ $intro = trim($arResult['PREVIEW_TEXT'] ?? '') !== ''
 			<div class="items grid per6">
 				<?php foreach ($service['steps'] as [$image, $label]): ?>
 				<div class="item">
-					<div class="im gradient ar cover round-clip"><img src="<?= htmlspecialcharsbx(SITE_TEMPLATE_PATH . $image) ?>" alt=""></div>
+					<div class="im gradient ar cover round-clip"><img src="<?= $serviceImage($image) ?>" alt=""></div>
 					<div class="heading card"><?= $label ?></div>
 				</div>
 				<?php endforeach; ?>
@@ -54,7 +57,7 @@ $intro = trim($arResult['PREVIEW_TEXT'] ?? '') !== ''
 	<?php endif; ?>
 
 	<?php if ($collage): ?>
-	<section class="section-promo">
+	<section class="section-promo<?= ($collage['layout'] ?? '') === 'portfolio' ? ' service-portfolio' : '' ?>"<?= isset($collage['variant']) ? ' data-portfolio="' . htmlspecialcharsbx($collage['variant']) . '"' : '' ?>>
 		<div class="container">
 			<div class="collage collage-top">
 				<div class="block grid-gap">
@@ -96,7 +99,9 @@ $intro = trim($arResult['PREVIEW_TEXT'] ?? '') !== ''
 
 <?php $APPLICATION->IncludeFile(
     SITE_TEMPLATE_PATH . '/include/blocks/reviews.php',
-    [],
+    isset($service['reviews_background'])
+        ? ['BG_IMAGE' => $servicePath . '/images/' . $service['reviews_background']]
+        : [],
     ['MODE' => 'php', 'NAME' => 'Отзывы']
 ); ?>
 
@@ -105,7 +110,14 @@ $intro = trim($arResult['PREVIEW_TEXT'] ?? '') !== ''
 		<div class="container">
 			<div class="faq accordeon">
 				<div class="head-title heading l">FAQ</div>
-				<?php foreach ($service['faq'] as $index => [$question, $answer]): ?>
+				<?php foreach ($service['faq'] as $index => $entry):
+					[$question, $answer] = $entry + [1 => ''];
+					if ($answer === ''): ?>
+						<div class="tab-item">
+							<div class="flex space-between heading m beige"><?= htmlspecialcharsbx($question) ?></div>
+						</div>
+						<?php continue; ?>
+					<?php endif; ?>
 				<div class="tab-item<?= $index === 0 ? ' active' : '' ?>">
 					<div class="flex space-between pointer heading m beige">
 						<span><?= htmlspecialcharsbx($question) ?></span>
@@ -132,17 +144,25 @@ $intro = trim($arResult['PREVIEW_TEXT'] ?? '') !== ''
 		<div class="container grid-gap col-4-8">
 			<div class="col-4">
 				<div class="item flex-column first">
-					<div class="heading l beige">Нужна помощь?</div>
-					<div class="body s">Просто свяжитесь с нами и мы <br>с радостью поможем решить ваш вопрос.</div>
+					<?php if (!empty($service['request'])): ?>
+						<div class="heading l beige">Отправить заявку</div>
+						<div class="body s"><?= htmlspecialcharsbx($service['request']) ?></div>
+					<?php else: ?>
+						<div class="heading l beige">Нужна помощь?</div>
+						<div class="body s">Просто свяжитесь с нами и мы <br>с радостью поможем решить ваш вопрос.</div>
+					<?php endif; ?>
 				</div>
 				<div class="item flex-column">
 					<div class="heading m">Справочная служба:</div>
-					<div class="ui l">+7 (812) 317-08-00</div>
+					<a class="ui l" href="tel:+78123170800">+7 (812) 317-08-00</a>
 				</div>
 				<div class="item flex-column">
 					<div class="heading m">E-mail:</div>
-					<div class="editorial m">info@formulabuketa.ru</div>
+					<a class="editorial m" href="mailto:info@formulabuketa.ru">info@formulabuketa.ru</a>
 				</div>
+				<?php if (!empty($service['request'])): ?>
+					<div class="item editorial m">или будем рады вас видеть в любом из <a class="link-slide underline editorial m" href="/contacts/">наших салонов</a></div>
+				<?php endif; ?>
 			</div>
 			<div class="col-4">
 				<div data-feedback-inline="/local/ajax/feedback.php?kind=services"></div>
