@@ -6,6 +6,24 @@
     align-self: start;
 }
 
+.service-detail .section-faq button.heading {
+    width: 100%;
+    height: auto;
+    min-height: 46px;
+    gap: 12px;
+    padding-block: 8px;
+    text-align: start;
+
+    .icon {
+        flex-shrink: 0;
+    }
+}
+
+.service-detail .section-faq button[aria-expanded="false"] + .block {
+    visibility: hidden;
+    transition: grid-template-rows .3s ease, visibility 0s .3s;
+}
+
 .service-detail {
     --service-motion-ease: cubic-bezier(.22, 1, .36, 1);
 }

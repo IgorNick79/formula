@@ -111,26 +111,26 @@ $serviceImage = static fn(string $image): string => htmlspecialcharsbx($image[0]
 			<div class="faq accordeon">
 				<div class="head-title heading l">FAQ</div>
 				<?php foreach ($service['faq'] as $index => $entry):
-					[$question, $answer] = $entry + [1 => ''];
-					if ($answer === ''): ?>
-						<div class="tab-item">
-							<div class="flex space-between heading m beige"><?= htmlspecialcharsbx($question) ?></div>
-						</div>
-						<?php continue; ?>
-					<?php endif; ?>
-				<div class="tab-item<?= $index === 0 ? ' active' : '' ?>">
-					<div class="flex space-between pointer heading m beige">
+					[$question, $answer, $link] = $entry + [2 => null];
+					$answerId = 'service-faq-answer-' . $index;
+				?>
+				<div class="tab-item">
+					<button type="button" class="flex space-between pointer heading m beige"
+							aria-expanded="false" aria-controls="<?= $answerId ?>">
 						<span><?= htmlspecialcharsbx($question) ?></span>
 						<svg class="icon s open" viewBox="0 0 16 16" fill="none">
-							<path d="M7.99512 2.25488C8.40923 2.25495 8.74505 2.59077 8.74512 3.00488V7.25H13C13.4142 7.25 13.75 7.58579 13.75 8C13.75 8.41421 13.4142 8.75 13 8.75H8.74512V13.0049C8.74512 13.4191 8.40927 13.7548 7.99512 13.7549C7.5809 13.7549 7.24512 13.4191 7.24512 13.0049V8.75H3C2.58579 8.75 2.25 8.41421 2.25 8C2.25 7.58579 2.58579 7.25 3 7.25H7.24512V3.00488C7.24518 2.59072 7.58094 2.25488 7.99512 2.25488Z" fill="#282828"/>
+							<use href="#icon-plus"></use>
 						</svg>
 						<svg class="icon s close" viewBox="0 0 16 16" fill="none">
 							<path d="M3 8H13" stroke="#282828" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 						</svg>
-					</div>
-					<div class="block"><div class="inner">
-						<div class="text editorial m<?= $index === 0 ? ' light' : '' ?>">
+					</button>
+					<div class="block" id="<?= $answerId ?>"><div class="inner">
+						<div class="text editorial m">
 							<?= htmlspecialcharsbx($answer) ?>
+							<?php if ($link): ?>
+								<a class="link-slide underline" href="<?= htmlspecialcharsbx($link[1]) ?>"><?= htmlspecialcharsbx($link[0]) ?></a>
+							<?php endif; ?>
 						</div>
 					</div></div>
 				</div>

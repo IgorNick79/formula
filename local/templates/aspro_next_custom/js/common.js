@@ -420,11 +420,14 @@ $(document).ready( function() {
   if ($('.accordeon').length) {
     $('.accordeon .heading').click(function(){
       let tab = $(this).closest('.tab-item');
+      if (!tab.length) return;
       if (tab.hasClass('active')) {
         tab.removeClass('active');
+        tab.children('button[aria-expanded]').attr('aria-expanded', 'false');
       } else {
-        $('.accordeon .tab-item').removeClass('active');
-        tab.toggleClass('active');
+        $('.accordeon .tab-item.active').removeClass('active')
+          .children('button[aria-expanded]').attr('aria-expanded', 'false');
+        tab.addClass('active').children('button[aria-expanded]').attr('aria-expanded', 'true');
       }
     });
   }
