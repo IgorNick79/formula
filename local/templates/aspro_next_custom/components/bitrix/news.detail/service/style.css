@@ -30,17 +30,23 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .service-detail .service-reveal {
-        transition: opacity 1200ms var(--service-motion-ease) var(--service-reveal-delay),
-                    transform 1200ms var(--service-motion-ease) var(--service-reveal-delay);
+        &.service-reveal-visible {
+            transition: opacity 1200ms var(--service-motion-ease) var(--service-reveal-delay),
+                        transform 1200ms var(--service-motion-ease) var(--service-reveal-delay);
+        }
 
         &:not(.service-reveal-visible) {
             opacity: 0;
-            transform: translateY(6px);
+            transform: translateY(var(--service-reveal-distance, 6px));
         }
     }
 
+    .service-detail .section-step .items > .item {
+        --service-reveal-distance: 8px;
+    }
+
     @media (max-width: 599px) {
-        .service-detail .service-reveal {
+        .service-detail .service-reveal.service-reveal-visible {
             transition-delay: var(--service-reveal-narrow-delay);
         }
     }
