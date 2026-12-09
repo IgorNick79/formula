@@ -141,8 +141,8 @@ $serviceImage = static fn(string $image): string => htmlspecialcharsbx($image[0]
 	<?php endif; ?>
 
 	<section class="section-help" id="service-request">
-		<div class="container grid-gap col-4-8">
-			<div class="col-4">
+		<div class="container grid-gap">
+			<div class="col-3">
 				<div class="item flex-column first">
 					<?php if (!empty($service['request'])): ?>
 						<div class="heading l beige">Отправить заявку</div>

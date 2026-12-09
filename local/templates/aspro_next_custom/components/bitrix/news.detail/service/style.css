@@ -71,6 +71,11 @@
 }
 
 @media (min-width: 1000px) {
+    .service-detail #service-request .col-4 {
+        grid-column: 5 / span 4;
+        min-width: 0;
+    }
+
     .service-detail .service-portfolio {
         .collage-top {
             height: auto;
@@ -134,10 +139,17 @@
         }
     }
 
-    .service-portfolio[data-portfolio="events"] {
+    .service-portfolio:is([data-portfolio="events"], [data-portfolio="wedding"]) {
         --portfolio-secondary-left: 74.88%;
         --portfolio-secondary-width: 73.19%;
+    }
+
+    .service-portfolio[data-portfolio="events"] {
         --portfolio-secondary-shift: -66.01%;
+    }
+
+    .service-portfolio[data-portfolio="wedding"] {
+        --portfolio-secondary-shift: -63.92%;
     }
 }
 

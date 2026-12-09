@@ -4,17 +4,17 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 return [
     'intro_fallback' => 'Свадьба — это сотни деталей, которые должны сложиться в один безупречный день. Мы возьмём на себя всё: от первой консультации до оформления зала, чтобы вы могли просто радоваться и наслаждаться каждым моментом этого дня.',
     'advantages' => [
-        ['wedding-adv-1.webp', 'Работаем <br>15 лет'],
-        ['wedding-adv-2.webp', 'Помогли провести <br>100 свадеб'],
-        ['wedding-adv-3.webp', 'Авторский подход <br>к каждому букету'],
+        ['wedding-adv-1.jpg', 'Работаем <br>15 лет'],
+        ['wedding-adv-2.jpg', 'Помогли провести <br>100 свадеб'],
+        ['wedding-adv-3.jpg', 'Авторский подход <br>к каждому букету'],
     ],
     'steps' => [
-        ['/images/8.webp', 'Бесплатная консультация ведущего флориста'],
-        ['/images/9.webp', 'Разработка презентации торжества'],
-        ['/images/8.webp', 'Составление сметы <nobr>и изготовление</nobr> декора'],
-        ['/images/9.webp', 'Букет невесты <nobr>и бутоньерка</nobr> жениха'],
-        ['/images/8.webp', 'Выезд флориста с командой на оформление'],
-        ['/images/8.webp', 'Демонтаж <nobr>при необходимости</nobr>'],
+        ['wedding-usluga-1.jpg', 'Бесплатная консультация ведущего флориста'],
+        ['wedding-usluga-2.jpg', 'Разработка презентации торжества'],
+        ['wedding-usluga-3.jpg', 'Составление сметы <nobr>и изготовление</nobr> декора'],
+        ['wedding-usluga-4.jpg', 'Букет невесты <nobr>и бутоньерка</nobr> жениха'],
+        ['wedding-usluga-5.jpg', 'Выезд флориста с командой на оформление'],
+        ['wedding-usluga-6.jpg', 'Демонтаж <nobr>при необходимости</nobr>'],
     ],
     'faq' => [
         ['Можно заказать букет без регистрации?', 'Да, регистрация не обязательна. Но с аккаунтом удобнее: сохраняются адреса, история заказов и бонусные баллы — они никуда не денутся между покупками.'],
@@ -22,10 +22,13 @@ return [
         ['Можно оформить заказ по телефону или только через сайт?', 'Вы можете обсудить заказ по телефону или оставить заявку на этой странице.', ['Позвонить в салон', 'tel:+78123170800']],
     ],
     'collage' => [
+        'layout' => 'portfolio',
+        'variant' => 'wedding',
         'description' => 'Свадебный букет — это отражение души невесты. Наши профессиональные флористы подберут идеальное сочетание цветов и оттенков для вашего букета.',
-        'top_left' => ['wedding1.webp', 'wedding2.webp'],
-        'top_right' => ['wedding6.webp', 'wedding7.webp'],
-        'bottom_left' => ['wedding3.webp', 'wedding4.webp'],
-        'bottom_right' => ['wedding5.webp'],
+        'top_left' => ['wedding-portfolio-3.jpg', 'wedding-portfolio-2.jpg'],
+        'top_right' => ['wedding-portfolio-1.jpg', 'wedding-portfolio-4.jpg'],
+        'bottom_left' => ['wedding-portfolio-6.jpg', 'wedding-portfolio-7.jpg'],
+        'bottom_right' => ['wedding-portfolio-5.jpg'],
     ],
+    'reviews_background' => 'wedding-reviews-fon.jpg',
 ];
