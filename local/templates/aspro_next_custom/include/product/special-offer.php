@@ -28,7 +28,7 @@
 							</div>
 							<div class="ui l">
 								<a href="/gift-card/" class="link-slide underline">
-									<span>Выбрать сертификат</span>
+									<span>Подробнее</span>
 								</a>
 							</div>
 						</div>
