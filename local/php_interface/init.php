@@ -6,7 +6,7 @@ require_once __DIR__ . "/checkout-pickup.php";
 require_once __DIR__ . "/account-auth-navigation.php";
 require_once __DIR__ . "/gift-certificate.php";
 AddEventHandler('search', 'BeforeIndex', [\FormulaBuketa\GiftCertificate::class, 'excludeFromSearch']);
-AddEventHandler('main', 'OnBeforeProlog', [\FormulaBuketa\GiftCertificate::class, 'redirectFromMenu']);
+AddEventHandler('main', 'OnProlog', [\FormulaBuketa\GiftCertificate::class, 'showPublicPage'], 10000);
 AddEventHandler('main', 'OnBeforeProlog', [\FormulaBuketa\AccountAuthNavigation::class, 'redirectPublicNavigation']);
 AddEventHandler("main", "OnBeforeUserSendPassword", [\FormulaBuketa\PasswordRecoveryLimiter::class, "beforeSend"]);
 

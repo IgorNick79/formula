@@ -8,34 +8,35 @@ final class GiftCertificate
     public const SECTION_CODE = 'podarochnye_karty';
     public const PRODUCT_CODE = 'podarochnyi_sertifikat_5000';
 
-    public static function redirectFromMenu(): void
+    public static function showPublicPage(): void
     {
+        global $APPLICATION;
+
         $method = $_SERVER['REQUEST_METHOD'] ?? '';
         $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
-        if (!in_array($method, ['GET', 'HEAD'], true) || rtrim($path, '/') . '/' !== SITE_DIR . 'gift-card/') {
+        if (!in_array($method, ['GET', 'HEAD'], true)) {
             return;
         }
 
-        if (!\Bitrix\Main\Loader::includeModule('iblock')) {
+        $landing = SITE_DIR . 'gift-card/';
+        $catalogPath = SITE_DIR . 'catalog/' . self::SECTION_CODE . '/';
+        if (str_starts_with($path, $catalogPath)) {
+            LocalRedirect($landing, false, '302 Found');
+        }
+        if (rtrim($path, '/') . '/' !== $landing) {
             return;
         }
 
-        $section = \CIBlockSection::GetList([], [
-            'IBLOCK_ID' => self::CATALOG_ID, '=CODE' => self::SECTION_CODE, 'GLOBAL_ACTIVE' => 'Y',
-            'CHECK_PERMISSIONS' => 'Y', 'MIN_PERMISSION' => 'R',
-        ], false, ['ID'])->Fetch();
-        if (!$section) {
-            return;
-        }
+        \CHTTP::SetStatus('200 OK');
+        $APPLICATION->SetTitle('Подарочный сертификат');
+        $APPLICATION->SetPageProperty('description', 'Подарочный сертификат «Формула букета» за 5 000 ₽ в фирменном конверте.');
 
-        $item = \CIBlockElement::GetList([], [
-            'IBLOCK_ID' => self::CATALOG_ID, '=CODE' => self::PRODUCT_CODE,
-            '=IBLOCK_SECTION_ID' => (int)$section['ID'], 'ACTIVE' => 'Y', 'ACTIVE_DATE' => 'Y',
-            'CHECK_PERMISSIONS' => 'Y', 'MIN_PERMISSION' => 'R',
-        ], false, ['nTopCount' => 1], ['ID'])->Fetch();
-        if ($item) {
-            LocalRedirect(SITE_DIR . 'catalog/' . self::SECTION_CODE . '/' . (int)$item['ID'] . '/', false, '302 Found');
-        }
+        $root = $_SERVER['DOCUMENT_ROOT'];
+        // The fallback route can already be inside bitrix/header.php.
+        require $root . BX_ROOT . '/modules/main/include/prolog_after.php';
+        require $root . SITE_TEMPLATE_PATH . '/include/product/gift-card/page.php';
+        require $root . '/bitrix/footer.php';
+        exit;
     }
 
     public static function excludeFromSearch(array $fields): array
