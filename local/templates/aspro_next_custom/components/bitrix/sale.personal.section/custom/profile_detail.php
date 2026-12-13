@@ -47,7 +47,7 @@ if($arUserPropValue)
 			<script>
 				$(document).ready(function()
 				{
-					$('input[name=ORDER_PROP_<?=$arPhoneProp['ID']?>').inputmask('mask', {'mask': arNextOptions['THEME']['PHONE_MASK']});
+					$('input[name="ORDER_PROP_<?=(int)$arPhoneProp['ID']?>"]').inputmask('mask', {'mask': arNextOptions['THEME']['PHONE_MASK']});
 				})
 			</script>
 		<?}

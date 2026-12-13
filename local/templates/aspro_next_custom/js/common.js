@@ -1,5 +1,31 @@
 const isMb = window.matchMedia('(max-width: 768px)').matches;
 
+(function () {
+  const phoneFields = 'form input:is([type="tel"], .phone, .phone_input, [autocomplete="tel"]):not([readonly], [type="hidden"])';
+
+  function normalizePhone(value) {
+    const digits = String(value).replace(/\D/g, '');
+    return /^[78]\d{10}$/.test(digits) ? digits.slice(1) : value;
+  }
+
+  function applyPhoneMask(input) {
+    if (input.inputmask || !window.jQuery?.fn.inputmask) return;
+    window.jQuery(input).inputmask({
+      mask: '+7 (999) 999-99-99',
+      showMaskOnHover: false,
+      clearIncomplete: true,
+      onBeforeMask: normalizePhone,
+      onBeforePaste: normalizePhone
+    });
+  }
+
+  window.formulaApplyPhoneMasks = root => root.querySelectorAll(phoneFields).forEach(applyPhoneMask);
+  window.formulaApplyPhoneMasks(document);
+  document.addEventListener('focusin', event => {
+    if (event.target.matches(phoneFields)) applyPhoneMask(event.target);
+  });
+})();
+
 function setCookie(name, value, options = {}) {
 
   options = {

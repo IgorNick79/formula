@@ -6582,7 +6582,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
                             $(input).val(draft[input.name]);
                     }
                     if (input.name === 'ORDER_PROP_20' && !input.inputmask && $.fn.inputmask)
-                        $(input).inputmask({mask: '+7 (999) 999-9999'});
+                        $(input).inputmask({mask: '+7 (999) 999-99-99'});
                     if (input.type === 'checkbox') {
                         var label = input.labels[0] || row.querySelector('label');
                         if (label) {
@@ -7311,7 +7311,7 @@ BX.namespace('BX.Sale.OrderAjaxComponent');
 
             {
 
-                $(propContainer.querySelector('input')).inputmask({ mask: "+7 (999) 999-9999"});
+                $(propContainer.querySelector('input')).inputmask({ mask: '+7 (999) 999-99-99' });
 
             }
 

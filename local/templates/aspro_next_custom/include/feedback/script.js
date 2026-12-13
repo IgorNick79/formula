@@ -64,6 +64,7 @@
                 const vacancy = form.querySelector('[data-feedback-vacancy]');
                 if (vacancy && opener.dataset.vacancyTitle) vacancy.value = opener.dataset.vacancyTitle;
                 content.replaceChildren(form);
+                window.formulaApplyPhoneMasks?.(form);
                 if (!resume) content.querySelector('input:not([type=hidden])')?.focus({preventScroll: true});
             } catch (error) {
                 if (!controller.signal.aborted) content.replaceChildren(message('Не удалось загрузить форму. Повторите попытку.', true));
@@ -84,6 +85,7 @@
             const form = page.querySelector('[data-feedback-form], [data-feedback-status]');
             if (!form) throw new Error('Form missing');
             container.replaceChildren(form);
+            window.formulaApplyPhoneMasks?.(form);
         }).catch(() => container.replaceChildren(message('Не удалось загрузить форму. Обновите страницу.', true)));
     });
 
@@ -99,6 +101,7 @@
                 if (!form) throw new Error('Contact form missing');
                 form.id = stub.id;
                 stub.replaceWith(form);
+                window.formulaApplyPhoneMasks?.(form);
                 if (location.hash === '#feedback-contact') form.scrollIntoView();
             }).catch(() => stub.append(message('Не удалось загрузить форму. Обновите страницу.', true)));
         }
