@@ -40,14 +40,14 @@ if (!empty($legalBodyBufferLevel) && ob_get_level() === $legalBodyBufferLevel) {
 						<p class="body s">Свяжитесь с нами и дайте нам знать, <br>чем мы можем вам помочь</p>
 					</div>
 					<div class="column">
-						<div class="heading s">Позвони нам по телефону</div>
+						<div class="heading s">Позвоните нам по телефону</div>
 						<ul class="ui m">
 							<li><a href="tel:+78123170800">+7 (812) 317-08-00</a></li>
 							<li><a href="tel:+78123170800" class="link-slide underline" data-popup="callback"><span>Обратный звонок</span></a></li>
 						</ul>
 					</div>
 					<div class="column">
-						<div class="heading s beige">Напиши нам</div>
+						<div class="heading s beige">Напишите нам</div>
 						<ul class="ui m">
 							<li><a href="mailto:info@formulabuketa.ru">info@formulabuketa.ru</a></li>
 							<li><a href="/contacts/#feedback-contact" class="link-slide underline"><span>Задать вопрос</span></a></li>
@@ -115,14 +115,14 @@ if (!empty($legalBodyBufferLevel) && ob_get_level() === $legalBodyBufferLevel) {
 					<p class="body s">Свяжитесь с нами и дайте нам знать, <br>чем мы можем вам помочь</p>
 				</div>
 				<div class="column">
-					<div class="heading s">Позвони нам по телефону</div>
+					<div class="heading s">Позвоните нам по телефону</div>
 					<ul class="ui m">
 						<li><a href="tel:+78123170800">+7 (812) 317-08-00</a></li>
 						<li><a href="tel:+78123170800" class="link-slide underline" data-popup="callback"><span>Обратный звонок</span></a></li>
 					</ul>
 				</div>
 				<div class="column">
-					<div class="heading s beige">Напиши нам</div>
+					<div class="heading s beige">Напишите нам</div>
 					<ul class="ui m">
 						<li><a href="mailto:info@formulabuketa.ru">info@formulabuketa.ru</a></li>
 						<li><a href="/contacts/#feedback-contact" class="link-slide underline"><span>Задать вопрос</span></a></li>

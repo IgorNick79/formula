@@ -9,7 +9,7 @@
         <div class="search-help-contact">
             <img src="<?= SITE_TEMPLATE_PATH ?>/components/bitrix/sale.order.ajax/buket/images/support-telegram.svg" width="24" height="24" alt="">
             <span>Формула букета</span>
-            <div><a class="link-slide underline" href="https://t.me/formulabuketa_online"><span>Напиши нам</span></a></div>
+            <div><a class="link-slide underline" href="https://t.me/formulabuketa_online"><span>Напишите нам</span></a></div>
         </div>
     <?php endif; ?>
     <div class="search-help-contact">
