@@ -251,6 +251,49 @@ body.has-hero, body {
 	}
 }
 
+.content:has(> .section-contact) > .section-head .grid-gap .block {
+	grid-column: 1 / -1;
+	gap: 16px;
+
+	br { display: none; }
+}
+
+.section-contact {
+	padding-bottom: 32px;
+
+	> .container {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.block-item:not(:first-child) { margin-top: 24px; }
+	.images {
+		width: 100%;
+		min-width: 0;
+		aspect-ratio: 4 / 3;
+
+		.hotarea { display: none; }
+		.slick-dots { bottom: -24px; }
+	}
+}
+
+.services-overview {
+	padding-inline: var(--edge);
+	padding-bottom: var(--section-gap);
+	overflow-wrap: anywhere;
+
+	img {
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+	.items.row {
+		display: grid;
+		gap: 24px;
+	}
+	.body-info { margin-top: 12px; }
+}
+
 .section-catalog {
 	.catalog .heading.card a {
 		overflow-wrap: anywhere;
@@ -540,8 +583,58 @@ body.has-hero, body {
 	overflow-wrap: anywhere;
 }
 
-.section-blog-list .column-last .item > div {
-	min-width: 0;
+.section-blog-list {
+	> .grid-gap {
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+	}
+	.column-last {
+		min-width: 0;
+
+		.items { row-gap: 24px; }
+		.item > div { min-width: 0; }
+		.block {
+			padding-inline: 8px 0;
+			overflow-wrap: anywhere;
+		}
+	}
+	@media (max-width: 599px) {
+		.column-last .items.per2 { grid-template-columns: minmax(0, 1fr); }
+	}
+}
+
+.section-text-page > .wrap > .grid-gap,
+.section-text-item > .grid-gap:has(.toc-list) {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.section-text-page {
+	.column-main { min-width: 0; }
+	.advantages,
+	.possibilities { flex-wrap: wrap; }
+	.advantages > .item,
+	.possibilities > .item { flex-basis: min(100%, 220px); min-width: 0; }
+	.possibilities {
+		> .item { flex-wrap: wrap; }
+		> .item > div { flex-basis: min(100%, 160px); min-width: 0; }
+		.flex-column { padding-right: 0; }
+	}
+	.points {
+		td:first-child { padding-right: 12px; }
+		.balls {
+			gap: 4px;
+			font-size: inherit;
+			&::before { flex-shrink: 0; }
+		}
+	}
+	.accordeon .tab-item .heading {
+		min-height: 46px;
+		height: auto;
+		padding-block: 8px;
+	}
 }
 
 .section-text-item {

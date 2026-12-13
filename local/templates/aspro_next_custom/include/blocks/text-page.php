@@ -6,7 +6,7 @@
         </div>
     </section>
 
-    <section class="section-text-item<?=isset($legalBody) ? ' legal-page-content' : ''?>">
+    <section class="section-text-item section-text-page<?=isset($legalBody) ? ' legal-page-content' : ''?>">
         <div class="wrap">
             <div class="container grid-gap col-3-8">
                 <div class="col-3 column-contents">

@@ -8,6 +8,7 @@ $isCheckoutPage = $APPLICATION->GetCurDir() === SITE_DIR . 'order/';
 $isFavoritesPage = $APPLICATION->GetCurDir() === SITE_DIR . 'favorites/';
 $isAccountFavorites = $USER->IsAuthorized() && $isFavoritesPage;
 $isAboutOverview = in_array($APPLICATION->GetCurPage(false), [SITE_DIR . 'company/', SITE_DIR . 'company/index.php'], true);
+$isServicesOverview = in_array($APPLICATION->GetCurPage(false), [SITE_DIR . 'services/', SITE_DIR . 'services/index.php'], true);
 $legalPages = require __DIR__ . '/include/blocks/legal-pages.php';
 $legalPage = $APPLICATION->GetCurPage(false);
 if (str_ends_with($legalPage, '/index.php')) {
@@ -170,8 +171,8 @@ window.setBasketStatusBtn = window.setBasketStatusBtn || function () {};
     <symbol id="icon-cart" viewBox="0 0 24 24" fill="none">
         <path d="M21 6V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V6L6 2H18L21 6ZM3 6H21M16 10C16 11.0609 15.5786 12.0783 14.8284 12.8284C14.0783 13.5786 13.0609 14 12 14C10.9391 14 9.92172 13.5786 9.17158 12.8284C8.42143 12.0783 8 11.0609 8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
-    <symbol id="icon-arr" viewBox="0 0 32 32" fill="none">
-        <path d="M18.75 8.5L11.25 16L18.75 23.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <symbol id="icon-arr" viewBox="0 0 24 24" fill="none">
+        <path d="M8.25 4.5L15.75 12L8.25 19.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
     </symbol>
     <symbol id="icon-arrs" viewBox="0 0 16 16" fill="none">
         <path d="M11 13L6 8L11 3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
@@ -481,7 +482,7 @@ if (!$USER->IsAuthorized() || $isSettingsRecoveryFrame
 <div class="cart-panel" id="cart-panel"></div>
 <div class="cart-panel-overlay" id="cart-panel-overlay"></div>
 
-<main class="content<?= $isAccountFavorites ? ' personal-favorites' : '' ?>" id="content">
+<main class="content<?= $isAccountFavorites ? ' personal-favorites' : '' ?><?= $isServicesOverview ? ' services-overview' : '' ?>" id="content">
 <?php if ($isAccountFavorites): ?>
     <div class="personal-favorites-nav">
         <?php include __DIR__ . '/components/bitrix/sale.personal.section/custom/_sidebar.php'; ?>

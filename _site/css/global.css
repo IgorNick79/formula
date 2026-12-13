@@ -816,13 +816,17 @@ button.button, input.button {
 			color: var(--Beige);
 		}
 	}
-	.arr.next svg {
+	.arr.next svg:not(:has(> use[href="#icon-arr"])),
+	.arr.prev svg:has(> use[href="#icon-arr"]) {
 		transform: scale(-1, 1);
 	}
 	.arr svg {
 		width: 100%;
 		height: 100%;
 	}
+}
+.mb-navigation svg:has(> use[href="#icon-arr"]) {
+	transform: scaleX(-1);
 }
 /* Header ---------------------------------------------- */
  .header {
