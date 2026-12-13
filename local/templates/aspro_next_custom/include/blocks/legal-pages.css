@@ -1,0 +1,8 @@
+.legal-page-heading h1,
+.legal-page-content {
+    overflow-wrap: anywhere;
+}
+
+.legal-page-content .column-main {
+    min-width: 0;
+}

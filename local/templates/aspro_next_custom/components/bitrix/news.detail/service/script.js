@@ -3,9 +3,10 @@
 
     function init() {
         const service = document.querySelector('.service-detail');
-        if (!service) return;
+        const businessServices = document.querySelector('.business-services');
+        if (!service && !businessServices) return;
 
-        const portfolio = service.querySelector('.section-promo');
+        const portfolio = service?.querySelector('.section-promo');
         // Slots follow the Figma stacking order and are shared by all service collages.
         const slots = [
             ['.collage-top .img-right .img', 0.30],
@@ -37,13 +38,16 @@
                 reveal.observe(element);
             }
 
-            service.querySelectorAll(
+            service?.querySelectorAll(
                 '.section-head h1, .section-step .block-head, .section-promo .block .text, ' +
                 '.section-reviews .slider > .heading, .section-faq .head-title, .section-help .first > .heading'
             ).forEach(element => observe(element));
-            service.querySelectorAll('.section-step .items > .item').forEach((card, index) => {
-                observe(card, index * 220, (index % 3) * 220);
-            });
+            if (businessServices) observe(businessServices.querySelector('h2'));
+            for (const section of document.querySelectorAll('.service-detail .section-step, .business-services')) {
+                section.querySelectorAll('.items > .item').forEach((card, index) => {
+                    observe(card, index * 220, (index % 3) * 220);
+                });
+            }
             for (const {element, delay} of photos) {
                 const image = element.querySelector('img');
                 if (image) observe(image, delay);

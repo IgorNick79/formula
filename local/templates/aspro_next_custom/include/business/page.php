@@ -108,16 +108,25 @@ $faq = [
         ['MODE' => 'php', 'NAME' => 'Отзывы']
     ); ?>
 
-    <section class="business-faq container">
+    <section class="business-faq container accordeon">
         <h2 class="heading l">Вопросы и ответы</h2>
+        <?php $faqIndex = 0; ?>
         <?php foreach ($faq as $question => $answer): ?>
-            <details>
-                <summary class="heading s beige">
+            <?php $answerId = 'business-faq-answer-' . ++$faqIndex; ?>
+            <div class="tab-item">
+                <button type="button" class="heading s beige" aria-expanded="false" aria-controls="<?=$answerId?>">
                     <span><?=htmlspecialcharsbx($question)?></span>
-                    <svg class="icon s" aria-hidden="true"><use href="#icon-plus"></use></svg>
-                </summary>
-                <p class="editorial m"><?=htmlspecialcharsbx($answer)?></p>
-            </details>
+                    <svg class="icon s open" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                    <svg class="icon s close" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M3 8H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                </button>
+                <div class="block" id="<?=$answerId?>">
+                    <div class="inner">
+                        <p class="text editorial m"><?=htmlspecialcharsbx($answer)?></p>
+                    </div>
+                </div>
+            </div>
         <?php endforeach; ?>
     </section>
 

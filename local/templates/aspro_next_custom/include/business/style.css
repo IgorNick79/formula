@@ -73,22 +73,27 @@
     justify-items: start;
     gap: 12px;
 }
-.business-faq details { border-bottom: 1px solid var(--Warm); }
-.business-faq summary {
+.business-faq .tab-item button.heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    width: 100%;
+    height: auto;
     min-height: 46px;
     padding-block: 8px;
     cursor: pointer;
-    list-style: none;
+    text-align: start;
 }
-.business-faq summary::-webkit-details-marker { display: none; }
-.business-faq summary .icon { flex: 0 0 auto; color: var(--Black); }
-.business-faq details[open] svg use { display: none; }
-.business-faq details[open] svg { background: linear-gradient(var(--Black), var(--Black)) center / 10px 1.5px no-repeat; }
-.business-faq details p { padding: 6px 0 20px; }
+.business-faq button .icon { flex: 0 0 auto; }
+.business-faq button[aria-expanded="false"] + .block {
+    visibility: hidden;
+    transition: grid-template-rows .3s ease, visibility 0s .3s;
+}
+@media (prefers-reduced-motion: reduce) {
+    .business-faq .tab-item .block,
+    .business-faq button[aria-expanded="false"] + .block { transition: none; }
+}
 .business-request { background: var(--WhiteWarm); scroll-margin-top: 90px; }
 .business-request > .grid-gap > .col-4 { grid-column: 5 / span 4; min-width: 0; }
 .business-request textarea.input { min-height: 40px; height: auto; field-sizing: content; }

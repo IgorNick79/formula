@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         buyButton.textContent = nextAction?.classList.contains('in-cart')
             ? 'В корзине'
-            : price ? `Купить за ${price}` : 'В корзину';
+            : price ? `Купить за ${price}` : 'Положить в корзину';
         buyButton.disabled = !nextAction || nextAction.classList.contains('clicked');
 
         if (nextAction !== activeAction) {

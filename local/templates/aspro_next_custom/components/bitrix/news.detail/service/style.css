@@ -24,12 +24,12 @@
     transition: grid-template-rows .3s ease, visibility 0s .3s;
 }
 
-.service-detail {
+:is(.service-detail, .business-services) {
     --service-motion-ease: cubic-bezier(.22, 1, .36, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .service-detail .service-reveal {
+    :is(.service-detail, .business-services) .service-reveal {
         &.service-reveal-visible {
             transition: opacity 1200ms var(--service-motion-ease) var(--service-reveal-delay),
                         transform 1200ms var(--service-motion-ease) var(--service-reveal-delay);
@@ -41,12 +41,12 @@
         }
     }
 
-    .service-detail .section-step .items > .item {
+    :is(.service-detail .section-step, .business-services) .items > .item {
         --service-reveal-distance: 8px;
     }
 
     @media (max-width: 599px) {
-        .service-detail .service-reveal.service-reveal-visible {
+        :is(.service-detail, .business-services) .service-reveal.service-reveal-visible {
             transition-delay: var(--service-reveal-narrow-delay);
         }
     }

@@ -385,12 +385,8 @@ if (empty($arResult['CAN_BUY'])) {
 				    <div class="counter_wrapp">
 				        <?
 				        $basketHtmls = $offerBasketHtml ?: [0 => $arAddToBasketData['HTML'] ?? ''];
-				        $basketClassFrom = ['btn btn-default', 'btn-lg', 'w_icons', 'transition_bg', 'class="more_text"'];
-				        $basketClassTo = ['button l beige', '', '', '', 'class="more_text body m center"'];
-				        if ($isGiftCertificate) {
-				            $basketClassFrom[] = '>В корзину<';
-				            $basketClassTo[] = '>Положить в корзину<';
-				        }
+				        $basketClassFrom = ['btn btn-default', 'btn-lg', 'w_icons', 'transition_bg', 'class="more_text"', '>В корзину<'];
+				        $basketClassTo = ['button l beige', '', '', '', 'class="more_text body m center"', '>Положить в корзину<'];
 				        ?>
 				        <?if ($offerBasketHtml):?>
 				            <div id="<?=$arItemIDs["ALL_ITEM_IDS"]['BASKET_ACTIONS']?>">

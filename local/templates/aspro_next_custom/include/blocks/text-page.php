@@ -1,4 +1,4 @@
-    <section class="section-head indent-s">
+    <section class="section-head indent-s<?=isset($legalBody) ? ' legal-page-heading' : ''?>">
         <div class="wrap">
             <div class="block display page">
                 <h1><?=htmlspecialcharsbx($APPLICATION->GetTitle())?></h1>
@@ -6,10 +6,19 @@
         </div>
     </section>
 
-    <section class="section-text-item">
+    <section class="section-text-item<?=isset($legalBody) ? ' legal-page-content' : ''?>">
         <div class="wrap">
             <div class="container grid-gap col-3-8">
                 <div class="col-3 column-contents">
+                    <?if (isset($legalBody)):?>
+                    <?(static function (array $pages, string $currentPage): void {
+                        $arResult = [];
+                        foreach ($pages as $link => $text) {
+                            $arResult[] = ['TEXT' => $text, 'LINK' => $link, 'SELECTED' => $link === $currentPage];
+                        }
+                        require __DIR__ . '/../../components/bitrix/menu/help/template.php';
+                    })($legalPages, $legalPage);?>
+                    <?else:?>
                     <?$APPLICATION->IncludeComponent(
                         'bitrix:menu',
                         'help',
@@ -27,10 +36,14 @@
                         ],
                         false
                     );?>
+                    <?endif;?>
                 </div>
                 <div class="col-8 column-main">
                     <div class="block-item text editorial m">
                         <div class="item detail-text">
+                        <?if (isset($legalBody)):?>
+                            <?=$legalBody?>
+                        <?else:?>
                         <?
                         $contentFile = $_SERVER['DOCUMENT_ROOT'] . '/help/text/' . $HELP_CODE . '.php';
                         if (file_exists($contentFile)) {
@@ -52,6 +65,7 @@
                             echo '<p>Контент пока не добавлен.</p>';
                         }
                         ?>
+                        <?endif;?>
                         </div>
                     </div>
                 </div>

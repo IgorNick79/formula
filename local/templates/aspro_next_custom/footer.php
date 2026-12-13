@@ -4,6 +4,10 @@ if (!empty($aboutBodyBufferLevel) && ob_get_level() === $aboutBodyBufferLevel) {
     ob_end_clean();
     require __DIR__ . '/include/about/template.php';
 }
+if (!empty($legalBodyBufferLevel) && ob_get_level() === $legalBodyBufferLevel) {
+    $legalBody = ob_get_clean();
+    require __DIR__ . '/include/blocks/text-page.php';
+}
 ?>
 
 </main>

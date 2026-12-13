@@ -15,7 +15,11 @@ final class BusinessPage
 
         $APPLICATION->SetTitle('Для бизнеса');
         $APPLICATION->SetPageProperty('description', 'Букеты и подарки для компаний, цветы в офис и оформление корпоративных событий в Санкт-Петербурге.');
-        \Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/include/business/style.css');
+        $assets = \Bitrix\Main\Page\Asset::getInstance();
+        $assets->addCss(SITE_TEMPLATE_PATH . '/include/business/style.css');
+        $serviceTemplate = SITE_TEMPLATE_PATH . '/components/bitrix/news.detail/service';
+        $assets->addCss($serviceTemplate . '/style.css');
+        $assets->addJs($serviceTemplate . '/script.js');
 
         $root = $_SERVER['DOCUMENT_ROOT'];
         require $root . BX_ROOT . '/modules/main/include/prolog_after.php';

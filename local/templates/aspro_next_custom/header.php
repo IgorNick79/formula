@@ -8,6 +8,15 @@ $isCheckoutPage = $APPLICATION->GetCurDir() === SITE_DIR . 'order/';
 $isFavoritesPage = $APPLICATION->GetCurDir() === SITE_DIR . 'favorites/';
 $isAccountFavorites = $USER->IsAuthorized() && $isFavoritesPage;
 $isAboutOverview = in_array($APPLICATION->GetCurPage(false), [SITE_DIR . 'company/', SITE_DIR . 'company/index.php'], true);
+$legalPages = require __DIR__ . '/include/blocks/legal-pages.php';
+$legalPage = $APPLICATION->GetCurPage(false);
+if (str_ends_with($legalPage, '/index.php')) {
+    $legalPage = substr($legalPage, 0, -strlen('index.php'));
+}
+$isLegalPage = isset($legalPages[$legalPage]) && (!defined('ERROR_404') || ERROR_404 !== 'Y');
+if ($isLegalPage) {
+    \Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/include/blocks/legal-pages.css');
+}
 if ($isAboutOverview) {
     $aboutAssets = \Bitrix\Main\Page\Asset::getInstance();
     $aboutAssets->addCss(SITE_TEMPLATE_PATH . '/include/about/style.css');
@@ -483,5 +492,9 @@ if ($isAboutOverview) {
     // The existing route writes its legacy body between the standard header and footer.
     ob_start();
     $aboutBodyBufferLevel = ob_get_level();
+}
+if ($isLegalPage) {
+    ob_start();
+    $legalBodyBufferLevel = ob_get_level();
 }
 ?>
