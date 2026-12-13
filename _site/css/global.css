@@ -1136,6 +1136,9 @@ body.menu-opened {
 		margin-top: 4px;
 	}
 }
+#mainFinder .select-lay {
+	left: calc(-1px - 16px - 16px - 8px); /* Border, padding, checkmark and gap. */
+}
 .search-help {
 	border: 1px solid var(--WhiteWarm);
 	padding: 24px;
