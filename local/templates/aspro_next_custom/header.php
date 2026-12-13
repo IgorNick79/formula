@@ -92,10 +92,6 @@ $renderHeaderCart = static function (string $areaId, bool $mobileLaunch = false)
         }
     </style>
 
-<link rel="stylesheet" href="/_site/css/global.css">
-    <link rel="stylesheet" href="/_site/css/adaptives.css" media="screen and (min-width: 1000px) and (max-width: 1840px)">
-    <link rel="stylesheet" href="/_site/css/mobile.css" media="screen and (max-width: 999px)">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
