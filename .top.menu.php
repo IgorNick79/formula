@@ -16,7 +16,7 @@ $aMenuLinks = Array(
 	),
 	Array(
 		"Акции",
-		"/actions/",
+		"/sale/",
 		Array(),
 		Array(),
 		""
