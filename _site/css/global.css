@@ -3833,7 +3833,20 @@ html:has(body.show-cart) {
 		flex: 8;
 	}
 	.logo {
-		width: 330px;
+		width: 262px;
+		max-width: 100%;
+		aspect-ratio: 262 / 64;
+
+		a {
+			display: block;
+			height: 100%;
+		}
+		img { object-fit: contain; }
+
+		@media (max-width: 1280px) {
+			width: 196px;
+			aspect-ratio: 196 / 48;
+		}
 	}
 	.social {
 		display: flex;

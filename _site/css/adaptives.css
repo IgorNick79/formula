@@ -532,9 +532,6 @@ body {
 	.columns {
 		padding-bottom: 80px;
 	}
-	.col-left .logo {
-		width: 262px;
-	}
 	.grid {
 		row-gap: 50px;
 

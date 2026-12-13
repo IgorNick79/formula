@@ -1073,10 +1073,6 @@ body.has-hero, body {
 	.columns {
 		padding: 0;
 	}
-	.logo {
-		width: 200px;
-		height: 50px;
-	}
 	.social svg {
 		width: 32px;
 		height: 32px;
