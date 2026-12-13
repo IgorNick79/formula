@@ -26,20 +26,14 @@ $action       = (string)($_POST['action'] ?? 'update');
 $basketItemId = (int)($_POST['id'] ?? 0);
 $quantity     = (float)($_POST['quantity'] ?? 1);
 
-if (!$basketItemId) {
+$productId = (int)($_POST['product_id'] ?? 0);
+if ($action === 'delete-product' ? $productId <= 0 : !$basketItemId) {
     echo json_encode(['STATUS' => 'ERROR', 'MESSAGE' => 'Bad ID']);
     die;
 }
 
 $basket = Sale\Basket::loadItemsForFUser(Sale\Fuser::getId(), SITE_ID);
-$item   = $basket->getItemById($basketItemId);
-
-if (!$item) {
-    echo json_encode(['STATUS' => 'ERROR', 'MESSAGE' => 'Item not found']);
-    die;
-}
-
-if ($action !== 'update' && $action !== 'delete') {
+if (!in_array($action, ['update', 'delete', 'delete-product'], true)) {
     echo json_encode(['STATUS' => 'ERROR', 'MESSAGE' => 'Недопустимая операция']);
     exit;
 }
@@ -49,19 +43,42 @@ if ($action === 'update' && (!is_finite($quantity) || $quantity < 1)) {
     exit;
 }
 
-$result = $action === 'delete' ? $item->delete() : $item->setField('QUANTITY', $quantity);
-if ($result->isSuccess()) {
-    $result = $basket->save();
+$items = [];
+if ($action === 'delete-product') {
+    foreach ($basket as $position) {
+        if ((int)$position->getProductId() === $productId && !$position->isDelay()) {
+            $items[] = $position;
+        }
+    }
+} else {
+    $item = $basket->getItemById($basketItemId);
+    if (!$item) {
+        echo json_encode(['STATUS' => 'ERROR', 'MESSAGE' => 'Item not found']);
+        exit;
+    }
+    $productId = (int)$item->getProductId();
+    $items[] = $item;
 }
-if (!$result->isSuccess()) {
+
+foreach ($items as $position) {
+    $result = $action === 'update' ? $position->setField('QUANTITY', $quantity) : $position->delete();
+    if (!$result->isSuccess()) {
+        echo json_encode(['STATUS' => 'ERROR', 'MESSAGE' => implode(' ', $result->getErrorMessages())]);
+        exit;
+    }
+}
+$result = $items ? $basket->save() : null;
+if ($result && !$result->isSuccess()) {
     echo json_encode(['STATUS' => 'ERROR', 'MESSAGE' => implode(' ', $result->getErrorMessages())]);
     exit;
 }
 
 $remaining = 0;
+$productInBasket = false;
 foreach ($basket as $position) {
-    if (!$position->isDelay() && $position->canBuy()) {
-        $remaining++;
+    if (!$position->isDelay()) {
+        $remaining += (int)$position->canBuy();
+        $productInBasket = $productInBasket || (int)$position->getProductId() === $productId;
     }
 }
 
@@ -71,4 +88,5 @@ echo json_encode([
     'QUANTITY' => $action === 'update' ? $item->getQuantity() : 0,
     'REMAINING' => $remaining,
     'IS_EMPTY' => $remaining === 0,
+    'PRODUCT_IN_BASKET' => $productInBasket,
 ]);

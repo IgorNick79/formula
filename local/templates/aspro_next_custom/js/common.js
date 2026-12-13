@@ -865,7 +865,7 @@ $(function () {
         }
     });
 
-    function updateQuantity(item, quantity, remove) {
+    function updateQuantity(item, quantity, remove, upsellProductId) {
         if (quantityBusy)
             return;
         var checkout = window.BX && BX.Sale && BX.Sale.OrderAjaxComponent;
@@ -875,6 +875,8 @@ $(function () {
             return;
 
         quantityBusy = true;
+        if (upsellProductId)
+            item.prop('disabled', true).attr('aria-busy', 'true');
         if (checkout) {
             checkout.basketSyncPending = true;
             checkout.updateOrderSaveState();
@@ -886,6 +888,8 @@ $(function () {
 
         function finish() {
             quantityBusy = false;
+            if (upsellProductId)
+                item.prop('disabled', false).removeAttr('aria-busy');
             $(quantityControls).removeAttr('aria-busy');
             if (message)
                 window.alert(message);
@@ -898,8 +902,9 @@ $(function () {
             timeout: 15000,
             data: {
                 sessid: BX.bitrix_sessid(),
-                action: remove ? 'delete' : 'update',
+                action: upsellProductId ? 'delete-product' : (remove ? 'delete' : 'update'),
                 id: item.attr('data-basket-item'),
+                product_id: upsellProductId,
                 quantity: quantity
             }
         }).done(function (result) {
@@ -908,8 +913,19 @@ $(function () {
                 return;
             }
             setBasketCount(Number(result.REMAINING));
-            if (remove)
-                removedProductId = item.attr('data-product-id') || '';
+            if (remove && result.PRODUCT_IN_BASKET === false) {
+                removedProductId = upsellProductId || item.attr('data-product-id') || '';
+                if (/^\d+$/.test(removedProductId)) {
+                    if (window.arBasketAspro && window.arBasketAspro.BASKET)
+                        delete window.arBasketAspro.BASKET[removedProductId];
+                    $('[data-addons] .buy-set.to-cart[data-item="' + removedProductId + '"]')
+                        .removeClass('clicked').show().next('.buy-set.in-cart').hide();
+                    var productActions = $('[data-product-scroll] .buy .counter_wrapp');
+                    productActions.find('.in-cart[data-item="' + removedProductId + '"]').hide();
+                    productActions.find('.to-cart[data-item="' + removedProductId + '"]')
+                        .removeClass('clicked').show().closest('.button_block').removeClass('wide');
+                }
+            }
             BX.onCustomEvent('OnBasketChange', [{source: 'cart-panel'}]);
             if (checkout && result.IS_EMPTY) {
                 redirecting = true;
@@ -924,18 +940,6 @@ $(function () {
             if (redirecting)
                 return;
             var panelRequest = $p().hasClass('open') ? reload() : null;
-            if (panelRequest && removedProductId) {
-                panelRequest.done(function () {
-                    if ($p().find('[data-basket-item][data-product-id="' + removedProductId + '"]').length)
-                        return;
-                    $('[data-addons] .buy-set.to-cart[data-item="' + removedProductId + '"]')
-                        .removeClass('clicked').show().next('.buy-set.in-cart').hide();
-                    var productActions = $('[data-product-scroll] .buy .counter_wrapp');
-                    productActions.find('.in-cart[data-item="' + removedProductId + '"]').hide();
-                    productActions.find('.to-cart[data-item="' + removedProductId + '"]')
-                        .removeClass('clicked').show().closest('.button_block').removeClass('wide');
-                });
-            }
             function finishAfterPanel() {
                 if (panelRequest)
                     panelRequest.always(finish);
@@ -964,6 +968,10 @@ $(function () {
     /* Клик по «В корзине» в карточке → открыть панель */
     $(document).on('click', '.in-cart', function (e) {
         e.preventDefault();
+        if ($(this).is('.buy-set') && $(this).closest('[data-addons]').length) {
+            updateQuantity($(this), 1, true, this.dataset.item);
+            return;
+        }
         open();
     });
 

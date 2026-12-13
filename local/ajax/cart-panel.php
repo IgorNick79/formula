@@ -23,10 +23,12 @@ $basket  = Sale\Basket::loadItemsForFUser($fuserId, $siteId);
 
 $productIds = [];
 $basketCount = 0;
+$cartProductIds = [];
 foreach ($basket as $item) {
     $productIds[] = (int)$item->getProductId();
-    if (!$item->isDelay() && $item->canBuy()) {
-        $basketCount++;
+    if (!$item->isDelay()) {
+        $cartProductIds[] = (int)$item->getProductId();
+        $basketCount += (int)$item->canBuy();
     }
 }
 $productIds = array_values(array_unique($productIds));
@@ -290,7 +292,7 @@ if ($isAuth && $discountSum > 0 && $baseTotal > 0) {
         require_once $_SERVER['DOCUMENT_ROOT'] . SITE_TEMPLATE_PATH . '/include/functions.php';
         $APPLICATION->IncludeFile(
             SITE_TEMPLATE_PATH . '/include/product/product-set.php',
-            ['PANEL' => true, 'BASKET_IDS' => $productIds],
+            ['PANEL' => true, 'BASKET_IDS' => $cartProductIds],
             ['MODE' => 'php', 'NAME' => 'Дополнения к заказу']
         ); ?>
         <div class="block-total flex-column">
