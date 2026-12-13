@@ -31,9 +31,14 @@ if (!$form) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!check_bitrix_sessid() || ($_POST['agree'] ?? null) !== 'Y') {
+    if (!check_bitrix_sessid()) {
         http_response_code(422);
-        echo '<p data-feedback-status role="alert">Подтвердите согласие или обновите страницу и повторите попытку.</p>';
+        echo '<p data-feedback-status role="alert">Обновите страницу и повторите попытку.</p>';
+        exit;
+    }
+    if (($_POST['agree'] ?? null) !== 'Y') {
+        http_response_code(422);
+        echo '<p data-feedback-status role="alert">Подтвердите согласие на обработку персональных данных.</p>';
         exit;
     }
     $questions = $answers = $dropdowns = $multiselects = [];
@@ -91,6 +96,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    // Bitrix forwards $_REQUEST to the Aspro form consent handler.
+    $asproConsentField = in_array($kind, ['callback', 'resume'], true) ? 'licenses_popup' : 'licenses_inline';
+    $_POST[$asproConsentField] = $_REQUEST[$asproConsentField] = 'Y';
+
+    // The form component redirects after saving. Return its success block to the AJAX caller.
+    AddEventHandler('main', 'OnBeforeLocalRedirect', static function ($url) use ($kind, $form) {
+        parse_str((string)parse_url($url, PHP_URL_QUERY), $result);
+        $resultId = $result['RESULT_ID'] ?? null;
+        if (($result['formresult'] ?? null) !== 'addok'
+            || ($result['WEB_FORM_ID'] ?? null) !== (string)$form['ID']
+            || !is_string($resultId) || !ctype_digit($resultId)) {
+            return;
+        }
+        ob_start();
+        require $_SERVER['DOCUMENT_ROOT'] . SITE_TEMPLATE_PATH . '/include/form/success.php';
+        $response = new \Bitrix\Main\HttpResponse();
+        $response->addHeader('Content-Type', 'text/html; charset=UTF-8');
+        $response->addHeader('Cache-Control', 'no-store');
+        $response->setContent(ob_get_clean());
+        \Bitrix\Main\Application::getInstance()->end(0, $response);
+    });
 }
 
 $APPLICATION->IncludeComponent('bitrix:form.result.new', 'formula_feedback', [

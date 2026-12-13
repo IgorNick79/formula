@@ -17,6 +17,7 @@ body:has(#feedback-dialog[open]) { overflow: hidden; }
 #feedback-dialog .form .input { width: 100%; }
 #feedback-dialog .buttons { gap: 12px; flex-wrap: wrap; }
 [data-feedback-status]:not([hidden]) { margin-block: 12px; overflow-wrap: anywhere; }
+[data-feedback-status][role="alert"] { color: #a02c26; }
 .feedback-success {
     display: grid;
     align-content: center;
