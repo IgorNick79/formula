@@ -165,7 +165,7 @@ $serviceImage = static fn(string $image): string => htmlspecialcharsbx($image[0]
 				<?php endif; ?>
 			</div>
 			<div class="col-4">
-				<div data-feedback-inline="/local/ajax/feedback.php?kind=services"></div>
+				<div data-feedback-inline="/local/ajax/feedback.php?kind=services&amp;service=<?=rawurlencode(basename($servicePath))?>"></div>
 			</div>
 		</div>
 		<div class="wrap fill"></div>

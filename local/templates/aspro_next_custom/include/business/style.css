@@ -1,0 +1,114 @@
+.business-page {
+    --business-section-gap: var(--section-gap);
+    --business-inset: clamp(24px, 6.25vw, 120px);
+}
+.business-page > section + section {
+    margin-block-start: var(--business-section-gap);
+}
+.business-page .section-head { padding-block-start: 24px; }
+.business-page .business-intro {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: clamp(16px, 2vw, 40px);
+    max-width: 1118px;
+    margin-inline: auto;
+}
+.business-services h2,
+.business-clients h2,
+.business-faq h2,
+.business-examples > .flex {
+    margin-block-end: 24px;
+}
+.business-process {
+    padding: var(--business-inset);
+    background: var(--WhiteWarm);
+}
+.business-process > .grid-gap {
+    align-items: start;
+    grid-template-rows: auto 1fr;
+    row-gap: 48px;
+}
+.business-process dl {
+    grid-column: 1 / span 3;
+    grid-row: 2;
+    display: grid;
+    gap: clamp(16px, 2.2vw, 40px);
+    margin: 0;
+}
+.business-process dd {
+    margin: 8px 0 0;
+}
+.business-process-photo {
+    grid-column: 5 / -1;
+    grid-row: 1 / span 2;
+    display: block;
+    width: 100%;
+}
+.business-clients li {
+    display: grid;
+    place-items: center;
+    min-height: clamp(88px, 7.3vw, 140px);
+}
+.business-clients img {
+    max-width: 82%;
+    max-height: 60px;
+    object-fit: contain;
+}
+.business-manager > img {
+    width: 100%;
+    height: auto;
+}
+.business-manager-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    padding-inline-start: 8px;
+}
+.business-manager-info .label { margin-top: 8px; }
+.business-manager address {
+    font-style: normal;
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+}
+.business-faq details { border-bottom: 1px solid var(--Warm); }
+.business-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 46px;
+    padding-block: 8px;
+    cursor: pointer;
+    list-style: none;
+}
+.business-faq summary::-webkit-details-marker { display: none; }
+.business-faq summary .icon { flex: 0 0 auto; color: var(--Black); }
+.business-faq details[open] svg use { display: none; }
+.business-faq details[open] svg { background: linear-gradient(var(--Black), var(--Black)) center / 10px 1.5px no-repeat; }
+.business-faq details p { padding: 6px 0 20px; }
+.business-request { background: var(--WhiteWarm); scroll-margin-top: 90px; }
+.business-request > .grid-gap > .col-4 { grid-column: 5 / span 4; min-width: 0; }
+.business-request textarea.input { min-height: 40px; height: auto; field-sizing: content; }
+
+@media (max-width: 999px) {
+    .business-page { --business-section-gap: 56px; }
+    .business-page .business-track {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: min(68vw, 290px);
+        grid-template-columns: none;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+    .business-page .business-track > * { scroll-snap-align: start; min-width: 0; }
+    .business-clients .business-track { grid-auto-columns: 150px; }
+    .business-process > .grid-gap { display: flex; flex-direction: column; gap: 24px; }
+    .business-process-photo { order: -1; }
+    .business-manager { display: flex; flex-direction: column; gap: 16px; }
+    .business-manager-info { padding-inline-start: 0; }
+    .business-request { margin-inline: 0; }
+}

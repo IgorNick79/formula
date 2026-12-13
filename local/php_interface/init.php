@@ -5,6 +5,8 @@ require_once __DIR__ . "/checkout-summary.php";
 require_once __DIR__ . "/checkout-pickup.php";
 require_once __DIR__ . "/account-auth-navigation.php";
 require_once __DIR__ . "/gift-certificate.php";
+require_once __DIR__ . "/business-page.php";
+AddEventHandler('main', 'OnProlog', [\FormulaBuketa\BusinessPage::class, 'render'], 10000);
 AddEventHandler('search', 'BeforeIndex', [\FormulaBuketa\GiftCertificate::class, 'excludeFromSearch']);
 AddEventHandler('main', 'OnProlog', [\FormulaBuketa\GiftCertificate::class, 'showPublicPage'], 10000);
 AddEventHandler('main', 'OnBeforeProlog', [\FormulaBuketa\AccountAuthNavigation::class, 'redirectPublicNavigation']);

@@ -124,7 +124,9 @@
             const status = page.querySelector('[data-feedback-status]');
             if (!status || status.hidden) throw new Error('Missing form result');
             if (status.hasAttribute('data-feedback-success')) {
+                if (form.id) status.id = form.id;
                 form.replaceWith(status);
+                if (status.tabIndex === -1 && status.hasAttribute('tabindex')) status.focus();
             } else {
                 const freshCaptcha = page.querySelector('[name=captcha_sid]');
                 const captcha = form.querySelector('[name=captcha_sid]');

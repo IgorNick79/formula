@@ -2,7 +2,7 @@
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 
 if (($arResult['FORM_RESULT'] ?? '') === 'addok'): ?>
-    <p data-feedback-status data-feedback-success role="status">Отклик отправлен.</p>
+    <?php require dirname(__DIR__, 4) . '/include/form/success.php'; ?>
 <?php elseif (!empty($arResult['ERROR']) || (int)$arResult['F_RIGHT'] < 10): ?>
     <p data-feedback-status role="alert">Форма сейчас недоступна.</p>
 <?php else:

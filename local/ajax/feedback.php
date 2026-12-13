@@ -6,7 +6,14 @@ require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.
 
 header('Cache-Control: no-store');
 $kind = $_GET['kind'] ?? '';
-$forms = ['callback' => 'CALLBACK', 'contacts' => 'FEEDBACK', 'resume' => 'RESUME', 'about' => 'FEEDBACK', 'services' => 'SERVICES'];
+$serviceLabels = [
+    'svadebnye-bukety-i-oformlenie' => 'Свадебное оформление под ключ',
+    'tsvety-v-dom' => 'Цветы для дома',
+    'Oformlenie_meropriyati' => 'Оформление мероприятий',
+];
+$serviceCode = $_GET['service'] ?? '';
+$serviceCode = is_string($serviceCode) && isset($serviceLabels[$serviceCode]) ? $serviceCode : 'svadebnye-bukety-i-oformlenie';
+$forms = ['callback' => 'CALLBACK', 'contacts' => 'FEEDBACK', 'resume' => 'RESUME', 'about' => 'FEEDBACK', 'services' => 'SERVICES', 'business' => 'SERVICES'];
 if (!is_string($kind) || !isset($forms[$kind]) || !\Bitrix\Main\Loader::includeModule('form')) {
     http_response_code(404);
     exit;
@@ -43,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo '<p data-feedback-status role="alert">Укажите корректный номер телефона.</p>';
         exit;
     }
-    if ($kind === 'services') {
+    if ($kind === 'services' || $kind === 'business') {
         $serviceAnswers = $answers['SERVICE'] ?? [];
         $serviceAnswer = reset($serviceAnswers);
         if (!$serviceAnswer) {
@@ -51,7 +58,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
         $serviceName = 'form_' . $serviceAnswer['FIELD_TYPE'] . '_' . $serviceAnswer['ID'];
-        $_POST[$serviceName] = $_REQUEST[$serviceName] = 'Свадебное оформление под ключ';
+        $_POST[$serviceName] = $_REQUEST[$serviceName] = $kind === 'business' ? 'Для бизнеса' : $serviceLabels[$serviceCode];
+        if ($kind === 'business' && is_string($_POST['company'] ?? null)) {
+            $company = trim($_POST['company']);
+            $messageAnswers = $answers['QUESTION'] ?? [];
+            $messageAnswer = reset($messageAnswers);
+            if ($company !== '' && $messageAnswer) {
+                $messageName = 'form_' . $messageAnswer['FIELD_TYPE'] . '_' . $messageAnswer['ID'];
+                $message = $_POST[$messageName] ?? '';
+                if (is_string($message)) {
+                    $_POST[$messageName] = $_REQUEST[$messageName] = $message . "\nКомпания: " . mb_substr($company, 0, 150);
+                }
+            }
+        }
     }
     if ($kind === 'about' && ($_POST['event_date'] ?? '') !== '') {
         $date = $_POST['event_date'];
@@ -77,6 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $APPLICATION->IncludeComponent('bitrix:form.result.new', 'formula_feedback', [
     'WEB_FORM_ID' => (int)$form['ID'],
     'FORMULA_KIND' => $kind,
+    'FORMULA_SERVICE' => $kind === 'services' ? $serviceCode : '',
     'SEF_MODE' => 'N',
     'CACHE_TYPE' => 'N',
     'USE_EXTENDED_ERRORS' => 'Y',
