@@ -1,0 +1,78 @@
+.services-overview {
+    --about-edge: 6.25vw;
+    --about-gap: var(--section-gap);
+}
+
+.services-overview > .services-title {
+    margin-bottom: var(--section-gap-s);
+}
+
+.services-overview > .about-request {
+    margin-bottom: var(--edge);
+}
+
+.services-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.services-card {
+    position: relative;
+    aspect-ratio: 1;
+    color: #fff;
+}
+
+.services-card:first-child {
+    grid-column: 1 / -1;
+    aspect-ratio: 1680 / 772;
+}
+
+.services-card > img {
+    position: absolute;
+    inset: 0;
+}
+
+.services-card::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: min(60%, 300px);
+    background: linear-gradient(transparent, rgb(0 0 0 / 65%));
+    pointer-events: none;
+}
+
+.services-card-copy {
+    position: absolute;
+    z-index: 1;
+    inset: auto var(--services-caption-inset, 32px) var(--services-caption-inset, 32px);
+    display: grid;
+    gap: 4px;
+}
+
+.services-card-copy h2 { text-transform: uppercase; }
+.services-description > * { max-width: 1146px; margin-inline: auto; }
+.services-description h2 { font: inherit; }
+.services-description summary { list-style: none; cursor: pointer; margin-top: 24px; }
+.services-description summary::-webkit-details-marker { display: none; }
+.services-description details[open] { display: flex; flex-direction: column; }
+.services-description details[open] summary { order: 1; }
+.services-description details[open] .services-read-more,
+.services-description details:not([open]) .services-read-less { display: none; }
+
+@media (max-width: 1280px) {
+    .services-cards { --services-caption-inset: 20px; }
+}
+
+@media (max-width: 767px) {
+    .services-overview { --about-edge: var(--edge); }
+    .services-cards {
+        --services-caption-inset: 16px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .services-card,
+    .services-card:first-child { aspect-ratio: 4 / 5; }
+    .services-card-copy h2 { font-size: 32px; }
+    .services-overview > .about-request { margin-inline: var(--edge); }
+    .services-overview .about-request-grid { width: auto; margin-inline: 40px; }
+}

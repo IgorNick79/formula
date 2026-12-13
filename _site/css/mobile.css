@@ -277,23 +277,6 @@ body.has-hero, body {
 	}
 }
 
-.services-overview {
-	padding-inline: var(--edge);
-	padding-bottom: var(--section-gap);
-	overflow-wrap: anywhere;
-
-	img {
-		display: block;
-		max-width: 100%;
-		height: auto;
-	}
-	.items.row {
-		display: grid;
-		gap: 24px;
-	}
-	.body-info { margin-top: 12px; }
-}
-
 .section-catalog {
 	.catalog .heading.card a {
 		overflow-wrap: anywhere;

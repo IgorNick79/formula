@@ -1,7 +1,12 @@
 <?php
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 
-$panels = [SITE_DIR . 'catalog/all/' => 'catalog', SITE_DIR . 'catalog/' => 'collections'];
+$panels = [
+    SITE_DIR . 'catalog/all/' => 'catalog',
+    SITE_DIR . 'catalog/' => 'collections',
+    SITE_DIR . 'services/' => 'services',
+    SITE_DIR . 'company/' => 'about',
+];
 ?>
 <ul class="mobile-navigation-list heading l">
     <?php foreach ($arResult as $item):

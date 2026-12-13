@@ -1,0 +1,67 @@
+<?
+$aMenuLinks = Array(
+	Array(
+		"Каталог",
+		"/catalog/all/",
+		Array(),
+		Array(),
+		""
+	),
+	Array(
+		"Коллекции",
+		"/catalog/",
+		Array(),
+		Array(),
+		""
+	),
+	Array(
+		"Акции",
+		"/actions/",
+		Array(),
+		Array(),
+		""
+	),
+	Array(
+		"Подарочная карта",
+		"/gift-card/",
+		Array(),
+		Array(),
+		""
+	),
+	Array(
+		"Услуги",
+		"/services/",
+		Array(),
+		Array(),
+		""
+	),
+	Array(
+		"Журнал",
+		"/blog/",
+		Array(),
+		Array(),
+		""
+	),
+	Array(
+		"Для бизнеса",
+		"/corporative/",
+		Array(),
+		Array(),
+		""
+	),
+	Array(
+		"О нас",
+		"/company/",
+		Array(),
+		Array(),
+		""
+	),
+	Array(
+		"Наши салоны",
+		"/contacts/",
+		Array(),
+		Array(),
+		""
+	)
+);
+?>

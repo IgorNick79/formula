@@ -176,7 +176,9 @@ function initHotareas($slider, $items) {
 function close_menu() {
   if ($('body').hasClass('menu-opened')) {
       $('body').removeClass('menu-opened');
-      $('.mega-menu.active, nav.menu li.active').removeClass('active');
+      $('.mega-menu.active').removeClass('active').attr('aria-hidden', 'true').prop('inert', true);
+      $('nav.menu li[aria-expanded="true"]').removeClass('active').attr('aria-expanded', 'false');
+      $('nav.menu li:has(a[aria-current])').addClass('active');
     }
 }
 
@@ -300,44 +302,37 @@ $(document).ready(function() {
 });
 
 $(function () {
-  // состояние: какой слой сейчас видим
-  let visibleLayer = 'a'; // 'a' или 'b'
-  const $menu = $('#menu-collection');
+  $('[data-menu-preview]').each(function () {
+    const $menu = $(this);
+    let previewToken = 0;
 
-  function showImage(src, title) {
-    // индексы: какой слой сейчас активен, какой — прячем
-    const $visible = $menu.find('.item-' + visibleLayer);
-    const $hidden  = $menu.find('.item-' + (visibleLayer === 'a' ? 'b' : 'a'));
+    $menu.find('li[data-src]').on('mouseenter focusin', function () {
+      const item = this;
+      const {src, title, text, previewPosition} = item.dataset;
+      const token = ++previewToken;
+      if (!src) return;
 
-    // если эта же картинка уже показана — выходим
-    if ($visible.find('img').attr('src') === src) return;
+      const $layers = $menu.find('.item-a, .item-b');
+      const $visible = $layers.filter('.active');
+      if ($visible.find('img').attr('src') === src) return;
 
-    const preloader = new Image();
-    preloader.onload = function () {
-      // ставим src в скрытый слой (картинка уже в кэше — покажется мгновенно)
-      $hidden.find('img').attr('src', src);
-      $hidden.find('.display').html(title)
-      // своп: переключаем active
-      $visible.removeClass('active');
-      $hidden.addClass('active');
-
-      // меняем "указатель" видимого слоя
-      visibleLayer = visibleLayer === 'a' ? 'b' : 'a';
-    };
-    preloader.src = src;
-  }
-
-  // hover по пунктам
-  let hoverToken = 0;
-  $menu.find('.block-main li').on('mouseenter', function () {
-    const src = $(this).data('src');
-    if (!src) return;
-    const title = $(this).html();
-    const token = ++hoverToken;
-    setTimeout(function () {
-      if (token !== hoverToken) return;
-      showImage(src, title);
-    }, 100);
+      setTimeout(function () {
+        if (token !== previewToken) return;
+        const preloader = new Image();
+        preloader.onload = function () {
+          if (token !== previewToken || !$menu.hasClass('active')) return;
+          const $hidden = $layers.not('.active');
+          $hidden.find('img').attr('src', src).css('object-position', previewPosition || '');
+          $hidden.find('.display').text(title || item.textContent.trim());
+          $hidden.find('.body').text(title ? text || '' : '');
+          $visible.removeClass('active');
+          $hidden.addClass('active');
+          $menu.find('[data-preview-selected]').removeAttr('data-preview-selected');
+          if (title) item.setAttribute('data-preview-selected', '');
+        };
+        preloader.src = src;
+      }, 100);
+    });
   });
 });
 
@@ -378,8 +373,9 @@ $(document).ready( function() {
   update_slider();
 
 
-   $('nav.menu li').mouseenter(function () {
-    if ($(this).hasClass('active')) return;
+  $('.mega-menu[aria-hidden="true"]').prop('inert', true);
+  $('nav.menu li').on('mouseenter focusin', function () {
+    if ($(this).attr('aria-expanded') === 'true') return;
 
     const menu = $(this).data('menu') || '';
     if (menu === '') {
@@ -397,8 +393,8 @@ $(document).ready( function() {
     // если меню уже открыто — глушим transition, переключаем мгновенно
     if (alreadyOpened) $menus.addClass('no-transition');
 
-    $menus.removeClass('active').attr('aria-hidden', true);
-    $next.addClass('active').attr('aria-hidden', false);
+    $menus.removeClass('active').attr('aria-hidden', 'true').prop('inert', true);
+    $next.addClass('active').attr('aria-hidden', 'false').prop('inert', false);
 
     // снимаем no-transition в следующем кадре, чтобы будущие анимации работали
     if (alreadyOpened) {

@@ -4,6 +4,8 @@
 $megaMap = [
     '/catalog/all/'    => 'menu-catalog',
     '/catalog/' => 'menu-collection',
+    '/services/' => 'menu-services',
+    '/company/' => 'menu-about',
 ];
 
 $currentPath = rtrim($APPLICATION->GetCurPage(false), '/') . '/';

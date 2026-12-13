@@ -1,0 +1,21 @@
+.mega-menu-sections .column-main ul {
+    margin-top: 8px;
+}
+
+.mega-menu-sections .column-images.tone::after {
+    background: rgb(0 0 0 / 5%);
+}
+
+.mega-menu-sections .column-images .display {
+    max-width: 13em;
+    text-transform: uppercase;
+}
+
+.mega-menu-sections [data-preview-selected] :is(a, .mega-menu-placeholder) {
+    color: var(--Beige);
+}
+
+.mega-menu-placeholder {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}

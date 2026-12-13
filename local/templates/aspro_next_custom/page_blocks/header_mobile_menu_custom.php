@@ -19,6 +19,11 @@ $levels = [
         'groups' => ['Коллекции' => $collectionLinks, 'Композиции' => $_mmListCompositions],
     ],
 ];
+foreach ($navigationPanels as $name => $panel) {
+    $levels[$name] = $panel + ['groups' => ['' => array_map(static function (array $item): array {
+        return ['NAME' => $item[0], 'URL' => $item[1]];
+    }, $panel['items'])]];
+}
 ?>
 <link rel="stylesheet" href="<?= $menuAssets ?>/style.css" media="(max-width: 999px)">
 <script src="<?= $menuAssets ?>/script.js" defer></script>
@@ -64,7 +69,9 @@ $levels = [
                 <section id="mobile-level-<?= $name ?>" data-mobile-panel="<?= $name ?>" hidden>
                     <button class="mobile-navigation-back ui l" type="button" data-mobile-level="root"><span aria-hidden="true">‹</span> Назад</button>
                     <h2 class="heading l"><?= htmlspecialcharsbx($level['title']) ?></h2>
-                    <a class="link-slide underline" href="<?= htmlspecialcharsbx($level['url']) ?>"><span><?= htmlspecialcharsbx($level['all']) ?></span></a>
+                    <?php if (isset($level['url'])): ?>
+                        <a class="link-slide underline" href="<?= htmlspecialcharsbx($level['url']) ?>"><span><?= htmlspecialcharsbx($level['all']) ?></span></a>
+                    <?php endif; ?>
                     <?php if ($name === 'catalog'): ?>
                         <ul class="mobile-navigation-list ui l">
                             <?php foreach (['showcase' => 'Витрина', 'popular' => 'Популярные', 'new' => 'Новинки'] as $filter => $label): ?>
@@ -74,10 +81,18 @@ $levels = [
                     <?php endif ?>
                     <?php foreach ($level['groups'] as $label => $links): ?>
                         <?php if (!$links) continue; ?>
-                        <h3 class="mobile-navigation-group ui l beige"><?= htmlspecialcharsbx($label) ?></h3>
+                        <?php if ($label !== ''): ?>
+                            <h3 class="mobile-navigation-group ui l beige"><?= htmlspecialcharsbx($label) ?></h3>
+                        <?php endif; ?>
                         <ul class="mobile-navigation-list ui l">
                             <?php foreach ($links as $link): ?>
-                                <li><a href="<?= htmlspecialcharsbx($link['URL']) ?>"><?= htmlspecialcharsbx($link['NAME']) ?></a></li>
+                                <li>
+                                    <?php if ($link['URL']): ?>
+                                        <a href="<?= htmlspecialcharsbx($link['URL']) ?>"><?= htmlspecialcharsbx($link['NAME']) ?></a>
+                                    <?php else: ?>
+                                        <span aria-disabled="true"><?= htmlspecialcharsbx($link['NAME']) ?></span>
+                                    <?php endif; ?>
+                                </li>
                             <?php endforeach ?>
                         </ul>
                     <?php endforeach ?>

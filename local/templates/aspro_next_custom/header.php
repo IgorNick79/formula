@@ -9,6 +9,12 @@ $isFavoritesPage = $APPLICATION->GetCurDir() === SITE_DIR . 'favorites/';
 $isAccountFavorites = $USER->IsAuthorized() && $isFavoritesPage;
 $isAboutOverview = in_array($APPLICATION->GetCurPage(false), [SITE_DIR . 'company/', SITE_DIR . 'company/index.php'], true);
 $isServicesOverview = in_array($APPLICATION->GetCurPage(false), [SITE_DIR . 'services/', SITE_DIR . 'services/index.php'], true);
+$navigationAssets = \Bitrix\Main\Page\Asset::getInstance();
+$navigationAssets->addCss(SITE_TEMPLATE_PATH . '/include/navigation/style.css');
+if ($isServicesOverview) {
+    $navigationAssets->addCss(SITE_TEMPLATE_PATH . '/include/about/style.css');
+    $navigationAssets->addCss(SITE_TEMPLATE_PATH . '/include/service/overview/style.css');
+}
 $legalPages = require __DIR__ . '/include/blocks/legal-pages.php';
 $legalPage = $APPLICATION->GetCurPage(false);
 if (str_ends_with($legalPage, '/index.php')) {
@@ -398,7 +404,7 @@ if (!empty($_mmListCollections)) {
 }
 ?>
 
-<div class="mega-menu" id="menu-collection" aria-hidden="true">
+<div class="mega-menu" id="menu-collection" aria-hidden="true" data-menu-preview>
     <div class="column-images tone">
         <div class="items gradient">
             <?if ($_mmFirst):?>
@@ -451,6 +457,8 @@ if (!empty($_mmListCollections)) {
 </div>
 
 <?php
+$navigationPanels = require __DIR__ . '/include/navigation/panels.php';
+include __DIR__ . '/include/navigation/mega-panels.php';
 include __DIR__ . '/page_blocks/header_mobile_menu_custom.php';
 $APPLICATION->IncludeComponent('bitrix:search.title', 'search-lay', [
     'NUM_CATEGORIES' => '1',

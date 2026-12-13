@@ -1,5 +1,11 @@
 <?if( !defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED!==true ) die();?>
 <?$this->setFrameMode(true);?>
+<?php
+if ($APPLICATION->GetCurDir() === SITE_DIR . 'services/') {
+    require $_SERVER['DOCUMENT_ROOT'] . SITE_TEMPLATE_PATH . '/include/service/overview/page.php';
+    return;
+}
+?>
 <?// intro text?>
 <div class="text_before_items">
 	<?$APPLICATION->IncludeComponent(
