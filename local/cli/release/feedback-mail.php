@@ -4,7 +4,8 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__ . '/release-io.php';
 
-run(static function () use ($argv): void {
+$step = 'arguments';
+$configure = static function () use ($argv, &$step): void {
     $args = options($argv, ['root', 'site', 'mode']);
     $root = realpath($args['root'] ?? '');
     $site = $args['site'] ?? 's1';
@@ -20,19 +21,30 @@ run(static function () use ($argv): void {
     define('NO_KEEP_STATISTIC', true);
     define('STOP_STATISTICS', true);
     define('DisableEventsCheck', true);
-    require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.php';
+    $step = 'Bitrix bootstrap';
+    // Bitrix creates local variables such as $site while loading the prolog.
+    (static function (): void {
+        require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.php';
+    })();
 
-    $siteRow = CSite::GetByID($site)->Fetch();
+    $step = "site $site and web forms module";
+    $sites = new CSite();
+    $siteResult = $sites->GetByID($site);
+    $siteRow = $siteResult ? $siteResult->Fetch() : false;
     if (!$siteRow || !\Bitrix\Main\Loader::includeModule('form')) {
         throw new RuntimeException('Site or web forms module unavailable');
     }
 
     $recipient = 'inikanorov@gmail.com';
     $plans = [];
+    $forms = new CForm();
+    $mail = new CEventMessage();
     foreach (['CALLBACK', 'FEEDBACK', 'RESUME', 'SERVICES'] as $sid) {
-        $form = CForm::GetBySID($sid)->Fetch();
+        $step = "form $sid";
+        $formResult = $forms->GetByID($sid, 'Y');
+        $form = $formResult ? $formResult->Fetch() : false;
         $id = (int)($form['ID'] ?? 0);
-        if (!$id || !in_array($site, CForm::GetSiteArray($id), true)) {
+        if (!$id || !in_array($site, $forms->GetSiteArray($id) ?: [], true)) {
             throw new RuntimeException("$sid is missing on site $site");
         }
 
@@ -40,8 +52,12 @@ run(static function () use ($argv): void {
         if (!empty($form['MAIL_EVENT_TYPE']) && $form['MAIL_EVENT_TYPE'] !== $event) {
             throw new RuntimeException("$sid uses a custom mail event; review its templates in Bitrix");
         }
-        $linked = array_map('intval', CForm::GetMailTemplateArray($id) ?: []);
-        $active = CEventMessage::GetList('id', 'asc', ['ACTIVE' => 'Y', 'SITE_ID' => $site, 'EVENT_NAME' => $event]);
+        $step = "mail templates for $sid";
+        $linked = array_map('intval', $forms->GetMailTemplateArray($id) ?: []);
+        $by = 'id';
+        $order = 'asc';
+        $active = $mail->GetList($by, $order, ['ACTIVE' => 'Y', 'SITE_ID' => $site, 'EVENT_NAME' => $event]);
+        if (!$active) throw new RuntimeException("Cannot list mail templates for $sid");
         $available = [];
         while ($row = $active->Fetch()) {
             $available[(int)$row['ID']] = $row;
@@ -50,7 +66,7 @@ run(static function () use ($argv): void {
         if (!$templates && $available) {
             $templates = array_slice($available, 0, 1, true);
         }
-        $updates = array_keys(array_filter($templates, static fn(array $row): bool => trim($row['EMAIL_TO']) !== $recipient));
+        $updates = array_keys(array_filter($templates, static fn(array $row): bool => trim($row['EMAIL_TO'] ?? '') !== $recipient));
         $plans[$sid] = compact('id', 'form', 'event', 'linked', 'templates', 'updates');
     }
 
@@ -64,7 +80,7 @@ run(static function () use ($argv): void {
             'create_template' => !$templateIds,
         ];
         if ($mode === 'apply') {
-            $mail = new CEventMessage();
+            $step = "apply mail settings for $sid";
             if (!$templateIds) {
                 $language = $siteRow['LANGUAGE_ID'];
                 if (!CEventType::GetList(['TYPE_ID' => $event, 'LID' => $language])->Fetch()) {
@@ -103,7 +119,8 @@ run(static function () use ($argv): void {
             }
             $verifiedLinks = array_map('intval', CForm::GetMailTemplateArray($id) ?: []);
             foreach ($templateIds as $templateId) {
-                $row = CEventMessage::GetByID($templateId)->Fetch();
+                $templateResult = $mail->GetByID($templateId);
+                $row = $templateResult ? $templateResult->Fetch() : false;
                 if (!in_array($templateId, $verifiedLinks, true) || trim($row['EMAIL_TO'] ?? '') !== $recipient) {
                     throw new RuntimeException("$sid: verification failed for template $templateId");
                 }
@@ -113,4 +130,21 @@ run(static function () use ($argv): void {
         $report[] = $entry;
     }
     echo jsonText(['mode' => $mode, 'site' => $site, 'recipient' => $recipient, 'forms' => $report]);
-});
+};
+
+try {
+    $configure();
+} catch (Throwable $error) {
+    $detail = ($error instanceof Error || get_class($error) === RuntimeException::class)
+        ? ' ' . $error->getMessage()
+        : '';
+    fwrite(STDERR, sprintf(
+        "feedback-mail: %s failed (%s, %s:%d).%s\n",
+        $step,
+        get_class($error),
+        basename($error->getFile()),
+        $error->getLine(),
+        $detail
+    ));
+    exit(1);
+}
