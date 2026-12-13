@@ -32,7 +32,7 @@ $faq = [
 <div class="business-page">
     <section class="section-head container">
         <div class="business-intro center">
-            <div class="label beige">Услуги</div>
+            <div class="label beige"><a class="link-slide" href="<?=SITE_DIR?>services/"><span>Услуги</span></a></div>
             <h1 class="display page">Для бизнеса</h1>
             <p class="editorial l">Букеты партнёрам и клиентам, подарки сотрудникам, цветы в офис и оформление корпоративных событий. Работаем по договору, персональный менеджер подготовит предложение под ваш бюджет.</p>
         </div>

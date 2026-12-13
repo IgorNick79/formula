@@ -11,7 +11,6 @@ $panels = [
 <ul class="mobile-navigation-list heading l">
     <?php foreach ($arResult as $item):
         $url = $item['LINK'];
-        if ($url === SITE_DIR . 'corporative/') continue;
         if ($url === SITE_DIR . 'actions/') $url = SITE_DIR . 'sale/';
         $label = htmlspecialcharsbx($item['TEXT']);
         $panel = $panels[$url] ?? null;

@@ -14,7 +14,7 @@ $serviceImage = static fn(string $image): string => htmlspecialcharsbx($image[0]
 <section class="section-head">
 		<div class="container grid-gap">
 			<div class="block flex-column">
-				<div class="subhead label beige">Услуги</div>
+				<div class="subhead label beige"><a class="link-slide" href="<?=SITE_DIR?>services/"><span>Услуги</span></a></div>
 				<h1 class="display page"><?= htmlspecialcharsbx($arResult['~NAME']) ?></h1>
 				<?php if ($intro !== ''): ?>
 					<div class="anons editorial l"><?= $intro ?></div>
