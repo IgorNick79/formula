@@ -33,6 +33,17 @@
     inset: 0;
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    a.services-card > img {
+        transition: transform .2s ease-in;
+        backface-visibility: hidden;
+    }
+
+    a.services-card:hover > img {
+        transform: scale(1.007);
+    }
+}
+
 .services-card::after {
     content: "";
     position: absolute;
