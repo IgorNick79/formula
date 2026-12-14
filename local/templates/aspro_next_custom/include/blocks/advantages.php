@@ -49,7 +49,7 @@ $cards = $arParams['CARDS'] ?? null;
 				</div>
 				<div class="item round-clip">
 					<div class="image">
-						<div class="im ar round-clip cover"><img src="<?=SITE_TEMPLATE_PATH?>/images/advantages/adv_box.jpg" alt=""></div>
+						<div class="im ar round-clip cover"><img src="<?=SITE_TEMPLATE_PATH?>/include/business/images/business-adv-3.jpg" alt=""></div>
 					</div>
 					<div class="text">
 						<div class="display s beige">Фирменная <br>упаковка</div>
