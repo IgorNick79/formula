@@ -342,6 +342,20 @@ $(function () {
   var lastY = $(window).scrollTop();
   var threshold = 20;
   const header = $top[0];
+  const floatingActions = document.querySelector('.floating-actions');
+  if (floatingActions) {
+    const updateActions = () => {
+      floatingActions.hidden = window.scrollY < window.innerHeight;
+    };
+    updateActions();
+    window.addEventListener('scroll', updateActions, { passive: true });
+    window.addEventListener('resize', updateActions);
+    window.addEventListener('pageshow', updateActions);
+    floatingActions.querySelector('button').addEventListener('click', () => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
+    });
+  }
   const anchor = document.querySelector('.section-anchor');
   const syncAnchorOffset = () => {
     if (header?.classList.contains('fixed') && anchor) {

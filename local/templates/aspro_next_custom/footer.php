@@ -15,16 +15,17 @@ if (!empty($legalBodyBufferLevel) && ob_get_level() === $legalBodyBufferLevel) {
 <?if (!isset($_GET['sort_ajax']) || $_GET['sort_ajax'] !== 'Y'):?>
     <?CNext::checkRestartBuffer();?>
 <?endif;?>
-<!--
-<a href="tel:88123170800" class="cbBtn cbBtnRight setResponsive">
-    <img src="<?=SITE_TEMPLATE_PATH?>/images/phone-logo.svg" alt="whatsapp">
-    <div class="cbToolTip">Обратная связь</div>
-</a>
-<a href="https://t.me/formulabuketa" target="_blank" class="cbBtn cbBtnLeft">
-    <img src="<?=SITE_TEMPLATE_PATH?>/images/svg/social/Telegram_white.svg" alt="Telegram">
-    <div class="cbToolTip">Написать в Telegram</div>
-</a>
--->
+<div class="floating-actions" hidden>
+    <a href="https://wa.me/79219089400" target="_blank" rel="noopener" aria-label="Написать в WhatsApp">
+        <img class="floating-whatsapp" src="<?=SITE_TEMPLATE_PATH?>/images/svg/social/Whatsapp.svg" width="24" height="24" alt="">
+    </a>
+    <a href="https://t.me/Formulabuketa26" target="_blank" rel="noopener" aria-label="Написать в Telegram">
+        <img src="<?=SITE_TEMPLATE_PATH?>/images/floating-telegram.svg" width="32" height="32" alt="">
+    </a>
+    <button type="button" aria-label="Наверх">
+        <img src="<?=SITE_TEMPLATE_PATH?>/images/floating-up.svg" width="24" height="24" alt="">
+    </button>
+</div>
 
 <footer class="footer<?= $isCheckoutPage ? ' checkout-footer' : '' ?>">
     <div class="container">
