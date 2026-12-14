@@ -124,15 +124,12 @@
 .about-request-form .form { gap: 32px; }
 .about-request-form .flex-column { gap: 16px; }
 .about-request-form .about-request-actions { gap: 24px; }
-.about-request-form .form .input {
-    height: 40px;
-    padding-block: 16px 4px;
-}
 .about-request-form .form textarea.input {
     display: block;
     field-sizing: content;
     height: auto;
     min-height: 40px;
+    padding-block: 16px 4px;
 }
 .about-request-form .form .input::placeholder { color: #999; }
 .about-request-form .form .form-label {
@@ -150,7 +147,7 @@
 }
 .about-request-date:not(:focus-within, [data-filled]) .input { color: transparent; }
 .about-request-date:not(:focus-within, [data-filled]) .form-label {
-    transform: translateY(16px);
+    transform: translateY(24px);
     font: inherit;
     letter-spacing: normal;
     text-transform: none;
