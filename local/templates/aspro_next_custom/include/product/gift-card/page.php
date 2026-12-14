@@ -4,7 +4,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 require __DIR__ . '/content.php';
 $giftTabs['Доставка и оплата'] = 'Привезём сертификат в фирменном конверте по Санкт-Петербургу до 23:00, отдельно или вместе с букетом. Способ оплаты можно согласовать с менеджером.';
 $giftSteps['Оформите заказ'] = 'Нажмите «Заказать сертификат» и оставьте номер телефона. Менеджер перезвонит и поможет оформить заказ.';
-$giftQuestions['Можно ли совместить со скидкой или промокодом?'] = 'Скидка по сертификату не суммируется с другими акциями и промокодами.';
 
 $templateAssets = \Bitrix\Main\Page\Asset::getInstance();
 $catalogTemplate = SITE_TEMPLATE_PATH . '/components/bitrix/catalog.element/main5';
