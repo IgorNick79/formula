@@ -28,7 +28,7 @@
                                 <?php if ($url): ?>
                                     <a href="<?=htmlspecialcharsbx($url)?>"><?=htmlspecialcharsbx($label)?></a>
                                 <?php else: ?>
-                                    <span class="mega-menu-placeholder" tabindex="0" aria-disabled="true"><?=htmlspecialcharsbx($label)?></span>
+                                    <span class="mega-menu-placeholder link-slide underline" tabindex="0" aria-disabled="true"><?=htmlspecialcharsbx($label)?></span>
                                 <?php endif; ?>
                             </li>
                         <?php endforeach; ?>

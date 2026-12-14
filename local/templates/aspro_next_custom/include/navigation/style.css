@@ -10,12 +10,3 @@
     max-width: 13em;
     text-transform: uppercase;
 }
-
-.mega-menu-sections [data-preview-selected] :is(a, .mega-menu-placeholder) {
-    color: var(--Beige);
-}
-
-.mega-menu-placeholder {
-    text-decoration: underline;
-    text-underline-offset: .2em;
-}
