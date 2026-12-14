@@ -62,9 +62,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function renderOptions(code) {
-        if (code === activeCode) return;
+        if (code === activeCode || !finderData[code]) return;
         optionsList.innerHTML = '';
-        if (!finderData[code]) return;
         finderData[code].forEach(function(item) {
             var li = document.createElement('li');
             var a  = document.createElement('a');
@@ -73,6 +72,7 @@ document.addEventListener('DOMContentLoaded', function() {
             li.appendChild(a);
             optionsList.appendChild(li);
         });
+        activeCode = code;
     }
 
     tabs.forEach(function(tab) {
