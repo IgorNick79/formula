@@ -9,7 +9,7 @@
                 if (entry.intersectionRatio < .25) continue;
                 observer.unobserve(entry.target);
                 const card = entry.target;
-                if (card.matches('#catalog-products .catalog.grid > .item')) {
+                if (card.matches('#catalog-products .catalog.grid > .item, .product-reveal .grid > .item')) {
                     // Measure the actual column so each row starts over, also after a grid switch.
                     const grid = card.parentElement;
                     const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
@@ -32,6 +32,28 @@
         function prepareProduct(card, column) {
             prepare(card.querySelector('.image'), column * 190);
             prepare(card.querySelector('.text'), column * 190 + 150);
+        }
+        if (document.querySelector('[data-product-scroll]')) {
+            const blocks = '[data-product-scroll] ~ :is(.section-advantages, .section-catalog, .section-soon)';
+            document.querySelectorAll(blocks).forEach(block => {
+                const grid = block.querySelector('.items.grid');
+                if (!grid) return;
+                block.classList.add('product-reveal');
+                const title = block.querySelector('.head-title');
+                if (title) {
+                    prepare(title, 0);
+                    observer.observe(title);
+                }
+                const slider = block.matches('.section-advantages') && matchMedia('(max-width: 768px)').matches;
+                const strip = block.matches('.section-soon') && grid.scrollWidth > grid.clientWidth;
+                grid.querySelectorAll('.item:not(.slick-cloned)').forEach((card, index) => {
+                    if (slider && index > 0) return;
+                    if (strip && card.getBoundingClientRect().left >= grid.getBoundingClientRect().right) return;
+                    prepareProduct(card, 0);
+                    observer.observe(card);
+                });
+            });
+            return;
         }
         const catalog = document.querySelector('.section-catalog #catalog-products');
         if (catalog) {

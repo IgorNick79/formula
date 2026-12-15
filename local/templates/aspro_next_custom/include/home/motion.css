@@ -1,4 +1,4 @@
-.has-hero, #catalog-products {
+.has-hero, #catalog-products, .product-reveal {
     --home-ease: cubic-bezier(.22, 1, .36, 1);
     --home-shift: min(5px, .26vw);
 }
@@ -142,7 +142,7 @@
         }
         .has-hero .section-collection .item .im img { transition: transform 700ms var(--home-ease); }
         .has-hero .section-collection .item:hover .im img { transform: scale(1.01); }
-        :is(.has-hero :is(.mb-grid, .mb-slider), #catalog-products) .catalog .item {
+        :is(.has-hero :is(.mb-grid, .mb-slider), #catalog-products, .product-reveal.section-catalog) .catalog .item {
             .image .im .img-hover, .image::after {
                 transition: opacity 250ms cubic-bezier(.45, 0, .25, 1);
             }
@@ -167,8 +167,8 @@
         }
     }
 }
-:is(.has-hero :is(.mb-grid, .mb-slider), #catalog-products) .catalog .item .image:hover .im .img-front { opacity: 1; }
+:is(.has-hero :is(.mb-grid, .mb-slider), #catalog-products, .product-reveal.section-catalog) .catalog .item .image:hover .im .img-front { opacity: 1; }
 @media (hover: none), (prefers-reduced-motion: reduce) {
     .has-hero .section-collection .item:hover .im img { transform: none; }
-    :is(.has-hero :is(.mb-grid, .mb-slider), #catalog-products) .catalog .item .image .im .img-hover { opacity: 0; }
+    :is(.has-hero :is(.mb-grid, .mb-slider), #catalog-products, .product-reveal.section-catalog) .catalog .item .image .im .img-hover { opacity: 0; }
 }

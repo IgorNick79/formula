@@ -2,6 +2,8 @@
 <?
 $this->setFrameMode(true);
 $this->addExternalJs($templateFolder . '/mobile-scroll.js');
+$this->addExternalCss(SITE_TEMPLATE_PATH . '/include/home/motion.css');
+$this->addExternalJs(SITE_TEMPLATE_PATH . '/include/home/motion.js');
 
 $isGiftCertificate = (int)$arResult['IBLOCK_ID'] === \FormulaBuketa\GiftCertificate::CATALOG_ID
     && $arResult['CODE'] === \FormulaBuketa\GiftCertificate::PRODUCT_CODE;
