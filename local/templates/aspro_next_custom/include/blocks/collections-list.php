@@ -22,7 +22,7 @@ $singleClass = (count($items) === 1 || !empty($SINGLE)) ? ' single' : '';
                 <div class="flex-column">
                     <div class="display l"><?=htmlspecialchars($item['NAME'])?></div>
                     <?if (!empty($item['ANONS'])):?>
-                        <div class="body s"><?=htmlspecialchars($item['ANONS'])?></div>
+                        <div class="body m"><?=htmlspecialchars($item['ANONS'])?></div>
                     <?endif;?>
                 </div>
             </div>

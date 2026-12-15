@@ -181,7 +181,7 @@ $getUrl = static function (array $item) use ($sectionsMap): string {
                         </div>
                     <?endif?>
                     <div class="flex-column">
-                        <div class="heading l">
+                        <div class="heading xl">
                             <a href="<?=htmlspecialcharsbx($fUrl)?>"><?=htmlspecialcharsbx($featured['NAME'])?></a>
                         </div>
                         <?if ($fSec):?>
