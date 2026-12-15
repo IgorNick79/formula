@@ -9,7 +9,7 @@
                 if (entry.intersectionRatio < .25) continue;
                 observer.unobserve(entry.target);
                 const card = entry.target;
-                if (card.matches('#catalog-products .catalog.grid > .item, .product-reveal .grid > .item')) {
+                if (card.matches('#catalog-products .catalog.grid > .item, .product-reveal .grid > .item, .about-approach > article')) {
                     // Measure the actual column so each row starts over, also after a grid switch.
                     const grid = card.parentElement;
                     const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
@@ -30,30 +30,35 @@
             element.classList.add('home-wait');
         }
         function prepareProduct(card, column) {
-            prepare(card.querySelector('.image'), column * 190);
-            prepare(card.querySelector('.text'), column * 190 + 150);
+            prepare(card.querySelector(':scope > .image, :scope > .im'), column * 190);
+            prepare(card.querySelector(':scope > .text, :scope > .im + div'), column * 190 + 150);
         }
-        if (document.querySelector('[data-product-scroll]')) {
-            const blocks = '[data-product-scroll] ~ :is(.section-advantages, .section-catalog, .section-soon)';
+        const productPage = document.querySelector('[data-product-scroll]');
+        const homePage = document.querySelector('.section-hero .home-hero');
+        if (productPage || homePage || document.querySelector('.business-examples, .company-about .about-approach')) {
+            const blocks = productPage
+                ? '[data-product-scroll] ~ :is(.section-advantages, .section-catalog, .section-soon)'
+                : homePage ? '.section-advantages' : '.business-examples, .company-about .about-approach';
             document.querySelectorAll(blocks).forEach(block => {
-                const grid = block.querySelector('.items.grid');
+                const approach = block.matches('.about-approach');
+                const grid = approach ? block : block.querySelector('.items.grid');
                 if (!grid) return;
                 block.classList.add('product-reveal');
-                const title = block.querySelector('.head-title');
+                const title = block.querySelector('.head-title, .business-examples > .flex');
                 if (title) {
                     prepare(title, 0);
                     observer.observe(title);
                 }
-                const slider = block.matches('.section-advantages') && matchMedia('(max-width: 768px)').matches;
-                const strip = block.matches('.section-soon') && grid.scrollWidth > grid.clientWidth;
-                grid.querySelectorAll('.item:not(.slick-cloned)').forEach((card, index) => {
+                const slider = grid.closest('.slider.desktop-deny') && matchMedia('(max-width: 768px)').matches;
+                const strip = block.matches('.section-soon, .business-examples') && grid.scrollWidth > grid.clientWidth;
+                grid.querySelectorAll(approach ? ':scope > article' : '.item:not(.slick-cloned)').forEach((card, index) => {
                     if (slider && index > 0) return;
                     if (strip && card.getBoundingClientRect().left >= grid.getBoundingClientRect().right) return;
                     prepareProduct(card, 0);
                     observer.observe(card);
                 });
             });
-            return;
+            if (!homePage) return;
         }
         const catalog = document.querySelector('.section-catalog #catalog-products');
         if (catalog) {
