@@ -46,15 +46,17 @@ $h1 = 'Каталог цветов'; // ← поменяйте на 'Колле�
     </section>
 
     <?foreach ($groups as $g):
-        $first    = $g['items'][0];
-        $rest     = array_slice($g['items'], 1);
-        $firstBig = $first['BIG_PICTURE'] ?: $first['PICTURE'];
+        $showWide = count($g['items']) % 2 === 1;
     ?>
         <section class="section-collection" id="<?=htmlspecialcharsbx($g['anchor'])?>">
             <div class="container">
                 <div class="head-title heading l"><?=htmlspecialcharsbx($g['label'])?></div>
                 <div class="items">
 
+                    <?if ($showWide):
+                        $first = $g['items'][0];
+                        $firstBig = $first['BIG_PICTURE'] ?: $first['PICTURE'];
+                    ?>
                     <div class="collection item round-clip">
                         <div class="im cover tone">
                             <a href="<?=htmlspecialcharsbx($first['URL'])?>">
@@ -70,23 +72,10 @@ $h1 = 'Каталог цветов'; // ← поменяйте на 'Колле�
                         </div>
                     </div>
 
+                    <?endif?>
                     <div class="grid per2">
-                        <div class="item round-clip grid-only">
-                            <div class="im cover tone">
-                                <a href="<?=htmlspecialcharsbx($first['URL'])?>">
-                                    <img src="<?=htmlspecialcharsbx($first['PICTURE'])?>"
-                                         alt="<?=htmlspecialcharsbx($first['NAME'])?>">
-                                </a>
-                            </div>
-                            <div class="flex-column">
-                                <div class="display l"><?=htmlspecialcharsbx($first['NAME'])?></div>
-                                <?if (!empty($first['ANONS'])):?>
-                                    <div class="body m"><?=htmlspecialcharsbx($first['ANONS'])?></div>
-                                <?endif?>
-                            </div>
-                        </div>
-                        <?foreach ($rest as $item):?>
-                            <div class="item ar round-clip">
+                        <?foreach ($g['items'] as $index => $item):?>
+                            <div class="item <?=$showWide && $index === 0 ? 'round-clip grid-only' : 'ar round-clip'?>">
                                 <div class="im cover tone">
                                     <a href="<?=htmlspecialcharsbx($item['URL'])?>">
                                         <img src="<?=htmlspecialcharsbx($item['PICTURE'])?>"
