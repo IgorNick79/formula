@@ -341,10 +341,9 @@ $(function () {
 
 
 $(function () {
-  var $top = $('.header');
-  var lastY = $(window).scrollTop();
-  var threshold = 20;
-  const header = $top[0];
+  const header = document.querySelector('.header');
+  const desktop = matchMedia('(min-width: 1000px)');
+  let lastY = window.scrollY;
   const floatingActions = document.querySelector('.floating-actions');
   if (floatingActions) {
     const updateActions = () => {
@@ -359,31 +358,55 @@ $(function () {
       window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
     });
   }
-  const anchor = document.querySelector('.section-anchor');
-  const syncAnchorOffset = () => {
-    if (header?.classList.contains('fixed') && anchor) {
-      anchor.style.setProperty('--anchor-header-offset', header.offsetHeight + 'px');
-    }
-  };
-  if (header && anchor && 'ResizeObserver' in window) {
-    new ResizeObserver(syncAnchorOffset).observe(header);
+  if (!header) return;
+  const topline = header.querySelector('.topline');
+  let restoreTimer;
+  function restoreHeader() {
+    clearTimeout(restoreTimer);
+    header.classList.remove('fixed', 'is-pinned', 'with-topline');
+    if (topline) topline.inert = false;
   }
-
-  $(window).on('scroll', function () {
-    var y = $(window).scrollTop();
-    var diff = lastY - y;
-
-    if (y <= $(window).height()) {
-      $top.removeClass('fixed');
-    } else if (diff > threshold && !$top.hasClass('fixed')) {
-      $top.addClass('fixed');
-      syncAnchorOffset();
-    } else if (diff < -threshold) {
-      $top.removeClass('fixed');
-    }
-
+  function updateHeader(event) {
+    const y = window.scrollY;
+    const delta = y - lastY;
     lastY = y;
-  });
+    if (!desktop.matches) {
+      if (event?.type !== 'scroll') return;
+      if (y <= $(window).height() || delta > 20) header.classList.remove('fixed');
+      else if (delta < -20) header.classList.add('fixed');
+      return;
+    }
+    if (!topline) return;
+    if (y < window.innerHeight) {
+      if (!header.classList.contains('fixed')) return;
+      if (y <= header.offsetHeight || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        restoreHeader();
+      } else if (header.classList.contains('is-pinned')) {
+        header.classList.remove('is-pinned', 'with-topline');
+        topline.inert = true;
+        restoreTimer = setTimeout(restoreHeader, 320);
+      }
+      return;
+    }
+    clearTimeout(restoreTimer);
+    if (!header.classList.contains('fixed')) {
+      header.classList.add('fixed');
+      // Establish the offscreen position before sliding in the compact row.
+      header.getBoundingClientRect();
+    }
+    if (!header.classList.contains('is-pinned') || delta > 0) {
+      header.classList.remove('with-topline');
+    } else if (delta < 0) {
+      header.classList.add('with-topline');
+    }
+    header.classList.add('is-pinned');
+    topline.inert = !header.classList.contains('with-topline');
+  }
+  desktop.addEventListener('change', () => { restoreHeader(); updateHeader(); });
+  window.addEventListener('scroll', updateHeader, { passive: true });
+  window.addEventListener('resize', updateHeader);
+  window.addEventListener('pageshow', updateHeader);
+  updateHeader();
 });
 
 $(document).ready( function() {
@@ -522,8 +545,17 @@ $(function () {
 
     isScrolling = true;
 
-    $('html, body').animate(
-      { scrollTop: $target.offset().top },
+    let destination = $target.offset().top;
+    const anchor = this.closest('.section-anchor');
+    if (anchor && matchMedia('(min-width: 1000px)').matches) {
+      const styles = getComputedStyle(document.body);
+      const compact = parseFloat(styles.getPropertyValue('--compact-nav-height')) || 0;
+      const extra = destination < window.scrollY ? parseFloat(styles.getPropertyValue('--compact-topline-height')) || 0 : 0;
+      destination -= anchor.offsetHeight;
+      if (destination >= window.innerHeight) destination -= compact + extra;
+    }
+    $('html, body').stop(true).animate(
+      { scrollTop: destination },
       600,
       function () { isScrolling = false; }
     );

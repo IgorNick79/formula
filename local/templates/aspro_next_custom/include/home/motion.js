@@ -87,13 +87,9 @@
 
     function startHero(hero) {
         const slides = Array.from(hero.querySelectorAll('.home-slide'));
-        const photos = hero.querySelectorAll('.home-photo');
-        const copies = hero.querySelectorAll('.home-copy');
-        const tags = document.getElementById('finderOptions');
         let current = 0;
         let timer;
         let cleanup;
-        let frame;
 
         function schedule(entrance = 0) {
             clearTimeout(timer);
@@ -143,12 +139,25 @@
             hero.addEventListener('focusin', () => clearTimeout(timer));
             hero.addEventListener('focusout', () => requestAnimationFrame(() => schedule()));
             document.addEventListener('visibilitychange', () => schedule());
+            for (const preference of [reduced, hover]) {
+                preference.addEventListener('change', () => schedule());
+            }
             schedule(200 + 190 + 1150);
         }
+    }
+
+    function bindBannerScroll(hero) {
+        const catalog = !!hero.closest('.catalog-hero');
+        const photos = hero.querySelectorAll('.home-photo');
+        const copies = hero.querySelectorAll(catalog ? '.text h1' : '.home-copy');
+        const tags = catalog ? null : document.getElementById('finderOptions');
+        let frame;
 
         function parallax() {
             frame = null;
-            const y = hover.matches && !reduced.matches ? Math.max(0, Math.min(scrollY, hero.offsetHeight)) : 0;
+            const enabled = hover.matches && !reduced.matches;
+            const distance = catalog ? -hero.getBoundingClientRect().top : scrollY;
+            const y = enabled ? Math.max(0, Math.min(distance, hero.offsetHeight)) : 0;
             // Count only the distance scrolled past the bottom of the Finder row.
             const textY = tags && y ? Math.max(0, Math.min(y, innerHeight - tags.getBoundingClientRect().bottom)) : y;
             const fade = Math.min(240, document.documentElement.clientWidth / 8);
@@ -169,10 +178,7 @@
             requestFrame();
         }
         for (const preference of [reduced, hover]) {
-            preference.addEventListener('change', () => {
-                syncMotion();
-                schedule();
-            });
+            preference.addEventListener('change', syncMotion);
         }
         window.addEventListener('resize', requestFrame);
         syncMotion();
@@ -181,6 +187,7 @@
     function init() {
         const hero = document.querySelector('.home-hero');
         if (hero) startHero(hero);
+        document.querySelectorAll('.home-hero, .catalog-hero .block').forEach(bindBannerScroll);
         revealSections();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
