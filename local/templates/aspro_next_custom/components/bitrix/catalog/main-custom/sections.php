@@ -56,7 +56,7 @@ $h1 = 'Каталог цветов'; // ← поменяйте на 'Колле�
                 <div class="items">
 
                     <div class="collection item round-clip">
-                        <div class="im cover">
+                        <div class="im cover tone">
                             <a href="<?=htmlspecialcharsbx($first['URL'])?>">
                                 <img src="<?=htmlspecialcharsbx($firstBig)?>"
                                      alt="<?=htmlspecialcharsbx($first['NAME'])?>">
@@ -72,7 +72,7 @@ $h1 = 'Каталог цветов'; // ← поменяйте на 'Колле�
 
                     <div class="grid per2">
                         <div class="item round-clip grid-only">
-                            <div class="im cover">
+                            <div class="im cover tone">
                                 <a href="<?=htmlspecialcharsbx($first['URL'])?>">
                                     <img src="<?=htmlspecialcharsbx($first['PICTURE'])?>"
                                          alt="<?=htmlspecialcharsbx($first['NAME'])?>">
@@ -87,7 +87,7 @@ $h1 = 'Каталог цветов'; // ← поменяйте на 'Колле�
                         </div>
                         <?foreach ($rest as $item):?>
                             <div class="item ar round-clip">
-                                <div class="im cover">
+                                <div class="im cover tone">
                                     <a href="<?=htmlspecialcharsbx($item['URL'])?>">
                                         <img src="<?=htmlspecialcharsbx($item['PICTURE'])?>"
                                              alt="<?=htmlspecialcharsbx($item['NAME'])?>">
