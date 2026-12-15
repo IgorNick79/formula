@@ -8,6 +8,15 @@
             for (const entry of entries) {
                 if (entry.intersectionRatio < .25) continue;
                 observer.unobserve(entry.target);
+                const card = entry.target;
+                if (card.matches('#catalog-products .catalog.grid > .item')) {
+                    // Measure the actual column so each row starts over, also after a grid switch.
+                    const grid = card.parentElement;
+                    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+                    const left = entry.boundingClientRect.left - grid.getBoundingClientRect().left;
+                    const column = Math.max(0, Math.round(left / (entry.boundingClientRect.width + gap)));
+                    prepareProduct(card, column);
+                }
                 for (const part of entry.target.querySelectorAll('.home-wait')) {
                     part.classList.replace('home-wait', 'home-enter');
                 }
@@ -20,6 +29,36 @@
             element.style.setProperty('--delay', delay + 'ms');
             element.classList.add('home-wait');
         }
+        function prepareProduct(card, column) {
+            prepare(card.querySelector('.image'), column * 190);
+            prepare(card.querySelector('.text'), column * 190 + 150);
+        }
+        const catalog = document.querySelector('.section-catalog #catalog-products');
+        if (catalog) {
+            const selector = '.catalog.grid > .item';
+            function watch(card) {
+                prepareProduct(card, 0);
+                observer.observe(card);
+            }
+            catalog.querySelectorAll(selector).forEach(watch);
+            // Filters replace the grid, pagination appends individual items.
+            new MutationObserver(changes => {
+                for (const change of changes) {
+                    for (const node of change.removedNodes) {
+                        if (node.nodeType !== 1) continue;
+                        observer.unobserve(node);
+                        node.querySelectorAll(selector).forEach(card => observer.unobserve(card));
+                    }
+                    for (const node of change.addedNodes) {
+                        if (node.nodeType !== 1) continue;
+                        if (node.matches(selector)) watch(node);
+                        else node.querySelectorAll(selector).forEach(watch);
+                    }
+                }
+            }).observe(catalog, {childList: true, subtree: true});
+            return;
+        }
+        if (!document.body.classList.contains('has-hero')) return;
         document.querySelectorAll('.section-hero #mainFinder, .section-catalog:is(.mb-grid, .mb-slider) .block-head').forEach(element => {
             prepare(element, 0);
             observer.observe(element);
@@ -36,9 +75,11 @@
                 : JSON.parse(group.closest('.slider')?.dataset.settings || '{}').slidesToShow;
             cards.forEach((card, index) => {
                 if (products && index >= visibleCount) return;
-                const delay = index * (products ? 190 : 320);
-                prepare(card.querySelector(products ? '.image' : '.im'), delay);
-                prepare(card.querySelector(products ? '.text' : '.flex-column'), delay + (products ? 150 : 400));
+                if (products) prepareProduct(card, index);
+                else {
+                    prepare(card.querySelector('.im'), index * 320);
+                    prepare(card.querySelector('.flex-column'), index * 320 + 400);
+                }
                 observer.observe(card);
             });
         });
@@ -79,10 +120,10 @@
         }
 
         if (slides.length > 1) {
-            hero.querySelectorAll('button').forEach(button => {
-                button.hidden = false;
-                button.addEventListener('click', () => change(button.matches('.home-next') ? 1 : -1));
-            });
+            if (typeof window.initHotareas === 'function') {
+                hero.querySelectorAll('.hotarea').forEach(button => button.hidden = false);
+                window.initHotareas(window.jQuery(hero), null, change);
+            }
             let start;
             hero.addEventListener('touchstart', event => {
                 start = event.touches.length === 1 ? event.touches[0] : null;

@@ -104,7 +104,7 @@ function update_slider() {
 /* =========================================================
    Hotareas — прозрачные области + стрелки, следующие за курсором
    ========================================================= */
-function initHotareas($slider, $items) {
+function initHotareas($slider, $items, navigate) {
   // 1. Определяем, есть ли hotarea: либо в HTML, либо по классу slider
   let $hotPrev = $slider.find('.hotarea.prev');
   let $hotNext = $slider.find('.hotarea.next');
@@ -166,7 +166,10 @@ function initHotareas($slider, $items) {
       .on('mouseenter.hotarea', function (e) { show($arrow, e); })
       .on('mousemove.hotarea',  function (e) { mx = e.clientX; my = e.clientY; })
       .on('mouseleave.hotarea', function ()  { hide($arrow); })
-      .on('click.hotarea',      function ()  { $items.slick(method); });
+      .on('click.hotarea',      function ()  {
+        if (navigate) navigate(method === 'slickNext' ? 1 : -1);
+        else $items.slick(method);
+      });
   }
 
   bind($hotPrev, $arrPrev, 'slickPrev');
@@ -604,7 +607,7 @@ $(function () {
 
         var $sizes   = btn.closest('.sizes');
         var product = btn.closest('.section-product .product-item');
-        var $buy = btn.closest('.buy')?.querySelector('.to-cart');
+        var $buy = btn.closest('.buy')?.querySelector('[data-catalog-buy], .to-cart');
         var $item    = btn.closest('.catalog .item');
         var offerId  = btn.getAttribute('data-offer-id');
         var priceNew = btn.getAttribute('data-price')     || '';
@@ -624,7 +627,11 @@ $(function () {
         product?.querySelectorAll('[data-offer-basket]').forEach(function (action) {
             action.hidden = action.dataset.offerBasket !== offerId;
         });
-        if ($buy) $buy.dataset.item = offerId;
+        if ($buy) {
+            $buy.dataset.item = offerId;
+            $buy.classList.remove('clicked');
+            $($buy).trigger('catalog:offer');
+        }
 
         /* 3. Цена под карточкой */
         var $priceBlock = product ? product.querySelector('.price .price-l') : $item?.querySelector('.text .price-s');
@@ -750,6 +757,21 @@ $(function () {
     var PANEL_URL  = '/local/ajax/cart-panel.php';
     var UPDATE_URL = '/local/ajax/cart-panel-update.php';
 
+    var catalogBasket = new Set();
+    function syncCatalogButton() {
+        var added = catalogBasket.has(this.dataset.item);
+        if (this.classList.contains('in-cart') === added && this.style.display !== 'none') return;
+        this.classList.toggle('to-cart', !added);
+        this.classList.toggle('in-cart', added);
+        this.style.removeProperty('display');
+        this.textContent = added ? 'В корзине' : 'Положить в корзину';
+    }
+    $(document).on('catalog:offer', '[data-catalog-buy]', syncCatalogButton);
+    function syncCatalogItem(id, added) {
+        if (added) catalogBasket.add(id);
+        else catalogBasket.delete(id);
+        $('[data-catalog-buy][data-item="' + id + '"]').removeClass('clicked').each(syncCatalogButton);
+    }
     var $panel, $overlay;
 
     function $p() {
@@ -813,8 +835,10 @@ $(function () {
         });
     });
 
+    var panelRevision = 0;
     function reload() {
         if (!$p().length) return;
+        var revision = ++panelRevision;
         return $.ajax({
             url:      PANEL_URL,
             method:   'GET',
@@ -822,6 +846,7 @@ $(function () {
             cache:    false,
             timeout:  15000,
             success:  function (html) {
+                if (revision !== panelRevision) return;
                 var previous = $p().find('[data-panel-addons]');
                 var selectedTab = previous.find('.tab-nav li.active').attr('data-tab');
                 var addonScroll = previous.find('[data-tab-content]:visible .items').scrollLeft();
@@ -840,10 +865,16 @@ $(function () {
                     $p().find('.panel-main').scrollTop(scroll);
                 }
                 var count = $p().find('[data-cart-position-count]').attr('data-cart-position-count');
-                if (count !== undefined)
+                if (count !== undefined) {
                     setBasketCount(Number(count));
+                    catalogBasket = new Set($p().find('[data-basket-item][data-product-id]').map(function () {
+                        return this.dataset.productId;
+                    }).get());
+                    $('[data-catalog-buy]').each(syncCatalogButton);
+                }
             },
             error: function () {
+              if (revision !== panelRevision) return;
               $p().html('<div class="cart-empty">Ошибка загрузки корзины</div>');
             }
         });
@@ -858,6 +889,19 @@ $(function () {
 
     $(function () {
         var url = new URL(window.location.href);
+        var products = document.getElementById('catalog-products');
+        if (products) {
+            // Sorting, filtering and pagination replace cards without a page reload.
+            new MutationObserver(function (changes) {
+                changes.forEach(function (change) {
+                    change.addedNodes.forEach(function (node) {
+                        if (node.nodeType === 1) $(node).find('[data-catalog-buy]').each(syncCatalogButton);
+                    });
+                });
+            }).observe(products, { childList: true, subtree: true });
+        }
+        if ($('[data-catalog-buy]').length && Number($('[data-cart-count]').first().text()) > 0 &&
+            url.searchParams.get('basket_panel') !== '1') reload();
         if (url.pathname === '/' && url.searchParams.get('basket_panel') === '1') {
             url.searchParams.delete('basket_panel');
             window.history.replaceState(window.history.state, '', url);
@@ -938,6 +982,7 @@ $(function () {
             if (remove && result.PRODUCT_IN_BASKET === false) {
                 removedProductId = upsellProductId || item.attr('data-product-id') || '';
                 if (/^\d+$/.test(removedProductId)) {
+                    syncCatalogItem(removedProductId, false);
                     if (window.arBasketAspro && window.arBasketAspro.BASKET)
                         delete window.arBasketAspro.BASKET[removedProductId];
                     $('[data-addons] .buy-set.to-cart[data-item="' + removedProductId + '"]')
@@ -1017,8 +1062,14 @@ $(function () {
             return;
 
         xhr.done(function (result) {
-            if (result && result.STATUS === 'OK')
+            if (result && result.STATUS === 'OK') {
+                syncCatalogItem(productId, true);
                 reload();
+            } else {
+                $('[data-catalog-buy][data-item="' + productId + '"]').removeClass('clicked').each(syncCatalogButton);
+            }
+        }).fail(function () {
+            $('[data-catalog-buy][data-item="' + productId + '"]').removeClass('clicked');
         });
 
         var buttons = $('[data-addons] .buy-set.to-cart.clicked[data-item="' + productId + '"]');
@@ -1048,6 +1099,7 @@ $(function () {
 
         /* Клик по любой кнопке добавления → ставим флаг */
         $(document).on('click', '.to-cart, .buy-set:not(.in-cart), .in-cart:not(.buy-set)', function () {
+            if (this.hasAttribute('data-catalog-buy') || this.closest('.section-product .buy')) return;
             if ($(this).is('.buy-set') && $(this).closest('[data-addons]').length)
                 return;
             pendingOpen = true;

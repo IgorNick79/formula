@@ -7,6 +7,9 @@ use Bitrix\Main\Loader,
 
 Loader::includeModule("iblock");
 
+$this->addExternalCss(SITE_TEMPLATE_PATH . '/include/home/motion.css');
+$this->addExternalJs(SITE_TEMPLATE_PATH . '/include/home/motion.js');
+
 global $arTheme, $NextSectionID, $arRegion;
 $arPageParams = $arSectionFilter = $arSection = $section = array();
 
@@ -580,7 +583,7 @@ if ($lastIdx > 0) {
 
 <?// ============ Баннер раздела ============?>
 <?if ($sectionPicture):?>
-<section class="section-image indent-null">
+<section class="section-image indent-null catalog-hero">
     <div class="wrap">
         <div class="block tone">
             <picture class="im gradient topdown cover round-clip">

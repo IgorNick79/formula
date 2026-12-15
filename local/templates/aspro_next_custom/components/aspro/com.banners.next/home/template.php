@@ -40,13 +40,20 @@ if (!$slides) {
                 <div class="display xl"><?=htmlspecialcharsbx($slide['title'])?></div>
                 <div class="home-description">
                     <div class="editorial m"><?=nl2br(htmlspecialcharsbx($slide['subtitle']), false)?></div>
-                    <span class="button white"><?=htmlspecialcharsbx($slide['button'])?></span>
+                    <span class="button sm white"><?=htmlspecialcharsbx($slide['button'])?></span>
                 </div>
             </div>
         </a>
     <?php endforeach; ?>
     <?php if (count($slides) > 1): ?>
-        <button type="button" class="home-prev" aria-label="Предыдущий баннер" hidden><svg class="icon"><use href="#icon-arr"></use></svg></button>
-        <button type="button" class="home-next" aria-label="Следующий баннер" hidden><svg class="icon"><use href="#icon-arr"></use></svg></button>
+        <?php foreach (['prev' => 'Предыдущий баннер', 'next' => 'Следующий баннер'] as $side => $label): ?>
+            <button type="button" class="hotarea <?=$side?>" aria-label="<?=$label?>" hidden>
+                <span class="arr <?=$side?>">
+                    <svg aria-hidden="true" viewBox="0 0 64 64" fill="none">
+                        <path d="M42.75 8.5L18.75 32.5L42.75 56.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+            </button>
+        <?php endforeach; ?>
     <?php endif; ?>
 </div>
