@@ -2,6 +2,10 @@
     --home-ease: cubic-bezier(.22, 1, .36, 1);
     --home-shift: min(5px, .26vw);
 }
+.has-hero .section-collection .all-collections,
+.has-hero .section-collection .all-collections .link-slide {
+    line-height: 1.4;
+}
 .home-hero {
     isolation: isolate;
     overflow: hidden;

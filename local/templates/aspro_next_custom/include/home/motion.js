@@ -48,6 +48,7 @@
         const slides = Array.from(hero.querySelectorAll('.home-slide'));
         const photos = hero.querySelectorAll('.home-photo');
         const copies = hero.querySelectorAll('.home-copy');
+        const tags = document.getElementById('finderOptions');
         let current = 0;
         let timer;
         let cleanup;
@@ -107,11 +108,13 @@
         function parallax() {
             frame = null;
             const y = hover.matches && !reduced.matches ? Math.max(0, Math.min(scrollY, hero.offsetHeight)) : 0;
+            // Count only the distance scrolled past the bottom of the Finder row.
+            const textY = tags && y ? Math.max(0, Math.min(y, innerHeight - tags.getBoundingClientRect().bottom)) : y;
             const fade = Math.min(240, document.documentElement.clientWidth / 8);
             photos.forEach(photo => photo.style.translate = '0 ' + y * .3 + 'px');
             copies.forEach(copy => {
-                copy.style.translate = '0 ' + y * -.1 + 'px';
-                copy.style.opacity = Math.max(0, 1 - y / fade);
+                copy.style.translate = '0 ' + textY * -.1 + 'px';
+                copy.style.opacity = Math.max(0, 1 - textY / fade);
             });
         }
         function requestFrame() {

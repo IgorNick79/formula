@@ -73,7 +73,7 @@ if (!function_exists('renderCatalogItem')) {
                         <div></div>
                     <?endif?>
 
-                    <button type="button" class="button white sm to-cart"
+                    <button type="button" class="button<?= $hasSizes ? '' : ' long' ?> white sm to-cart"
                             data-item="<?=$buyId?>"
                             data-iblockid="<?=CATALOG_IBLOCK_ID?>"
                             data-quantity="1">
