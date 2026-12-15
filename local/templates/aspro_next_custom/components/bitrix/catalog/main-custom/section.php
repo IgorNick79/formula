@@ -330,6 +330,7 @@ $sectionName = !empty($arSection['NAME']) ? $arSection['NAME'] : 'Каталог
 
 // Добор картинок и данных раздела
 $sectionPicture = '';
+$sectionPreview = '';
 $h1 = $sectionName;
 $sectionDescription = '';
 
@@ -348,12 +349,11 @@ if (!empty($arSection['ID'])) {
             $h1 = $sec['NAME'];
         }
 
-        // Картинка: DETAIL_PICTURE, если нет — PICTURE
-        if (!empty($sec['DETAIL_PICTURE'])) {
-            $sectionPicture = CFile::GetPath($sec['DETAIL_PICTURE']);
-        } elseif (!empty($sec['PICTURE'])) {
-            $sectionPicture = CFile::GetPath($sec['PICTURE']);
+        if (!empty($sec['PICTURE'])) {
+            $sectionPreview = CFile::GetPath($sec['PICTURE']);
         }
+        $sectionPicture = !empty($sec['DETAIL_PICTURE'])
+            ? CFile::GetPath($sec['DETAIL_PICTURE']) : $sectionPreview;
 
 	    if (trim((string)$sec['DESCRIPTION']) !== '') {
 	        $sectionDescription = $sec['DESCRIPTION'];
@@ -583,11 +583,15 @@ if ($lastIdx > 0) {
 <section class="section-image indent-null">
     <div class="wrap">
         <div class="block tone">
-            <div class="im gradient topdown cover round-clip">
+            <picture class="im gradient topdown cover round-clip">
+                <?if ($sectionPreview):?>
+                    <source media="(max-width: 999px)" srcset="<?=htmlspecialchars($sectionPreview)?>">
+                <?endif;?>
+                <source media="(min-width: 1000px)" srcset="<?=htmlspecialchars($sectionPicture)?>">
                 <img src="<?=htmlspecialchars($sectionPicture)?>"
                      alt="<?=htmlspecialchars($sectionName)?>"
                      data-skip-moving="true">
-            </div>
+            </picture>
             <div class="text">
                 <h1 class="display xl"><?=typographQuotes($isAllSection ? $h1 : $sectionName)?></h1>
             </div>
