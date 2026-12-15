@@ -17,7 +17,7 @@ function collections(bool $refresh = false): array
     static $data = null;
     if ($data !== null && !$refresh) return $data;
 
-    $cacheId  = 'collections_v2_' . CATALOG_IBLOCK_ID;
+    $cacheId  = 'collections_v3_' . CATALOG_IBLOCK_ID;
     $cacheDir = '/collections_data/';
     $cache    = Cache::createInstance();
     $tagged   = Application::getInstance()->getTaggedCache();
@@ -186,36 +186,32 @@ function collectionsGroups(): array
     return $out;
 }
 
-/**
- * Три блока главной. Метки enum UF_INDEX_BLOCK: 19 / 20 / 21.
- * Лимиты 2 / 2 / 6. Добор из немаркированных по SORT.
- */
+/** Номера блоков на главной → ID вариантов списка в текущей базе. */
+function collectionsIndexBlockIds(): array
+{
+    $labels = [1 => 'Первый блок', 2 => 'Второй блок', 3 => 'Третий блок'];
+    $ids = [];
+    $items = CUserFieldEnum::GetList([], [
+        'USER_FIELD_NAME' => 'UF_INDEX_BLOCK',
+        'USER_FIELD_ENTITY_ID' => 'IBLOCK_' . CATALOG_IBLOCK_ID . '_SECTION',
+    ]);
+    while ($item = $items->Fetch()) {
+        $number = array_search(trim($item['VALUE']), $labels, true);
+        if ($number !== false) $ids[$number] = (int)$item['ID'];
+    }
+    return $ids;
+}
+
+/** Только явно назначенные коллекции, уже отсортированные по SORT. */
 function collectionsBuildIndexBlocks(array $topLevel): array
 {
-    $enum   = [1 => 19, 2 => 20, 3 => 21];
-    $limit  = [1 => 2, 2 => 2, 3 => 6];
+    $numbers = array_flip(collectionsIndexBlockIds());
+    $limits = [1 => 2, 2 => 4, 3 => 4];
     $blocks = [1 => [], 2 => [], 3 => []];
-    $used   = [];
-    $free   = [];
-
-    foreach ($topLevel as $s) {
-        $placed = false;
-        foreach ($enum as $num => $enumId) {
-            if ($s['BLOCK'] === $enumId) { $blocks[$num][] = $s; $placed = true; break; }
-        }
-        if (!$placed) $free[] = $s;
-    }
-
-    foreach ([1, 2, 3] as $num) {
-        $blocks[$num] = array_slice($blocks[$num], 0, $limit[$num]);
-        foreach ($blocks[$num] as $s) $used[$s['ID']] = true;
-    }
-    foreach ([1, 2, 3] as $num) {
-        foreach ($free as $s) {
-            if (count($blocks[$num]) >= $limit[$num]) break;
-            if (isset($used[$s['ID']])) continue;
-            $blocks[$num][] = $s;
-            $used[$s['ID']] = true;
+    foreach ($topLevel as $section) {
+        $number = $numbers[$section['BLOCK']] ?? null;
+        if ($number && count($blocks[$number]) < $limits[$number]) {
+            $blocks[$number][] = $section;
         }
     }
     return $blocks;
