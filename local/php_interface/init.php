@@ -12,6 +12,19 @@ AddEventHandler('main', 'OnProlog', [\FormulaBuketa\GiftCertificate::class, 'sho
 AddEventHandler('main', 'OnBeforeProlog', [\FormulaBuketa\AccountAuthNavigation::class, 'redirectPublicNavigation']);
 AddEventHandler("main", "OnBeforeUserSendPassword", [\FormulaBuketa\PasswordRecoveryLimiter::class, "beforeSend"]);
 
+AddEventHandler('main', 'OnBeforeProlog', static function (): void {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
+        return;
+    }
+
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+    if (in_array($path, ['/flower-care', '/flower-care/', '/flower-care/index.php'], true)) {
+        $article = '/blog/ukhod-za-tsvetami/ukhod-za-tsvetami-kak-sokhranit-buket-i-kompozitsiyu-svezhimi/';
+        $query = $_SERVER['QUERY_STRING'] ?? '';
+        LocalRedirect($article . ($query !== '' ? '?' . $query : ''), false, '301 Moved Permanently');
+    }
+});
+
 include_once($_SERVER["DOCUMENT_ROOT"]."/bitrix/modules/wsrubi.smtp/classes/general/wsrubismtp.php");
 
 // Local OSPanel compatibility for the legacy CrossSales query.
