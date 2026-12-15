@@ -28,7 +28,7 @@ if (!$slides) {
 ?>
 <div class="item home-hero round-clip" role="region" aria-label="Баннеры">
     <?php foreach ($slides as $index => $slide): ?>
-        <a class="home-slide<?= $index === 0 ? ' is-active' : '' ?>" href="<?=htmlspecialcharsbx($slide['url'])?>"
+        <a class="home-slide grid-gap<?= $index === 0 ? ' is-active' : '' ?>" href="<?=htmlspecialcharsbx($slide['url'])?>"
            <?= $slide['blank'] ? 'target="_blank" rel="noopener"' : '' ?> <?= $index ? 'inert' : '' ?>>
             <picture class="home-photo">
                 <?php if ($slide['mobile']): ?>

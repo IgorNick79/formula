@@ -20,15 +20,22 @@
             element.style.setProperty('--delay', delay + 'ms');
             element.classList.add('home-wait');
         }
-        document.querySelectorAll('.section-hero #mainFinder, .section-catalog.mb-grid .block-head').forEach(element => {
+        document.querySelectorAll('.section-hero #mainFinder, .section-catalog:is(.mb-grid, .mb-slider) .block-head').forEach(element => {
             prepare(element, 0);
             observer.observe(element);
         });
-        document.querySelectorAll('.section-catalog.mb-grid .catalog, .section-collection .grid').forEach(group => {
+        document.querySelectorAll('.section-catalog:is(.mb-grid, .mb-slider) .catalog, .section-collection .grid').forEach(group => {
             const products = group.classList.contains('catalog');
             const cards = group.querySelectorAll('.item:not(.slick-cloned .item, .slick-cloned)');
+            if (!cards.length) return;
+            // Mobile product strips scroll natively. Leave offscreen cards ready for a swipe.
+            const strip = products && group.closest('.mb-slider') && group.scrollWidth > group.clientWidth
+                && !group.classList.contains('slick-initialized');
+            const visibleCount = strip
+                ? Math.ceil(group.clientWidth / cards[0].offsetWidth)
+                : JSON.parse(group.closest('.slider')?.dataset.settings || '{}').slidesToShow;
             cards.forEach((card, index) => {
-                if (products && index >= 4) return;
+                if (products && index >= visibleCount) return;
                 const delay = index * (products ? 190 : 320);
                 prepare(card.querySelector(products ? '.image' : '.im'), delay);
                 prepare(card.querySelector(products ? '.text' : '.flex-column'), delay + (products ? 150 : 400));

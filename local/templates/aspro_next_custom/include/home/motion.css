@@ -44,11 +44,12 @@
     z-index: 3;
     bottom: min(40px, 2.08333vw);
     inset-inline: 16px;
-    max-width: 1100px;
     margin-inline: auto;
     text-align: center;
     color: white;
-    pointer-events: none;
+}
+@media (min-width: 1000px) {
+    .home-copy { grid-column: 3 / -3; inset-inline: 0; }
 }
 .home-description {
     display: grid;
@@ -79,8 +80,8 @@
 @media (hover: hover) {
     .home-hero > button { opacity: 0; }
     .home-hero:is(:hover, :focus-within) > button { opacity: 1; }
-    .home-hero:hover .is-active .editorial { opacity: 0; }
-    .section-hero .home-hero:hover .is-active .button { opacity: 1; }
+    .is-active .home-copy:hover .editorial { opacity: 0; }
+    .section-hero .is-active .home-copy:hover .button { opacity: 1; }
 }
 @media (hover: none) {
     .section-hero .home-description .button { display: none; }
@@ -110,24 +111,24 @@
     }
     .home-slide.is-active .home-description { animation-delay: calc(var(--start) + 190ms); }
     .home-slide.is-leaving .home-copy { animation: home-exit 350ms ease-in forwards; }
-    .home-wait { opacity: 0; }
+    .home-wait:not(.slick-cloned *) { opacity: 0; }
     .home-enter { animation: home-rise 1150ms var(--home-ease) var(--delay, 0ms) backwards; }
     @media (hover: hover) {
         .home-photo { transition: scale 700ms var(--home-ease); }
         .home-hero:hover .is-active .home-photo { scale: 1.03; }
         .home-description .editorial { transition: opacity 450ms ease 80ms; }
-        .home-hero:hover .is-active .editorial { transition: opacity 300ms ease; }
+        .is-active .home-copy:hover .editorial { transition: opacity 300ms ease; }
         .section-hero .home-description .button {
             translate: 0 min(16px, .8333vw);
             transition: opacity 250ms ease, translate 0ms linear 260ms;
         }
-        .section-hero .home-hero:hover .is-active .button {
+        .section-hero .is-active .home-copy:hover .button {
             translate: 0;
             transition: opacity 500ms ease 150ms, translate 700ms var(--home-ease) 150ms;
         }
         .has-hero .section-collection .item .im img { transition: transform 700ms var(--home-ease); }
         .has-hero .section-collection .item:hover .im img { transform: scale(1.01); }
-        .has-hero .mb-grid .catalog .item {
+        .has-hero :is(.mb-grid, .mb-slider) .catalog .item {
             .image .im .img-hover, .image::after {
                 transition: opacity 250ms cubic-bezier(.45, 0, .25, 1);
             }
@@ -152,8 +153,8 @@
         }
     }
 }
-.has-hero .mb-grid .catalog .item .image:hover .im .img-front { opacity: 1; }
+.has-hero :is(.mb-grid, .mb-slider) .catalog .item .image:hover .im .img-front { opacity: 1; }
 @media (hover: none), (prefers-reduced-motion: reduce) {
     .has-hero .section-collection .item:hover .im img { transform: none; }
-    .has-hero .mb-grid .catalog .item .image .im .img-hover { opacity: 0; }
+    .has-hero :is(.mb-grid, .mb-slider) .catalog .item .image .im .img-hover { opacity: 0; }
 }
