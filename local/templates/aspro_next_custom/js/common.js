@@ -468,20 +468,6 @@ $(document).ready( function() {
     });
   }
 
-  if ($('.section-hero').length) {
-    const scaleRatio = .15;
-    $(window).on('scroll', function() {
-      let scrollTop = $(this).scrollTop();
-      if (!data.windowHeight) data.windowHeight = $(this).height();
-
-      var progress = Math.min(scrollTop / data.windowHeight, 1);
-      var scale = 1 + progress * scaleRatio;
-      console.log(scale);
-
-      $('.section-hero .im img').css('transform', 'scale(' + scale + ')');
-    });
-  }
-
   if ($('.input').length) {
     $('.input').on('focus', function () {
       var $input = $(this);

@@ -1,0 +1,137 @@
+(() => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const hover = matchMedia('(hover: hover)');
+
+    function revealSections() {
+        if (reduced.matches || !('IntersectionObserver' in window)) return;
+        const observer = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (entry.intersectionRatio < .25) continue;
+                observer.unobserve(entry.target);
+                for (const part of entry.target.querySelectorAll('.home-wait')) {
+                    part.classList.replace('home-wait', 'home-enter');
+                }
+                entry.target.classList.replace('home-wait', 'home-enter');
+            }
+        }, { threshold: .25 });
+
+        function prepare(element, delay) {
+            if (!element) return;
+            element.style.setProperty('--delay', delay + 'ms');
+            element.classList.add('home-wait');
+        }
+        document.querySelectorAll('.section-hero #mainFinder, .section-catalog.mb-grid .block-head').forEach(element => {
+            prepare(element, 0);
+            observer.observe(element);
+        });
+        document.querySelectorAll('.section-catalog.mb-grid .catalog, .section-collection .grid').forEach(group => {
+            const products = group.classList.contains('catalog');
+            const cards = group.querySelectorAll('.item:not(.slick-cloned .item, .slick-cloned)');
+            cards.forEach((card, index) => {
+                if (products && index >= 4) return;
+                const delay = index * (products ? 190 : 320);
+                prepare(card.querySelector(products ? '.image' : '.im'), delay);
+                prepare(card.querySelector(products ? '.text' : '.flex-column'), delay + (products ? 150 : 400));
+                observer.observe(card);
+            });
+        });
+    }
+
+    function startHero(hero) {
+        const slides = Array.from(hero.querySelectorAll('.home-slide'));
+        const photos = hero.querySelectorAll('.home-photo');
+        const copies = hero.querySelectorAll('.home-copy');
+        let current = 0;
+        let timer;
+        let cleanup;
+        let frame;
+
+        function schedule(entrance = 0) {
+            clearTimeout(timer);
+            if (slides.length < 2 || reduced.matches || document.hidden ||
+                (hover.matches && hero.matches(':hover')) || hero.querySelector(':focus-visible')) return;
+            timer = setTimeout(() => change(1), entrance + 5000);
+        }
+
+        function change(direction) {
+            const last = slides[current];
+            current = (current + direction + slides.length) % slides.length;
+            clearTimeout(cleanup);
+            hero.querySelector('.is-leaving')?.classList.remove('is-leaving');
+            hero.classList.add('has-switched');
+            last.inert = true;
+            last.classList.remove('is-active');
+            if (!reduced.matches) {
+                last.classList.add('is-leaving');
+                cleanup = setTimeout(() => last.classList.remove('is-leaving'), 800);
+            }
+            slides[current].inert = false;
+            slides[current].classList.add('is-active');
+            schedule(560 + 190 + 1150);
+        }
+
+        if (slides.length > 1) {
+            hero.querySelectorAll('button').forEach(button => {
+                button.hidden = false;
+                button.addEventListener('click', () => change(button.matches('.home-next') ? 1 : -1));
+            });
+            let start;
+            hero.addEventListener('touchstart', event => {
+                start = event.touches.length === 1 ? event.touches[0] : null;
+                clearTimeout(timer);
+            }, { passive: true });
+            hero.addEventListener('touchend', event => {
+                const end = event.changedTouches[0];
+                const dx = start ? end.clientX - start.clientX : 0;
+                if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(end.clientY - start.clientY)) {
+                    change(dx < 0 ? 1 : -1);
+                } else schedule();
+                start = null;
+            }, { passive: true });
+            hero.addEventListener('touchcancel', () => schedule());
+            hero.addEventListener('mouseenter', () => schedule());
+            hero.addEventListener('mouseleave', () => schedule());
+            hero.addEventListener('focusin', () => clearTimeout(timer));
+            hero.addEventListener('focusout', () => requestAnimationFrame(() => schedule()));
+            document.addEventListener('visibilitychange', () => schedule());
+            schedule(200 + 190 + 1150);
+        }
+
+        function parallax() {
+            frame = null;
+            const y = hover.matches && !reduced.matches ? Math.max(0, Math.min(scrollY, hero.offsetHeight)) : 0;
+            const fade = Math.min(240, document.documentElement.clientWidth / 8);
+            photos.forEach(photo => photo.style.translate = '0 ' + y * .3 + 'px');
+            copies.forEach(copy => {
+                copy.style.translate = '0 ' + y * -.1 + 'px';
+                copy.style.opacity = Math.max(0, 1 - y / fade);
+            });
+        }
+        function requestFrame() {
+            if (!frame) frame = requestAnimationFrame(parallax);
+        }
+        function syncMotion() {
+            window.removeEventListener('scroll', requestFrame);
+            if (!reduced.matches && hover.matches) {
+                window.addEventListener('scroll', requestFrame, { passive: true });
+            }
+            requestFrame();
+        }
+        for (const preference of [reduced, hover]) {
+            preference.addEventListener('change', () => {
+                syncMotion();
+                schedule();
+            });
+        }
+        window.addEventListener('resize', requestFrame);
+        syncMotion();
+    }
+
+    function init() {
+        const hero = document.querySelector('.home-hero');
+        if (hero) startHero(hero);
+        revealSections();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+})();

@@ -10,6 +10,10 @@ $isAccountFavorites = $USER->IsAuthorized() && $isFavoritesPage;
 $isAboutOverview = in_array($APPLICATION->GetCurPage(false), [SITE_DIR . 'company/', SITE_DIR . 'company/index.php'], true);
 $isServicesOverview = in_array($APPLICATION->GetCurPage(false), [SITE_DIR . 'services/', SITE_DIR . 'services/index.php'], true);
 $navigationAssets = \Bitrix\Main\Page\Asset::getInstance();
+if ($APPLICATION->GetPageProperty('HAS_HERO') === 'Y') {
+    $navigationAssets->addCss(SITE_TEMPLATE_PATH . '/include/home/motion.css');
+    $navigationAssets->addJs(SITE_TEMPLATE_PATH . '/include/home/motion.js');
+}
 $navigationAssets->addCss(SITE_TEMPLATE_PATH . '/include/navigation/style.css');
 if ($isServicesOverview) {
     $navigationAssets->addCss(SITE_TEMPLATE_PATH . '/include/about/style.css');
