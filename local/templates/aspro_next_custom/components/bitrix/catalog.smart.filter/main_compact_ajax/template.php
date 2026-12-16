@@ -150,6 +150,26 @@ if (($arParams['FORMULA_ALL_CATALOG'] ?? '') !== 'Y' && !$totalItems) {
 }
 
 $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0;
+$colorBackground = static function ($key, array $value): string {
+    foreach ([$key, $value['XML_ID'] ?? '', $value['VALUE'] ?? ''] as $name) {
+        switch (mb_strtolower(trim((string)$name))) {
+            case 'gold':
+            case 'золото':
+            case 'золотой':
+                return 'linear-gradient(127deg, #B48A36 14%, #DDBD67 40%, #FFF0BF 49%, #CFAC52 59%, #B48A36 86%)';
+            case 'bronze':
+            case 'бронза':
+            case 'бронзовый':
+                return 'linear-gradient(127deg, #B77B46 14%, #DCA770 40%, #FFE6BE 49%, #C58C53 59%, #B77B46 86%)';
+            case 'silver':
+            case 'серебро':
+            case 'серебристый':
+            case 'серебряный':
+                return 'linear-gradient(127deg, #939BA3 14%, #C9CED3 40%, #FFFFFF 49%, #B3BAC1 59%, #939BA3 86%)';
+        }
+    }
+    return (string)($value['UF_RGB'] ?? '');
+};
 ?>
 
 <form name="<?=$arResult["FILTER_NAME"]?>_form"
@@ -202,10 +222,12 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
     			$circDots = '<span class="circ">' . $countChecked . '</span>';
 			    if ($isColor && $countChecked > 0 && $countChecked <= 3) {
 			        $dots = '';
-			        foreach ($arItem['VALUES'] as $ar) {
+			        foreach ($arItem['VALUES'] as $val => $ar) {
+			            if (empty($ar['CHECKED'])) continue;
+			            $background = $colorBackground($val, $ar);
+			            if ($background === '') continue;
 			        	$class = ($ar["VALUE"] === 'Белый') ? ' white' : '';
-			            if (empty($ar['CHECKED']) || empty($ar['UF_RGB'])) continue;
-			            $dots .= '<span class="circ dot-color'.$class.'" style="background:' . htmlspecialcharsbx($ar['UF_RGB']) . '"></span>';
+			            $dots .= '<span class="circ dot-color'.$class.'" style="background:' . htmlspecialcharsbx($background) . '"></span>';
 			        }
 			        if ($dots !== '') $circDots = $dots;
 			    }
@@ -236,7 +258,7 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
 	                            <?if ($ar["DISABLED"]):?>data-disabled="Y"<?endif?>>
 	                            <svg class="icon s" aria-hidden="true"><use href="#icon-tick"></use></svg>
 	                            <?if ($isColor):?>
-	                                <span class="color-dot" style="background-color:<?=$ar['UF_RGB']?>"></span>
+	                                <span class="color-dot" style="background:<?=htmlspecialcharsbx($colorBackground($val, $ar))?>"></span>
 	                            <?else:?>
 	                            	<span><?=htmlspecialcharsbx($ar["VALUE"])?></span>
 	                            <?endif?>
@@ -695,12 +717,12 @@ $SECTION_ID = !empty($arParams['SECTION_ID']) ? (int)$arParams['SECTION_ID'] : 0
 		    if (count <= 3) {
 		        var html = '';
 		        $checked.each(function() {
-		            var rgb = $(this).find('.color-dot').css('background-color');
-		            if (!rgb) return true;
-		            if ($(this).hasClass('white'))
-		        		html += '<span class="circ dot-color white" style="background:' + rgb + '"></span>';
-		        	else
-		            	html += '<span class="circ dot-color" style="background:' + rgb + '"></span>';
+		            var swatch = this.querySelector('.color-dot');
+		            if (!swatch || !swatch.style.background) return;
+		            var dot = document.createElement('span');
+		            dot.className = 'circ dot-color' + (this.classList.contains('white') ? ' white' : '');
+		            dot.style.background = swatch.style.background;
+		            html += dot.outerHTML;
 		        });
 		        if (html !== '') {
 		            $circWrap.html(html).addClass('active');
