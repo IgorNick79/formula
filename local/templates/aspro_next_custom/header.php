@@ -9,6 +9,12 @@ $isFavoritesPage = $APPLICATION->GetCurDir() === SITE_DIR . 'favorites/';
 $isAccountFavorites = $USER->IsAuthorized() && $isFavoritesPage;
 $isAboutOverview = in_array($APPLICATION->GetCurPage(false), [SITE_DIR . 'company/', SITE_DIR . 'company/index.php'], true);
 $isServicesOverview = in_array($APPLICATION->GetCurPage(false), [SITE_DIR . 'services/', SITE_DIR . 'services/index.php'], true);
+$catalogPagePath = $APPLICATION->GetCurPage(false);
+if (preg_match('~^/catalog(?:/|$)~', $catalogPagePath)) {
+    // bitrix:catalog main-custom: #SECTION_CODE_PATH#/#ELEMENT_ID#/
+    $isCatalogProductPage = preg_match('~^/catalog/(?:[^/]+/)+[0-9]+/?$~D', $catalogPagePath);
+    $APPLICATION->SetPageProperty('HAS_HERO', $isCatalogProductPage ? 'N' : 'Y');
+}
 $navigationAssets = \Bitrix\Main\Page\Asset::getInstance();
 if ($APPLICATION->GetPageProperty('HAS_HERO') === 'Y' || $isAboutOverview || $APPLICATION->GetCurPage(false) === SITE_DIR . 'corporative/') {
     $navigationAssets->addCss(SITE_TEMPLATE_PATH . '/include/home/motion.css');
