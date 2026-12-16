@@ -3,20 +3,26 @@
 $arResult = is_array($arParams['RESULT'] ?? null) ? $arParams['RESULT'] : [];
 $inPanel = ($arParams['PANEL'] ?? false) === true;
 $ELEMENT_ID = (int)($arResult['ID'] ?? 0);
-$SECTIONS   = [ 'balls' => 119, 'cards' => 135, 'vases' => 136 ];
 $LIMIT      = $inPanel ? 5 : 10;
 $IBLOCK_ID  = 18;
-
-if (!$SECTIONS) return;
 
 \Bitrix\Main\Loader::includeModule('iblock');
 \Bitrix\Main\Loader::includeModule('catalog');
 
 $tabs = [
-    'balls' => ['label' => 'шары',     'items' => []],
-    'cards' => ['label' => 'открытку', 'items' => []],
-    'vases' => ['label' => 'вазу',     'items' => []],
+    'balls' => ['code' => 'vozdushnye_shary', 'label' => 'шары',     'items' => []],
+    'cards' => ['code' => 'otkrytki',         'label' => 'открытку', 'items' => []],
+    'vases' => ['code' => 'vazy',             'label' => 'вазу',     'items' => []],
 ];
+
+$sectionIds = [];
+$sections = \Bitrix\Iblock\SectionTable::getList([
+    'select' => ['ID', 'CODE'],
+    'filter' => ['=IBLOCK_ID' => $IBLOCK_ID, '=DEPTH_LEVEL' => 1, '@CODE' => array_column($tabs, 'code')],
+]);
+while ($section = $sections->fetch()) {
+    $sectionIds[$section['CODE']] = (int)$section['ID'];
+}
 
 /* ── Цвета текущего товара ── */
 $productColors = [];
@@ -27,9 +33,8 @@ if (!empty($colorProp['VALUE'])) {
 }
 
 foreach ($tabs as $key => &$tab) {
-    if (empty($SECTIONS[$key])) continue;
-
-    $sectionId  = (int)$SECTIONS[$key];
+    $sectionId = $sectionIds[$tab['code']] ?? null;
+    if (!$sectionId) continue;
     $baseFilter = [
         'IBLOCK_ID'           => $IBLOCK_ID,
         'SECTION_ID'          => $sectionId,

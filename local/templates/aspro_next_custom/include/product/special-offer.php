@@ -19,7 +19,7 @@
 					</div>
 				</div>
 				<div class="item flex gap">
-					<div class="im ar cover"><a href="/gift-card/"><img src="<?= SITE_TEMPLATE_PATH ?>/images/gift.webp" alt="Подарочный сертификат"></a></div>
+					<div class="im ar cover"><a href="/gift-card/"><img src="<?= SITE_TEMPLATE_PATH ?>/include/business/images/business-usluga-6.jpg" alt="Подарочный сертификат"></a></div>
 					<div class="block">
 						<div class="flex-column space-between">
 							<div class="text flex-grow">
