@@ -8,10 +8,8 @@ final class GiftCertificate
     public const SECTION_CODE = 'podarochnye_karty';
     public const PRODUCT_CODE = 'podarochnyi_sertifikat_5000';
 
-    public static function showPublicPage(): void
+    public static function redirectLegacyCatalog(): void
     {
-        global $APPLICATION;
-
         $method = $_SERVER['REQUEST_METHOD'] ?? '';
         $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
         if (!in_array($method, ['GET', 'HEAD'], true)) {
@@ -23,20 +21,6 @@ final class GiftCertificate
         if (str_starts_with($path, $catalogPath)) {
             LocalRedirect($landing, false, '302 Found');
         }
-        if (rtrim($path, '/') . '/' !== $landing) {
-            return;
-        }
-
-        \CHTTP::SetStatus('200 OK');
-        $APPLICATION->SetTitle('Подарочный сертификат');
-        $APPLICATION->SetPageProperty('description', 'Подарочный сертификат «Формула букета» за 5 000 ₽ в фирменном конверте.');
-
-        $root = $_SERVER['DOCUMENT_ROOT'];
-        // The fallback route can already be inside bitrix/header.php.
-        require $root . BX_ROOT . '/modules/main/include/prolog_after.php';
-        require $root . SITE_TEMPLATE_PATH . '/include/product/gift-card/page.php';
-        require $root . '/bitrix/footer.php';
-        exit;
     }
 
     public static function excludeFromSearch(array $fields): array

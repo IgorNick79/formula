@@ -8,7 +8,7 @@ require_once __DIR__ . "/gift-certificate.php";
 require_once __DIR__ . "/business-page.php";
 AddEventHandler('main', 'OnProlog', [\FormulaBuketa\BusinessPage::class, 'render'], 10000);
 AddEventHandler('search', 'BeforeIndex', [\FormulaBuketa\GiftCertificate::class, 'excludeFromSearch']);
-AddEventHandler('main', 'OnProlog', [\FormulaBuketa\GiftCertificate::class, 'showPublicPage'], 10000);
+AddEventHandler('main', 'OnProlog', [\FormulaBuketa\GiftCertificate::class, 'redirectLegacyCatalog'], 10000);
 AddEventHandler('main', 'OnBeforeProlog', [\FormulaBuketa\AccountAuthNavigation::class, 'redirectPublicNavigation']);
 AddEventHandler("main", "OnBeforeUserSendPassword", [\FormulaBuketa\PasswordRecoveryLimiter::class, "beforeSend"]);
 
