@@ -124,6 +124,8 @@ foreach ($tabs as $key => &$tab) {
 
         $imgId = $el['PREVIEW_PICTURE'] ?: $el['DETAIL_PICTURE'];
         $img   = $imgId ? \CFile::GetPath($imgId) : SITE_TEMPLATE_PATH . '/images/no_photo_medium.png';
+        $hoverId = (int)($el['PROPERTIES']['MORE_PHOTO']['VALUE'][0] ?? 0);
+        $imgHover = $hoverId && $hoverId !== (int)$imgId ? \CFile::GetPath($hoverId) : '';
 
         $price = 0;
         $opt = \CCatalogProduct::GetOptimalPrice($el['ID'], 1, [], 'N', [], SITE_ID);
@@ -151,6 +153,7 @@ foreach ($tabs as $key => &$tab) {
             'NAME'       => $displayName,
             'URL'        => $el['DETAIL_PAGE_URL'] ?: '#',
             'IMG'        => $img,
+            'IMG_HOVER'  => $imgHover,
             'PRICE_HTML' => $price > 0 ? \CCurrencyLang::CurrencyFormat($price, 'RUB') : '',
         ];
     }
@@ -192,6 +195,13 @@ $basketIds = $arParams['BASKET_IDS'] ?? [];
                                 <img src="<?=htmlspecialcharsbx($item['IMG'])?>"
                                      alt="<?=htmlspecialcharsbx($item['NAME'])?>"
                                      data-skip-moving="true">
+                                <?if ($item['IMG_HOVER']):?>
+                                    <picture class="img-hover fill">
+                                        <source media="(min-width: 1000px) and (hover: hover) and (pointer: fine)"
+                                                srcset="<?=htmlspecialcharsbx($item['IMG_HOVER'])?>">
+                                        <img src="<?=htmlspecialcharsbx($item['IMG'])?>" alt="" loading="lazy" data-skip-moving="true">
+                                    </picture>
+                                <?endif?>
                             </a>
                             <?if ($item['PRICE_HTML']):?>
                                 <button type="button" class="buy-set to-cart" title="Добавить к заказу"
