@@ -57,9 +57,8 @@ while ($s = $rsSec->GetNext()) {
 
 /* ─── 3. Список статей текущей категории ─── */
 $listFilter = formulaBlogPublicationFilter($IBLOCK_ID) + ['SECTION_ID' => (int)$currentSection['ID']];
-$tagIndex = formulaBlogTagIndex($listFilter);
 $selectedTag = formulaBlogSelectedTag();
-$tagBaseUrl = $currentSection['SECTION_PAGE_URL'];
+$tagIndex = $selectedTag !== '' ? formulaBlogTagIndex($listFilter) : [];
 $pageHeading = formulaBlogTagHeading($tagIndex, $selectedTag, $currentSection['NAME']);
 if ($selectedTag !== '') $listFilter['ID'] = $tagIndex[$selectedTag]['ids'] ?? [0];
 
@@ -168,7 +167,6 @@ $getUrl = static function (array $item) use ($arResult, $sectionsMap): string {
 <section class="section-blog-list">
     <div class="container grid-gap">
         <div class="column-last">
-            <?php require __DIR__ . '/tag-navigation.php'; ?>
             <?if($items):?>
                 <div class="title heading l">Свежие публикации</div>
                 <div class="blog items grid per2">
