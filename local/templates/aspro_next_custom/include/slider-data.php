@@ -24,7 +24,7 @@ function getBadgeMap()
 /**
  * Выборка товаров по значению HIT (enum ID)
  *
- * @param int $enumId   Значение свойства HIT (63=витрина, 65=хит, 67=новинка)
+ * @param int $enumId   Значение свойства HIT (163=витрина, 65=хит, 67=новинка)
  * @param int $limit    Сколько товаров
  * @return array
  */
@@ -52,7 +52,7 @@ function getShowcaseItems($enumId, $limit = 10)
 
     // 2. Полные данные по этим ID (без фильтра по HIT)
     $rs = CIBlockElement::GetList(
-        ['SORT' => 'ASC'],
+        ['SORT' => 'ASC', 'ID' => 'DESC'],
         [
             'ID'        => $ids,       // ← конкретные ID
             'IBLOCK_ID' => CATALOG_IBLOCK_ID,
@@ -95,8 +95,6 @@ function getShowcaseItems($enumId, $limit = 10)
 
         foreach ($hitEnumIds as $enumId_) {
             $enumId_ = (int)$enumId_;
-            // 63 = SHOWCASE → пропускаем, это фильтр, а не бейдж
-            if ($enumId_ === 63) continue;
             if (isset($badgeMap[$enumId_])) {
                 $badges[] = $badgeMap[$enumId_];
             }

@@ -87,20 +87,6 @@ $renderHeaderCart = static function (string $areaId, bool $mobileLaunch = false)
             --formula-flower-icon: url('<?= SITE_TEMPLATE_PATH ?>/images/flower.svg');
             --formula-bonus-icon: url('<?= SITE_TEMPLATE_PATH ?>/images/balls.svg');
         }
-        @font-face {
-            font-family: 'TT Quaris VF';
-            src: url('<?=SITE_TEMPLATE_PATH?>/fonts/TT_Quaris_Trial_Light.woff2') format('woff2');
-            font-weight: 300;
-            font-style: normal;
-            font-display: swap;
-        }
-        @font-face {
-            font-family: 'TT Quaris VF';
-            src: url('<?=SITE_TEMPLATE_PATH?>/fonts/TT_Quaris_Trial_Medium.woff2') format('woff2');
-            font-weight: 500;
-            font-style: normal;
-            font-display: swap;
-        }
     </style>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">

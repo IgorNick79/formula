@@ -24,14 +24,14 @@ $APPLICATION->SetTitle("Формула букета - доставка буке�
 		</div>
 	</section>
 
-	<?$data = getShowcaseItems(65, 12);?>
+	<?$data = getShowcaseItems(163, 12);?>
 	<?if ($data['ITEMS']):?>
 	    <?$APPLICATION->IncludeFile(
 	        SITE_TEMPLATE_PATH . '/include/blocks/index-slider.php',
 	        [
 	            'ITEMS'     => $data['ITEMS'],
 	            'TITLE'     => 'Витрина',
-	            'LINK'      => '/catalog/?all_products=Y&filter=showcase',
+	            'LINK'      => '/catalog/all/filter/hit-is-showcase/apply/',
 	            'LINK_TEXT' => 'все букеты на витрине',
 	            'CLASS' 	=> 'mb-grid'
 	        ],
@@ -60,7 +60,7 @@ $arIndexBlocks = collections()['INDEX_BLOCKS'];
 	        [
 	            'ITEMS'     => $data['ITEMS'],
 	            'TITLE'     => 'Новинки',
-	            'LINK'      => '/catalog/?all_products=Y&filter=new',
+	            'LINK'      => '/catalog/all/filter/hit-is-new/apply/',
 	            'LINK_TEXT' => 'все новинки',
 	            'CLASS' 	=> 'mb-slider'
 	        ],
@@ -86,7 +86,7 @@ $arIndexBlocks = collections()['INDEX_BLOCKS'];
 	        [
 	            'ITEMS'     => $data['ITEMS'],
 	            'TITLE'     => 'Популярные букеты',
-	            'LINK'      => '/catalog/?all_products=Y&filter=popular',
+	            'LINK'      => '/catalog/all/filter/hit-is-hit/apply/',
 	            'LINK_TEXT' => 'все популярные <span class="desktop-only">букеты</span>',
 	            'CLASS' 	=> 'mb-slider'
 	        ],
