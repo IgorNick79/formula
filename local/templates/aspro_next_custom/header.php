@@ -13,7 +13,8 @@ $catalogPagePath = $APPLICATION->GetCurPage(false);
 if (preg_match('~^/catalog(?:/|$)~', $catalogPagePath)) {
     // bitrix:catalog main-custom: #SECTION_CODE_PATH#/#ELEMENT_ID#/
     $isCatalogProductPage = preg_match('~^/catalog/(?:[^/]+/)+[0-9]+/?$~D', $catalogPagePath);
-    $APPLICATION->SetPageProperty('HAS_HERO', $isCatalogProductPage ? 'N' : 'Y');
+    $isCollectionsOverview = in_array($catalogPagePath, ['/catalog', '/catalog/', '/catalog/index.php'], true);
+    $APPLICATION->SetPageProperty('HAS_HERO', ($isCollectionsOverview || $isCatalogProductPage) ? 'N' : 'Y');
 }
 $navigationAssets = \Bitrix\Main\Page\Asset::getInstance();
 if ($APPLICATION->GetPageProperty('HAS_HERO') === 'Y' || $isAboutOverview || $APPLICATION->GetCurPage(false) === SITE_DIR . 'corporative/') {
