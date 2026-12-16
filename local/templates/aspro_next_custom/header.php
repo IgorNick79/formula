@@ -384,13 +384,20 @@ $mmFinderData = getFinderFilterData([
 <?
 $_mmListCollections   = [];
 $_mmListCompositions  = [];
+$_mmCompositionGroup = null;
+foreach (collections()['GROUPS'] as $group) {
+    if (in_array(mb_strtolower(trim($group['label'])), ['композиции и оформление', 'композиции'], true)) {
+        $_mmCompositionGroup = (int)$group['enum_id'];
+        break;
+    }
+}
 
 foreach (collections()['FLAT'] as $s) {
     if ((int)$s['DEPTH_LEVEL'] !== 1) continue;
     // print_r($s);
     $s['NAME'] = trim( str_replace('композиции', '', $s['NAME']) );
     $g = intval($s['GROUP']);
-    if ($g === 25) {
+    if ($g === $_mmCompositionGroup) {
         $_mmListCompositions[] = $s;
     } elseif ($g > 0) {
         $_mmListCollections[] = $s;
