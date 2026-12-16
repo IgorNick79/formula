@@ -59,7 +59,8 @@ function collectionFile(string $root, int $id): ?string
 }
 
 run(static function () use ($argv): void {
-    $mode = options($argv, ['mode'])['mode'] ?? 'dry-run';
+    $args = options($argv, ['mode', 'vases-id']);
+    $mode = $args['mode'] ?? 'dry-run';
     if (!in_array($mode, ['dry-run', 'backup', 'apply'], true)) {
         throw new InvalidArgumentException('Use --mode=dry-run, --mode=backup or --mode=apply');
     }
@@ -85,6 +86,17 @@ run(static function () use ($argv): void {
         136 => ['vazy', 'Вазы', 'Vases'],
     ];
     $layout = collectionLayout($sections);
+    // CSV uses DEV IDs. Remap both sets of fields before validation and backup.
+    $vasesId = filter_var($args['vases-id'] ?? 136, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if (!$vasesId || ($vasesId !== 136 && isset($sections[$vasesId]))) {
+        throw new RuntimeException('Invalid or conflicting --vases-id');
+    }
+    if ($vasesId !== 136) {
+        $sections[$vasesId] = $sections[136];
+        $layout[$vasesId] = $layout[136];
+        unset($sections[136], $layout[136]);
+        echo "Vases: #136 -> #$vasesId (required CODE: vazy)\n";
+    }
     $plan = $before = $copies = [];
     $missing = $images = 0;
     foreach ($sections as $id => [$code, $name, $prefix]) {
