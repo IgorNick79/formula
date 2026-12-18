@@ -27,6 +27,11 @@ if (!empty($legalBodyBufferLevel) && ob_get_level() === $legalBodyBufferLevel) {
     </button>
 </div>
 
+<?php $renderFooterGiftLinks = static function (): void { ?>
+	<li><a href="<?=SITE_DIR?>gift-card/">Подарочная карта</a></li>
+	<li><a href="/catalog/vozdushnye_shary/">Воздушные шары</a></li>
+	<li><a href="/catalog/vazy/">Вазы</a></li>
+<?php }; ?>
 <footer class="footer<?= $isCheckoutPage ? ' checkout-footer' : '' ?>">
     <div class="container">
     	<div class="columns space-between">
@@ -96,6 +101,18 @@ if (!empty($legalBodyBufferLevel) && ob_get_level() === $legalBodyBufferLevel) {
 								<li><a href="#">Для бизнеса</a></li>
 								<li><a href="#">Индивидуальный букет</a></li>
 								<li><a href="/#newsletter">Подписка</a></li>
+								</ul>
+							</div></div>
+						</div>
+						<div class="tab-item">
+							<button type="button" class="flex space-between pointer heading s beige" style="width: 100%" aria-expanded="false" aria-controls="footer-gifts">
+								<span>Подарок</span>
+								<svg class="icon s open"><use href="#tab-open"></use></svg>
+								<svg class="icon s close"><use href="#tab-close"></use></svg>
+							</button>
+							<div class="block" id="footer-gifts"><div class="inner">
+								<ul class="ui m links-slides underline">
+									<?php $renderFooterGiftLinks(); ?>
 								</ul>
 							</div></div>
 						</div>
@@ -173,9 +190,7 @@ if (!empty($legalBodyBufferLevel) && ob_get_level() === $legalBodyBufferLevel) {
 				<div class="column links-slides underline">
 					<div class="heading s">Подарок</div>
 					<ul class="ui m">
-						<li><a href="/company/">О нас</a></li>
-						<li><a href="/company/#about-history">История</a></li>
-						<li><a href="/company/#about-florists">Наши флористы</a></li>
+						<?php $renderFooterGiftLinks(); ?>
 					</ul>
 				</div>
 				<div class="column links-slides underline">

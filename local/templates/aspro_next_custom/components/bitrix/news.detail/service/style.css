@@ -78,9 +78,15 @@
 
 @media (min-width: 1000px) {
     .service-detail .section-step .heading.card {
-        padding-right: calc(2 * var(--boxGap));
-        hyphens: auto;
-        overflow-wrap: anywhere;
+        padding-right: 48px;
+
+        @media (max-width: 1840px) {
+            padding-right: 28px;
+        }
+
+        @media (max-width: 1320px) {
+            padding-right: 16px;
+        }
 
         nobr {
             display: inline-block;
