@@ -89,6 +89,10 @@
         }
     }
 
+    .service-detail #service-request {
+        margin-bottom: 24px;
+    }
+
     .service-detail #service-request .col-4 {
         grid-column: 5 / span 4;
         min-width: 0;
