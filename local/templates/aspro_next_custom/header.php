@@ -387,10 +387,12 @@ foreach (collections()['GROUPS'] as $group) {
 
 foreach (collections()['FLAT'] as $s) {
     if ((int)$s['DEPTH_LEVEL'] !== 1) continue;
-    // print_r($s);
+    $s['PREVIEW_NAME'] = typographQuotes($s['NAME']);
     $s['NAME'] = trim( str_replace('композиции', '', $s['NAME']) );
     $g = intval($s['GROUP']);
-    if ($g === $_mmCompositionGroup) {
+    // В разных базах ID 134 может принадлежать другой коллекции.
+    $_mmIsFloral = (int)$s['ID'] === 134 && mb_strtolower($s['NAME']) === 'цветочные';
+    if ($g === $_mmCompositionGroup || $_mmIsFloral) {
         $_mmListCompositions[] = $s;
     } elseif ($g > 0) {
         $_mmListCollections[] = $s;
@@ -412,7 +414,7 @@ if (!empty($_mmListCollections)) {
                 <div class="im item-a active fill cover">
                     <img src="<?=htmlspecialchars($_mmFirst['PICTURE'])?>" alt="">
                     <div class="flex-column white">
-                        <div class="display compact"><?=typographQuotes($_mmFirst['NAME'])?></div>
+                        <div class="display compact"><?=$_mmFirst['PREVIEW_NAME']?></div>
                         <div class="body m"><?=$_mmFirst['ANONS']?></div>
                     </div>
                 </div>
@@ -434,7 +436,7 @@ if (!empty($_mmListCollections)) {
                     <div class="ui l beige">Коллекции</div>
                     <ul class="flex-column heading l">
                         <?foreach ($_mmListCollections as $s):?>
-                        <li data-src="<?=htmlspecialchars($s['PICTURE'])?>" data-text="<?=htmlspecialchars($s['ANONS'])?>"><a href="<?=htmlspecialchars($s['URL'])?>"><?=typographQuotes($s['NAME'])?></a></li>
+                        <li data-src="<?=htmlspecialchars($s['PICTURE'])?>" data-title="<?=htmlspecialchars($s['PREVIEW_NAME'])?>"><a href="<?=htmlspecialchars($s['URL'])?>"><?=typographQuotes($s['NAME'])?></a></li>
                         <?endforeach?>
                     </ul>
                 </div>
@@ -442,7 +444,7 @@ if (!empty($_mmListCollections)) {
                     <div class="ui l beige">Композиции</div>
                     <ul class="flex-column heading l">
                         <?foreach ($_mmListCompositions as $s):?>
-                        <li data-src="<?=htmlspecialchars($s['PICTURE'])?>" data-text="<?=htmlspecialchars($s['DESCRIPTION'])?>"><a href="<?=htmlspecialchars($s['URL'])?>"><?=typographQuotes($s['NAME'])?></a></li>
+                        <li data-src="<?=htmlspecialchars($s['PICTURE'])?>" data-title="<?=htmlspecialchars($s['PREVIEW_NAME'])?>"><a href="<?=htmlspecialchars($s['URL'])?>"><?=typographQuotes($s['NAME'])?></a></li>
                         <?endforeach?>
                     </ul>
                 </div>
