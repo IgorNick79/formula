@@ -77,6 +77,18 @@
 }
 
 @media (min-width: 1000px) {
+    .service-detail .section-step .heading.card {
+        padding-right: calc(2 * var(--boxGap));
+        hyphens: auto;
+        overflow-wrap: anywhere;
+
+        nobr {
+            display: inline-block;
+            max-width: 100%;
+            white-space: normal;
+        }
+    }
+
     .service-detail #service-request .col-4 {
         grid-column: 5 / span 4;
         min-width: 0;
@@ -207,7 +219,8 @@
         .item { scroll-snap-align: start; }
         .im { aspect-ratio: 1; }
         .heading.card {
-            margin: 12px 24px 0 0;
+            margin: 12px 0 0;
+            padding-right: 0;
             font-size: 16px;
             line-height: 18px;
         }

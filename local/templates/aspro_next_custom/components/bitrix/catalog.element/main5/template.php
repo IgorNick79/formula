@@ -388,7 +388,7 @@ if (empty($arResult['CAN_BUY'])) {
 				        <?
 				        $basketHtmls = $offerBasketHtml ?: [0 => $arAddToBasketData['HTML'] ?? ''];
 				        $basketClassFrom = ['btn btn-default', 'btn-lg', 'w_icons', 'transition_bg', 'class="more_text"', '>В корзину<'];
-				        $basketClassTo = ['button l beige', '', '', '', 'class="more_text body m center"', '>Положить в корзину<'];
+				        $basketClassTo = ['button l beige', '', '', '', 'class="more_text body s center"', '>Положить в корзину<'];
 				        ?>
 				        <?if ($offerBasketHtml):?>
 				            <div id="<?=$arItemIDs["ALL_ITEM_IDS"]['BASKET_ACTIONS']?>">
