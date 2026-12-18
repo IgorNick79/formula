@@ -17,7 +17,7 @@ function collections(bool $refresh = false): array
     static $data = null;
     if ($data !== null && !$refresh) return $data;
 
-    $cacheId  = 'collections_v3_' . CATALOG_IBLOCK_ID;
+    $cacheId  = 'collections_v4_' . CATALOG_IBLOCK_ID;
     $cacheDir = '/collections_data/';
     $cache    = Cache::createInstance();
     $tagged   = Application::getInstance()->getTaggedCache();
@@ -154,13 +154,17 @@ function collectionsBuild(): array
  */
 function collectionsGroups(): array
 {
+    // CUserFieldEnum фильтрует по ID поля, но не по ENTITY_ID.
+    $field = \CUserTypeEntity::GetList([], [
+        'ENTITY_ID' => 'IBLOCK_' . CATALOG_IBLOCK_ID . '_SECTION',
+        'FIELD_NAME' => 'UF_GROUP',
+    ])->Fetch();
+    if (!$field) return [];
+
     $out = [];
     $rs  = \CUserFieldEnum::GetList(
         ['SORT' => 'ASC', 'ID' => 'ASC'],
-        [
-            'USER_FIELD_NAME'      => 'UF_GROUP',
-            'USER_FIELD_ENTITY_ID' => 'IBLOCK_' . CATALOG_IBLOCK_ID . '_SECTION',
-        ]
+        ['USER_FIELD_ID' => (int)$field['ID']]
     );
     while ($e = $rs->Fetch()) {
         $id    = (int)$e['ID'];

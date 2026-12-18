@@ -2,8 +2,6 @@
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 
 $menuAssets = SITE_TEMPLATE_PATH . '/page_blocks/mobile-navigation';
-$collectionLinks = $_mmListCollections;
-if ($_mmFirst) array_unshift($collectionLinks, $_mmFirst);
 
 $catalogGroups = [
     'Найти букет по поводу' => $mmFinderData['POVOD'] ?? [],
@@ -16,7 +14,7 @@ $levels = [
     ],
     'collections' => [
         'title' => 'Коллекции', 'all' => 'Все коллекции', 'url' => SITE_DIR . 'catalog/',
-        'groups' => ['Коллекции' => $collectionLinks, 'Композиции' => $_mmListCompositions],
+        'groups' => ['Коллекции' => $_mmListCollections, 'Композиции' => $_mmListCompositions],
     ],
 ];
 foreach ($navigationPanels as $name => $panel) {

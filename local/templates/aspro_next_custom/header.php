@@ -377,33 +377,32 @@ $mmFinderData = getFinderFilterData([
 <?
 $_mmListCollections   = [];
 $_mmListCompositions  = [];
-$_mmCompositionGroup = null;
+$_mmCompositionGroups = [];
 foreach (collections()['GROUPS'] as $group) {
-    if (in_array(mb_strtolower(trim($group['label'])), ['композиции и оформление', 'композиции'], true)) {
-        $_mmCompositionGroup = (int)$group['enum_id'];
-        break;
+    $groupLabel = trim(preg_replace('/\s+/u', ' ', mb_strtolower($group['label'])));
+    if (in_array($groupLabel, ['композиции и оформление', 'композиции'], true)) {
+        $_mmCompositionGroups[(int)$group['enum_id']] = true;
     }
 }
 
-foreach (collections()['FLAT'] as $s) {
-    if ((int)$s['DEPTH_LEVEL'] !== 1) continue;
+$_mmSections = array_filter(collections()['FLAT'], static fn($s) =>
+    (int)$s['DEPTH_LEVEL'] === 1 && (int)$s['GROUP'] > 0
+);
+usort($_mmSections, static function ($a, $b) {
+    return ($a['SORT'] <=> $b['SORT']) ?: strcmp($a['NAME'], $b['NAME']);
+});
+foreach ($_mmSections as $s) {
     $s['PREVIEW_NAME'] = typographQuotes($s['NAME']);
     $s['NAME'] = trim( str_replace('композиции', '', $s['NAME']) );
-    $g = intval($s['GROUP']);
-    // В разных базах ID 134 может принадлежать другой коллекции.
-    $_mmIsFloral = (int)$s['ID'] === 134 && mb_strtolower($s['NAME']) === 'цветочные';
-    if ($g === $_mmCompositionGroup || $_mmIsFloral) {
+    if (isset($_mmCompositionGroups[(int)$s['GROUP']])) {
         $_mmListCompositions[] = $s;
-    } elseif ($g > 0) {
+    } else {
         $_mmListCollections[] = $s;
     }
 }
 
-// Первый элемент «Коллекций» — отдельно
-$_mmFirst = null;
-if (!empty($_mmListCollections)) {
-    $_mmFirst = array_shift($_mmListCollections);
-}
+// Превью не должно удалять ссылку из меню.
+$_mmFirst = $_mmListCollections[0] ?? $_mmListCompositions[0] ?? null;
 ?>
 
 <div class="mega-menu" id="menu-collection" aria-hidden="true" data-menu-preview>
