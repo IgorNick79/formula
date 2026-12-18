@@ -107,6 +107,13 @@
 @media (max-width: 999px) {
     .home-copy { bottom: 24px; }
     .home-copy br { display: none; }
+
+    /* Keep the first mobile row visible before and after the reveal observer fires. */
+    :is(.section-catalog.mb-grid .catalog, #catalog-products .catalog.grid)
+        > .item:nth-child(-n+2 of .item) > :is(.home-wait, .home-enter) {
+        opacity: 1;
+        animation: none;
+    }
 }
 @keyframes home-rise {
     from { opacity: 0; translate: 0 var(--home-shift); }

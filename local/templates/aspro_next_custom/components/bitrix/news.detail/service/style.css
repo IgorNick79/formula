@@ -160,51 +160,110 @@
 }
 
 @media (max-width: 999px) {
-    .service-detail .section-advantages .display,
-    .service-detail .section-step nobr {
-        overflow-wrap: anywhere;
-        white-space: normal;
+    .service-detail {
+        /* Three of four mobile columns, including the two inner gutters. */
+        --service-card: min(calc((100vw - 2 * var(--edge) - 24px) * .75 + 16px), 320px);
     }
 
-    .service-detail .section-help .col-4 {
-        grid-column: 1 / -1;
-    }
-}
-
-@media (max-width: 599px) {
-    .service-detail .section-step .items {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .service-detail .section-promo .collage-top {
-        height: auto;
-        padding: 44vw 0 42vw;
+    .service-detail .section-head {
+        .grid-gap .block {
+            grid-column: 1 / -1;
+            padding-top: 64px;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        .subhead { margin-bottom: 8px; font-size: 10px; line-height: 14px; }
+        .display.page { font-size: 36px; line-height: 1; }
+        .anons { margin-top: 16px; }
     }
 
-    .service-detail .section-promo .block {
-        position: relative;
-        bottom: auto;
+    .service-detail .section-advantages {
+        .items { grid-template-columns: minmax(0, 1fr); }
+        .item { padding: 15px; border-radius: 2px; }
+        .im { width: 104px; aspect-ratio: 1; }
+        .display {
+            padding: 0;
+            line-height: .9;
+            overflow-wrap: anywhere;
+        }
     }
 
-    .service-detail .section-promo .text {
-        grid-column: 2 / -2;
+    .service-detail .section-step .items,
+    .service-detail .service-portfolio .container {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-columns: none;
+        grid-auto-columns: var(--service-card);
+        column-gap: 8px;
+        overflow-x: auto;
+        padding-inline: var(--edge);
+        scroll-padding-inline: var(--edge);
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
     }
 
-    .service-detail .section-promo .collage-bottom {
-        height: 54vw;
+    .service-detail .section-step {
+        .items { margin-inline: calc(-1 * var(--edge)); }
+        .item { scroll-snap-align: start; }
+        .im { aspect-ratio: 1; }
+        .heading.card {
+            margin: 12px 24px 0 0;
+            font-size: 16px;
+            line-height: 18px;
+        }
+        nobr { white-space: normal; }
     }
 
-    .service-detail .section-promo .collage-bottom .img-left {
-        left: 8%;
-        bottom: 18%;
+    /* Flatten the desktop collage into a single scrollable photo row. */
+    .service-detail .service-portfolio {
+        .container {
+            grid-template-columns: repeat(7, var(--service-card));
+            grid-template-rows: auto auto;
+            row-gap: 24px;
+            align-items: end;
+        }
+        .collage, .img-left, .img-right { display: contents; }
+        .block {
+            position: sticky;
+            left: 0;
+            bottom: auto;
+            grid-column: 1 / -1;
+            grid-row: 1;
+            width: calc(100vw - 2 * var(--edge));
+            display: block;
+        }
+        .text { gap: 16px; }
+        .text .link-slide { line-height: 26px; }
+        .collage :is(.img-left, .img-right) .im {
+            grid-row: 2;
+            position: static;
+            width: 100%;
+            aspect-ratio: 1;
+            transform: none;
+            translate: none;
+            scroll-snap-align: start;
+        }
+        .collage-top .img-right .img { order: 1; }
+        .collage-top .img-left .img2 { order: 2; aspect-ratio: 1 / 1.76; }
+        .collage-top .img-left .img { order: 3; aspect-ratio: 2 / 3; }
+        .collage-top .img-right .img2 { order: 4; }
+        .collage-bottom .img-right .img { order: 5; aspect-ratio: 2 / 3; }
+        .collage-bottom .img-left .img { order: 6; }
+        .collage-bottom .img-left .img2 { order: 7; }
     }
 
-    .service-detail .section-promo .collage-bottom .img2 {
-        left: 75%;
-        bottom: -16%;
+    .service-detail .section-faq button.heading {
+        font-size: 16px;
+        line-height: 20px;
+        padding-block: 12px;
     }
 
-    .service-detail .section-promo .collage-bottom .img-right {
-        right: 12%;
+    .service-detail #service-request {
+        margin-bottom: 0;
+        padding-block: 40px;
+        .container { padding-inline: min(10.667vw, 40px); }
+        .col-4 { min-width: 0; margin-top: 56px; }
+        .form .button { width: 100%; min-width: 0; height: 52px; }
+        .form .input { min-width: 0; font-size: 16px; }
     }
 }

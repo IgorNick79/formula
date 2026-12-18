@@ -64,3 +64,5 @@ body:has(#mobile-navigation[open]) { overflow: hidden; }
 .mobile-navigation-back { min-height: 44px; }
 .mobile-navigation-group { margin: 24px 0 6px; }
 #mobile-navigation h2 { margin: 12px 0; }
+#mobile-navigation .mobile-navigation-list + .link-slide { margin-top: 16px; }
+#mobile-navigation h2 + .link-slide { margin-block: 4px 12px; }
