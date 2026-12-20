@@ -295,7 +295,7 @@ window.setBasketStatusBtn = window.setBasketStatusBtn || function () {};
         </button>
 
         <a href="/" class="mb-logo">
-            <svg width="72" height="40"><use href="<?=SITE_TEMPLATE_PATH?>/sprites/logo.svg#logo-mobile"></use></svg>
+            <img src="<?=SITE_TEMPLATE_PATH?>/images/logo-mobile.png" width="72" height="40" alt="Формула букета" style="display: block">
         </a>
 
         <div class="icons">

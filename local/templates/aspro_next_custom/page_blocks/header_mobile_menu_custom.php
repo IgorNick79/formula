@@ -31,7 +31,7 @@ foreach ($navigationPanels as $name => $panel) {
             <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
         </button>
         <a class="mb-logo" href="<?= SITE_DIR ?>" aria-label="На главную">
-            <svg width="72" height="40" aria-hidden="true"><use href="<?= SITE_TEMPLATE_PATH ?>/sprites/logo.svg#logo-mobile"></use></svg>
+            <img src="<?= SITE_TEMPLATE_PATH ?>/images/logo-mobile.png" width="72" height="40" alt="" style="display: block">
         </a>
         <div class="icons">
             <button type="button" class="search-trigger" data-mobile-launch aria-label="Поиск">
