@@ -126,7 +126,7 @@ else{
 		,($arParams["SET_STATUS_404"] === "Y")
 		,($arParams["SET_STATUS_404"] === "Y")
 		,($arParams["SHOW_404"] === "Y")
-		,$arParams["FILE_404"]
+		,($arParams["FILE_404"] ?: SITE_TEMPLATE_PATH . '/include/catalog-404.php')
 	);
 	return;
 }

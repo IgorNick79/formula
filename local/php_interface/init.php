@@ -18,6 +18,13 @@ AddEventHandler('main', 'OnBeforeProlog', static function (): void {
     }
 
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+    // Fallback when the web server passes a slashless catalog URL to Bitrix.
+    if (preg_match('~^/catalog/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*$~D', (string)$path)
+        && !file_exists($_SERVER['DOCUMENT_ROOT'] . $path)) {
+        $query = $_SERVER['QUERY_STRING'] ?? '';
+        LocalRedirect($path . '/' . ($query !== '' ? '?' . $query : ''), false, '301 Moved Permanently');
+    }
+
     if (in_array($path, ['/flower-care', '/flower-care/', '/flower-care/index.php'], true)) {
         $article = '/blog/ukhod-za-tsvetami/ukhod-za-tsvetami-kak-sokhranit-buket-i-kompozitsiyu-svezhimi/';
         $query = $_SERVER['QUERY_STRING'] ?? '';
