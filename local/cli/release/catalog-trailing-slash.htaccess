@@ -1,0 +1,7 @@
+# Insert in the root .htaccess after RewriteEngine On, before the Bitrix URL rewrite rules.
+# Canonical catalog URLs before Bitrix routing.
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-l
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(catalog/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*)$ /$1/ [R=301,L]

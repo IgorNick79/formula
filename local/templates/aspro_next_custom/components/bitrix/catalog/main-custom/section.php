@@ -21,6 +21,7 @@ elseif(strlen(trim($arResult["VARIABLES"]["SECTION_CODE"])) > 0){
 	$arSectionFilter = array('GLOBAL_ACTIVE' => 'Y', "=CODE" => $arResult["VARIABLES"]["SECTION_CODE"], "IBLOCK_ID" => $arParams["IBLOCK_ID"]);
 }
 if($arSectionFilter){
+	$arSectionFilter['ACTIVE'] = 'Y';
 	if ((int)$arParams['IBLOCK_ID'] === \FormulaBuketa\GiftCertificate::CATALOG_ID) {
 		$arSectionFilter['!CODE'] = \FormulaBuketa\GiftCertificate::SECTION_CODE;
 	}
@@ -127,6 +128,7 @@ else{
 		,($arParams["SHOW_404"] === "Y")
 		,$arParams["FILE_404"]
 	);
+	return;
 }
 
 if($arRegion)
