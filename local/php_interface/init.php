@@ -60,6 +60,14 @@ define('DISABLE_LAZYLOAD', true);  // ← ПЕРЕКЛЮЧАТЕЛЬ
 AddEventHandler('main', 'OnEndBufferContent', function (&$content) {
 
     $isAjax  = (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest');
+    // Drop the two legacy Aspro tags only when the custom icon set is present.
+    if (!$isAjax && str_contains($content, '/images/favicons/site.webmanifest')) {
+        $content = preg_replace(
+            '~<link rel="(?:shortcut icon|apple-touch-icon)" (?![^>]*?/images/favicons/)[^>]*>~i',
+            '',
+            $content
+        );
+    }
     // Keep checkout selector assets in Bitrix order through the local allowlist.
     if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) === SITE_DIR . 'order/') {
         $content = preg_replace(

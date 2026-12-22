@@ -100,6 +100,7 @@ $renderHeaderCart = static function (string $areaId, bool $mobileLaunch = false)
         <link rel="stylesheet" href="<?= SITE_TEMPLATE_PATH ?>/css/checkout-chrome.css">
     <?php endif; ?>
     <?$APPLICATION->ShowHead();?>
+    <?php require __DIR__ . '/images/favicons/kod-dlya-head.html'; ?>
     <?$APPLICATION->AddHeadString('<script>BX.message('.CUtil::PhpToJSObject($MESS, false).')</script>', true);?>
 
 <script>
