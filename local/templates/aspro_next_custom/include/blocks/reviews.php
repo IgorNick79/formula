@@ -17,7 +17,7 @@ $obCache = new CPHPCache();
 $cacheTime = 3600;
 $groups = $GLOBALS['USER']->GetUserGroupArray();
 sort($groups, SORT_NUMERIC);
-$cacheId = implode('_', ['reviews_v2', SITE_ID, LANGUAGE_ID, $reviewsIblockId, $limit, implode('-', $groups)]);
+$cacheId = implode('_', ['reviews_v3', SITE_ID, LANGUAGE_ID, $reviewsIblockId, $limit, implode('-', $groups)]);
 $cachePath = '/formula/reviews/';
 $tag = 'iblock_id_' . $reviewsIblockId;
 $taggedCache = $GLOBALS['CACHE_MANAGER'];
@@ -63,6 +63,12 @@ if ($obCache->InitCache($cacheTime, $cacheId, $cachePath)) {
             'TEXT'         => trim((string)$fields['DETAIL_TEXT']),
             'PROFILE_LINK' => $profileLink,
         ];
+    }
+
+    if (!$reviews) {
+        $taggedCache->AbortTagCache();
+        $obCache->AbortDataCache();
+        return;
     }
 
     $taggedCache->EndTagCache();
