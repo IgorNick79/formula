@@ -123,6 +123,8 @@
 .company-about > .about-request { margin-bottom: 24px; }
 @media (max-width: 999px) {
     .company-about > .about-request { margin-bottom: 0; }
+    .about-request-grid.grid-gap { row-gap: 32px; }
+    .about-request-grid.grid-gap > :is(.col-3, .about-request-form) { grid-column: 1 / -1; }
 }
 .about-request-grid > .about-request-form { grid-column: 5 / span 4; min-width: 0; }
 .about-request-grid > div:first-child h3 { margin-top: 32px; }
@@ -197,8 +199,6 @@
     .company-about .about-timeline { margin-top: 24px; }
     .about-awards { grid-template-columns: 1fr; margin-top: 24px; gap: 24px; }
     .about-florist { grid-template-columns: 1fr; gap: 32px; }
-    .about-request-grid { row-gap: 32px; }
-    .about-request-grid > :is(.col-3, .about-request-form) { grid-column: 1 / -1; }
     .about-florist > div { margin: 0; }
     .about-staff { margin-top: 32px; }
     .about-careers { padding: 48px clamp(16px, 8.53vw, 32px); }
