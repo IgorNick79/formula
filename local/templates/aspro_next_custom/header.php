@@ -342,7 +342,7 @@ $mmBudgetLinks = [
         <div class="block-main border flex-grow">
             <div class="items grid per4">
                 <div class="item">
-                    <div class="ui l beige">Найти букет по поводу</div>
+                    <div class="ui l beige">Букет по поводу</div>
                     <ul class="flex-column ui l">
                         <?if (!empty($mmFinderData['POVOD'])):?>
                             <?foreach ($mmFinderData['POVOD'] as $it):?>
@@ -354,7 +354,7 @@ $mmBudgetLinks = [
                     </ul>
                 </div>
                 <div class="item">
-                    <div class="ui l beige">Найти букет по цветку</div>
+                    <div class="ui l beige">Букет по цветку</div>
                     <ul class="flex-column ui l">
                         <?if (!empty($mmFinderData['FLOWER_TYPE'])):?>
                             <?foreach ($mmFinderData['FLOWER_TYPE'] as $it):?>
@@ -366,7 +366,7 @@ $mmBudgetLinks = [
                     </ul>
                 </div>
                 <div class="item">
-                    <div class="ui l beige">Найти букет по бюджету</div>
+                    <div class="ui l beige">Букет по бюджету</div>
                     <ul class="flex-column ui l">
                         <?foreach ($mmBudgetLinks as $it):?>
                             <li><a href="<?=htmlspecialcharsbx($it['URL'])?>"><?=htmlspecialcharsbx($it['NAME'])?></a></li>

@@ -34,7 +34,7 @@ $mobileGoods = megaMenuGoods(3);
 <div class="mobile-filters ui l">
     <?php foreach ($catalogGroups as $groupTitle => $links): ?>
         <?php if (!$links) continue; ?>
-        <details <?=in_array($groupTitle, ['Найти букет по поводу', 'Найти букет по бюджету'], true) ? 'open' : ''?>>
+        <details <?=in_array($groupTitle, ['Букет по поводу', 'Букет по бюджету'], true) ? 'open' : ''?>>
             <summary class="beige"><?=htmlspecialcharsbx($groupTitle)?></summary>
             <ul>
                 <?php foreach ($links as $link): ?>

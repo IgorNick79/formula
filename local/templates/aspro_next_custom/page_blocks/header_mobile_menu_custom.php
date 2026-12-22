@@ -4,9 +4,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 $menuAssets = SITE_TEMPLATE_PATH . '/page_blocks/mobile-navigation';
 
 $catalogGroups = [
-    'Найти букет по поводу' => $mmFinderData['POVOD'] ?? [],
-    'Найти букет по цветку' => $mmFinderData['FLOWER_TYPE'] ?? [],
-    'Найти букет по бюджету' => $mmBudgetLinks,
+    'Букет по поводу' => $mmFinderData['POVOD'] ?? [],
+    'Букет по цветку' => $mmFinderData['FLOWER_TYPE'] ?? [],
+    'Букет по бюджету' => $mmBudgetLinks,
     'Аксессуары и подарки' => [
         ['NAME' => 'Подарочная карта', 'URL' => SITE_DIR . 'gift-card/'],
         ['NAME' => 'Воздушные шары', 'URL' => SITE_DIR . 'catalog/vozdushnye_shary/'],
