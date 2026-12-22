@@ -34,7 +34,12 @@
 .about-hero-grid figure:nth-child(2) img { aspect-ratio: 414 / 640; }
 .about-hero-grid figure:nth-child(3) img { aspect-ratio: 1; }
 .about-hero-grid figcaption { margin-top: 12px; font-style: italic; }
-.about-hero .about-hero-note { margin-top: 24px; max-width: 340px; }
+@media (min-width: 768px) {
+    /* Keep the tallest photo's caption alongside the note, outside the image row. */
+    .about-hero-grid figure:nth-child(2) { position: relative; }
+    .about-hero-grid figure:nth-child(2) figcaption { position: absolute; inset-inline: 0; }
+    .about-hero .about-hero-note { width: var(--about-card); margin-top: -5px; }
+}
 .about-grid-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--about-gutter); }
 .about-awards article { display: grid; align-content: start; gap: 12px; padding-top: var(--about-inset); border-top: 1px solid var(--Warm); }
 .about-stats {
@@ -89,6 +94,9 @@
 .about-timeline article { margin-top: var(--about-inset); border-radius: 2px; overflow: hidden; min-height: calc(100% - 66px); }
 .about-timeline article img { display: block; width: 100%; aspect-ratio: 414 / 440; object-fit: cover; }
 .about-timeline article .heading { padding: 16px 0; }
+@media (min-width: 1000px) {
+    .about-timeline article .body.s { padding-right: calc(2 * var(--boxGap)); }
+}
 .about-awards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--about-gutter); margin-top: 48px; }
 .about-awards .display { display: flex; align-items: center; gap: 8px; }
 .about-florist, .about-salon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--about-gutter); margin-top: var(--about-inset); }
@@ -175,7 +183,7 @@
     .about-hero .about-statement { margin: 0 0 24px; max-width: none; text-indent: 0; }
     .about-hero-grid, .about-salon-grid { display: flex; margin-inline: 0 calc(-1 * var(--about-edge)); overflow-x: auto; gap: 8px; scroll-snap-type: x mandatory; scrollbar-width: none; }
     .about-hero-grid figure, .about-salon-grid > article { flex: 0 0 var(--about-card); scroll-snap-align: start; }
-    .about-hero .about-hero-note { max-width: none; }
+    .about-hero .about-hero-note { margin-top: 56px; }
     .about-grid-four { grid-template-columns: repeat(2, minmax(0,1fr)); }
     .about-stats > div { gap: 8px; }
     .about-approach { grid-template-columns: 1fr; }
