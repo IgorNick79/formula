@@ -83,6 +83,9 @@
 @media (min-width: 1000px) {
     .home-copy { grid-column: 3 / -3; inset-inline: 0; }
 }
+@media (min-width: 1000px) and (max-width: 1320px) {
+    .home-copy { grid-column: 2 / -2; }
+}
 .home-description {
     display: grid;
     place-items: center;
