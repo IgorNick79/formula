@@ -17,7 +17,7 @@ function collections(bool $refresh = false): array
     static $data = null;
     if ($data !== null && !$refresh) return $data;
 
-    $cacheId  = 'collections_v4_' . CATALOG_IBLOCK_ID;
+    $cacheId  = 'collections_v5_' . CATALOG_IBLOCK_ID;
     $cacheDir = '/collections_data/';
     $cache    = Cache::createInstance();
     $tagged   = Application::getInstance()->getTaggedCache();
@@ -214,9 +214,16 @@ function collectionsBuildIndexBlocks(array $topLevel): array
     $blocks = [1 => [], 2 => [], 3 => []];
     foreach ($topLevel as $section) {
         $number = $numbers[$section['BLOCK']] ?? null;
-        if ($number && count($blocks[$number]) < $limits[$number]) {
+        if ($number) {
             $blocks[$number][] = $section;
         }
+    }
+
+    // Продолжение предыдущего блока идёт перед коллекциями, назначенными в этот блок.
+    $overflow = [];
+    foreach ($limits as $number => $limit) {
+        $blocks[$number] = array_merge($overflow, $blocks[$number]);
+        $overflow = array_splice($blocks[$number], $limit);
     }
     return $blocks;
 }

@@ -12,6 +12,12 @@
     isolation: isolate;
     overflow: hidden;
 }
+@media (min-width: 1000px) {
+    .section-hero .item {
+        max-height: clamp(650px, 50vw, 1024px);
+        min-height: 480px;
+    }
+}
 .home-slide,
 .home-photo,
 .home-hero::after {
