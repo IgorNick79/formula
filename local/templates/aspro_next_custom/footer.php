@@ -169,16 +169,7 @@ if (!empty($legalBodyBufferLevel) && ob_get_level() === $legalBodyBufferLevel) {
 						<li><a href="/#newsletter">Подписка</a></li>
 					</ul>
 				</div>
-				<div class="column">
-					<div class="heading s">Коллекции</div>
-					<ul class="ui m links-slides underline">
-						<li><a href="/catalog/zefirnaya-kollekciya/">Зефирная коллекция</a></li>
-						<li><a href="/catalog/kollektsiya_light/">Коллекция Лайт</a></li>
-						<li><a href="/catalog/avtorskie_bukety/">Авторские букеты</a></li>
-						<li><a href="/catalog/lukovichnye/">Луковичные в воске</a></li>
-						<li><a href="#">Монобукеты</a></li>
-					</ul>
-				</div>
+				<?php require __DIR__ . '/include/blocks/footer-collections.php'; ?>
 				<div class="column">
 					<div class="heading s">Композиции</div>
 					<ul class="ui m links-slides underline">

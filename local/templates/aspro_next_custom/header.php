@@ -387,31 +387,14 @@ $mmBudgetLinks = [
 </div>
 
 <?
-$_mmListCollections   = [];
-$_mmListCompositions  = [];
-$_mmCompositionGroups = [];
-foreach (collections()['GROUPS'] as $group) {
-    $groupLabel = trim(preg_replace('/\s+/u', ' ', mb_strtolower($group['label'])));
-    if (in_array($groupLabel, ['композиции и оформление', 'композиции'], true)) {
-        $_mmCompositionGroups[(int)$group['enum_id']] = true;
-    }
-}
-
-$_mmSections = array_filter(collections()['FLAT'], static fn($s) =>
-    (int)$s['DEPTH_LEVEL'] === 1 && (int)$s['GROUP'] > 0
-);
-usort($_mmSections, static function ($a, $b) {
-    return ($a['SORT'] <=> $b['SORT']) ?: strcmp($a['NAME'], $b['NAME']);
-});
-foreach ($_mmSections as $s) {
+$_mmMenu = collectionsMenuSections();
+$_mmPrepareSection = static function ($s) {
     $s['PREVIEW_NAME'] = typographQuotes($s['NAME']);
     $s['NAME'] = trim( str_replace('композиции', '', $s['NAME']) );
-    if (isset($_mmCompositionGroups[(int)$s['GROUP']])) {
-        $_mmListCompositions[] = $s;
-    } else {
-        $_mmListCollections[] = $s;
-    }
-}
+    return $s;
+};
+$_mmListCollections = array_map($_mmPrepareSection, $_mmMenu['collections']);
+$_mmListCompositions = array_map($_mmPrepareSection, $_mmMenu['compositions']);
 
 // Превью не должно удалять ссылку из меню.
 $_mmFirst = $_mmListCollections[0] ?? $_mmListCompositions[0] ?? null;

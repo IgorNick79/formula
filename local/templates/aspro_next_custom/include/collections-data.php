@@ -46,6 +46,35 @@ function collections(bool $refresh = false): array
     return $data;
 }
 
+/** Общий порядок и разделение коллекций для меню и футера. */
+function collectionsMenuSections(): array
+{
+    static $menu = null;
+    if ($menu !== null) return $menu;
+
+    $data = collections();
+    $compositionGroups = [];
+    foreach ($data['GROUPS'] as $group) {
+        $label = trim(preg_replace('/\s+/u', ' ', mb_strtolower($group['label'])));
+        if (in_array($label, ['композиции и оформление', 'композиции'], true)) {
+            $compositionGroups[(int)$group['enum_id']] = true;
+        }
+    }
+
+    $sections = array_filter($data['FLAT'], static fn($s) =>
+        (int)$s['DEPTH_LEVEL'] === 1 && (int)$s['GROUP'] > 0
+    );
+    usort($sections, static fn($a, $b) =>
+        ($a['SORT'] <=> $b['SORT']) ?: strcmp($a['NAME'], $b['NAME'])
+    );
+    $menu = ['collections' => [], 'compositions' => []];
+    foreach ($sections as $section) {
+        $key = isset($compositionGroups[(int)$section['GROUP']]) ? 'compositions' : 'collections';
+        $menu[$key][] = $section;
+    }
+    return $menu;
+}
+
 function collectionsEmpty(): array
 {
     return [
