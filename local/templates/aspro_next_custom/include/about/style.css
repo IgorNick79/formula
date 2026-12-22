@@ -9,7 +9,7 @@
     --stat_top: 40px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    padding-block: 24px;
+    padding-block-start: 24px;
 }
 .about-wrap { width: calc(100% - 2 * var(--about-edge)); max-width: 1680px; margin-inline: auto; min-width: 0; }
 .company-about :is(section, header, h1, h2, h3, p, figure, ol):not(:where(.section-reviews, .section-reviews *)) { margin-block: 0; }
@@ -95,7 +95,7 @@
 .about-timeline article img { display: block; width: 100%; aspect-ratio: 414 / 440; object-fit: cover; }
 .about-timeline article .heading { padding: 16px 0; }
 @media (min-width: 1000px) {
-    .about-timeline article .body.s { padding-right: calc(2 * var(--boxGap)); }
+    .about-timeline article > div { padding-right: calc(2 * var(--boxGap)); }
 }
 .about-awards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--about-gutter); margin-top: 48px; }
 .about-awards .display { display: flex; align-items: center; gap: 8px; }
@@ -120,6 +120,10 @@
 .about-salon-grid article img { display: block; width: 100%; aspect-ratio: 836 / 480; object-fit: cover; border-radius: 2px; margin-bottom: var(--about-inset); }
 .about-salon-grid .ui { display: inline-block; margin-top: 12px; }
 .about-request { margin-inline: var(--edge); padding-block: var(--about-gap); }
+.company-about > .about-request { margin-bottom: 24px; }
+@media (max-width: 999px) {
+    .company-about > .about-request { margin-bottom: 0; }
+}
 .about-request-grid > .about-request-form { grid-column: 5 / span 4; min-width: 0; }
 .about-request-grid > div:first-child h3 { margin-top: 32px; }
 .about-request-grid > div:first-child p { margin-top: 20px; }
