@@ -84,6 +84,4 @@
     .services-card,
     .services-card:first-child { aspect-ratio: 4 / 5; }
     .services-card-copy h2 { font-size: 32px; }
-    .services-overview > .about-request { margin-inline: var(--edge); }
-    .services-overview .about-request-grid { width: auto; margin-inline: 40px; }
 }
