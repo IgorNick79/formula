@@ -61,6 +61,16 @@
     #menu-catalog .column-main a { padding-block: 2px; max-width: 100%; vertical-align: top; }
 }
 
+@media (min-width: 1920px) {
+    #menu-catalog .column-goods .items .display.m {
+        padding-right: calc(120px - 44px);
+    }
+}
+
+@media (min-width: 1000px) and (max-width: 1320px) {
+    #menu-catalog .block-main ul { gap: 12px; }
+}
+
 .mega-menu-sections .column-main ul {
     margin-top: 8px;
 }
