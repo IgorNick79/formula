@@ -208,7 +208,7 @@ $getUrl = static function (array $item) use ($sectionsMap): string {
                     <div class="item gap">
                         <?if ($img):?>
                         <div class="image">
-                            <div class="im round-clip ar cover">
+                            <div class="im round-clip ar cover tone">
                                 <a href="<?=htmlspecialcharsbx($url)?>">
                                     <img src="<?=htmlspecialcharsbx($img)?>" alt="<?=htmlspecialcharsbx($item['NAME'])?>">
                                 </a>

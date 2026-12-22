@@ -8,6 +8,26 @@
 .has-hero .section-collection .all-collections .link-slide {
     line-height: 1.4;
 }
+.section-blog-main .items .image .tone { position: relative; }
+.section-blog-main .items .image .tone::after {
+    background: rgb(0 0 0 / 8%);
+    pointer-events: none;
+}
+@media (min-width: 1000px) {
+    .has-hero .content > .section-services .slider :is(.items, .slick-list, .slick-track, .item) {
+        height: auto;
+    }
+    /* Учитываем высоту плавающих слайдов вместе с подписями. */
+    .has-hero .content > .section-services .slick-track { display: flow-root; }
+    .section-blog-main .items .item:has(> .image) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+.has-hero .content > .section-reviews.indent-null,
+.has-hero .content > .section-reviews.indent-null .reviews-box {
+    border-radius: 2px;
+}
 .home-hero {
     isolation: isolate;
     overflow: hidden;

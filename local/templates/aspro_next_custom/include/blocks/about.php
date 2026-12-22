@@ -21,7 +21,7 @@
 			<div class="items">
 				<div class="item">
 					<p class="label strong">радуем вас</p>
-					<p class="data metric-m">15 лет</p>
+					<p class="data metric-m">20 лет</p>
 				</div>
 				<div class="item">
 					<p class="label strong">открыто</p>
