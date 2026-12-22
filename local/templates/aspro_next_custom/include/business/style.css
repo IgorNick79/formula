@@ -10,10 +10,11 @@
     display: grid;
     justify-items: center;
     text-align: center;
-    gap: clamp(16px, 2vw, 40px);
     max-width: 1118px;
     margin-inline: auto;
 }
+.business-page .business-intro > .label { margin-bottom: 16px; }
+.business-page .business-intro > .editorial { margin-top: clamp(16px, 2vw, 40px); }
 .business-services h2,
 .business-clients h2,
 .business-faq h2,
@@ -104,10 +105,17 @@
 }
 .business-request { background: var(--WhiteWarm); scroll-margin-top: 90px; }
 .business-request > .grid-gap > .col-4 { grid-column: 5 / span 4; min-width: 0; }
-.business-request textarea.input { min-height: 40px; height: auto; field-sizing: content; }
+.business-request .form textarea.input {
+    display: block;
+    min-height: 40px;
+    height: auto;
+    field-sizing: content;
+    padding-block: 16px 4px;
+}
 
 @media (max-width: 999px) {
     .business-page { --business-section-gap: 56px; }
+    .business-page .business-intro > .label { margin-bottom: 8px; }
     .business-page .business-track {
         display: grid;
         grid-auto-flow: column;
