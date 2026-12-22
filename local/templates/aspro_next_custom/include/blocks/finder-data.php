@@ -33,10 +33,10 @@ if (!function_exists('getFinderFilterData')) {
      * @param int   $iblockId      ID инфоблока каталога
      * @return array               ['POVOD' => [['NAME'=>'', 'URL'=>''], ...], ...]
      */
-    function getFinderFilterData(array $filterConfig, int $maxItems = 6, int $iblockId = 18): array
+    function getFinderFilterData(array $filterConfig, int $maxItems = 6, int $iblockId = 18, bool $requireFlowerSort = false): array
     {
         static $cache = [];
-        $key = $iblockId . '|' . $maxItems . '|' . md5(serialize($filterConfig));
+        $key = $iblockId . '|' . $maxItems . '|' . md5(serialize([$filterConfig, $requireFlowerSort]));
         if (isset($cache[$key])) return $cache[$key];
 
         \Bitrix\Main\Loader::includeModule('iblock');
@@ -46,6 +46,7 @@ if (!function_exists('getFinderFilterData')) {
 
         foreach ($filterConfig as $code => $label) {
             $items = [];
+            $skipUnsorted = $requireFlowerSort && $code === 'FLOWER_TYPE';
 
             $rsProp = \CIBlockProperty::GetList([], ['IBLOCK_ID' => $iblockId, 'CODE' => $code]);
             if (!$prop = $rsProp->Fetch()) continue;
@@ -59,6 +60,7 @@ if (!function_exists('getFinderFilterData')) {
                     ['IBLOCK_ID' => $iblockId, 'PROPERTY_ID' => $prop['ID']]
                 );
                 while ($enum = $rsEnum->Fetch()) {
+                    if ($skipUnsorted && (int)($enum['SORT'] ?? 0) <= 0) continue;
                     $urlCode = trim((string)$enum['XML_ID']);
                     if ($urlCode === '') {
                         $urlCode = \CUtil::translit($enum['VALUE'], 'ru', [
@@ -97,6 +99,7 @@ if (!function_exists('getFinderFilterData')) {
                     $sql = "SELECT * FROM `" . $DB->ForSql($tableName) . "` ORDER BY UF_SORT ASC, ID ASC";
                     $rs  = $DB->Query($sql);
                     while ($row = $rs->Fetch()) {
+                        if ($skipUnsorted && (int)($row['UF_SORT'] ?? 0) <= 0) continue;
                         $name = '';
                         foreach (['UF_NAME', 'UF_VALUE', 'UF_TITLE', 'UF_NAME_RU'] as $f) {
                             if (!empty($row[$f])) { $name = $row[$f]; break; }

@@ -314,23 +314,30 @@ require_once __DIR__ . '/include/blocks/finder-data.php';
 $mmFinderData = getFinderFilterData([
     'POVOD'       => 'Найти букет по поводу',
     'FLOWER_TYPE' => 'Найти букет по цветку',
-], 6, 18);
+], 6, 18, true);
 ?>
 
 <div class="mega-menu" id="menu-catalog" aria-hidden="true">
+    <?$APPLICATION->IncludeFile(
+            SITE_TEMPLATE_PATH . '/include/blocks/mega-menu-goods.php',
+            [],
+            ['MODE' => 'php', 'NAME' => 'Случайные товары в мега-меню']
+    );?>
+
     <div class="column-main flex-column links-slides underline">
         <div class="block-head heading l">
-            <div class="items columns same">
-                <div class="item"><a href="/catalog/all/?filter=showcase">Витрина</a></div>
-                <div class="item"><a href="/catalog/all/?filter=popular">Популярные</a></div>
-                <div class="item"><a href="/catalog/all/?filter=new">Новинки</a></div>
+            <div class="items columns">
+                <a href="/catalog/all/filter/hit-is-showcase/apply/">Витрина</a>
+                <a href="/catalog/all/filter/hit-is-hit/apply/">Популярные</a>
+                <a href="/catalog/all/filter/hit-is-new/apply/">Новинки</a>
+                <a href="/catalog/">Коллекции</a>
             </div>
         </div>
         <div class="block-main border flex-grow">
-            <div class="items columns same">
+            <div class="items grid per4">
                 <div class="item">
                     <div class="ui l beige">Найти букет по поводу</div>
-                    <ul class="flex-column heading l">
+                    <ul class="flex-column ui l">
                         <?if (!empty($mmFinderData['POVOD'])):?>
                             <?foreach ($mmFinderData['POVOD'] as $it):?>
                                 <li>
@@ -342,7 +349,7 @@ $mmFinderData = getFinderFilterData([
                 </div>
                 <div class="item">
                     <div class="ui l beige">Найти букет по цветку</div>
-                    <ul class="flex-column heading l">
+                    <ul class="flex-column ui l">
                         <?if (!empty($mmFinderData['FLOWER_TYPE'])):?>
                             <?foreach ($mmFinderData['FLOWER_TYPE'] as $it):?>
                                 <li>
@@ -353,8 +360,17 @@ $mmFinderData = getFinderFilterData([
                     </ul>
                 </div>
                 <div class="item">
+                    <div class="ui l beige">Найти букет по бюджету</div>
+                    <ul class="flex-column ui l">
+                        <li><a href="/catalog/all/filter/price-base-to-5000/apply/">до 5&nbsp;000&nbsp;₽</a></li>
+                        <li><a href="/catalog/all/filter/price-base-from-5000-to-10000/apply/">5&nbsp;000 – 10&nbsp;000&nbsp;₽</a></li>
+                        <li><a href="/catalog/all/filter/price-base-from-10000-to-20000/apply/">10&nbsp;000 – 20&nbsp;000&nbsp;₽</a></li>
+                        <li><a href="/catalog/all/filter/price-base-from-20000/apply/">от 20&nbsp;000&nbsp;₽</a></li>
+                    </ul>
+                </div>
+                <div class="item">
                     <div class="ui l beige">Аксессуары и подарки</div>
-                    <ul class="flex-column heading l">
+                    <ul class="flex-column ui l">
                         <li><a href="<?=SITE_DIR?>gift-card/"><span>Подарочная карта</span></a></li>
                         <li><a href="/catalog/vozdushnye_shary/"><span>Воздушные шары</span></a></li>
                         <li><a href="/catalog/vazy/"><span>Вазы</span></a></li>
@@ -362,17 +378,7 @@ $mmFinderData = getFinderFilterData([
                 </div>
             </div>
         </div>
-        <div class="block-all border">
-            <div class="items ui l"><a href="/catalog/all/"><span>Весь каталог</span></a></div>
-        </div>
     </div>
-
-    <?$APPLICATION->IncludeFile(
-            SITE_TEMPLATE_PATH . '/include/blocks/mega-menu-goods.php',
-            [],
-            ['MODE' => 'php', 'NAME' => 'Случайные товары в мега-меню']
-    );?>
-
 </div>
 
 <?

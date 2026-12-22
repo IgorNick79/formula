@@ -1,3 +1,35 @@
+@media (min-width: 1000px) {
+    #menu-catalog {
+        --menu-inset: clamp(20px, 4vw - 28.8px, 48px);
+        --menu-gap: clamp(12px, 3vw - 25.6px, 32px);
+    }
+
+    #menu-catalog > div { min-width: 0; }
+    #menu-catalog .column-goods .slick-dots { width: max-content; }
+    #menu-catalog .column-main {
+        flex: 0 0 max(50%, min(65%, 800px));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    #menu-catalog .column-main:only-child { flex: 1; }
+    #menu-catalog .column-main .items { padding-inline: var(--menu-inset); }
+    #menu-catalog .block-head { padding-block: clamp(24px, 2.135vw, 41px); }
+    #menu-catalog .block-head .columns { gap: var(--menu-inset); flex-wrap: wrap; }
+    #menu-catalog .block-main { padding-block: 36px; }
+    #menu-catalog .block-main .items { gap: 24px var(--menu-gap); }
+    #menu-catalog .block-main .ui { font-size: clamp(14px, 1vw, 16px); line-height: 1.4; }
+    #menu-catalog .block-main ul { gap: 16px; margin-top: 24px; }
+    @supports (grid-template-rows: subgrid) {
+        #menu-catalog .block-main .item {
+            display: grid;
+            grid-row: span 2;
+            grid-template-rows: subgrid;
+        }
+        #menu-catalog .block-main ul { margin-top: 0; }
+    }
+    #menu-catalog .column-main a { padding-block: 2px; max-width: 100%; vertical-align: top; }
+}
+
 .mega-menu-sections .column-main ul {
     margin-top: 8px;
 }
