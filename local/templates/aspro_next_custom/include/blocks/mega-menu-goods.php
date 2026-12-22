@@ -38,12 +38,15 @@ $formatPrice = static function ($v): string {
             </div>
         <?endforeach;?>
     </div>
-    <div class="arrows">
-        <button type="button" class="arr flex center prev" aria-label="Предыдущий слайд">
-            <svg class="icon" aria-hidden="true"><use href="#icon-arr"></use></svg>
-        </button>
-        <button type="button" class="arr flex center next" aria-label="Следующий слайд">
-            <svg class="icon" aria-hidden="true"><use href="#icon-arr"></use></svg>
-        </button>
-    </div>
+    <?if (count($items) > 1):?>
+        <?foreach (['prev' => 'Предыдущий слайд', 'next' => 'Следующий слайд'] as $side => $label):?>
+            <button type="button" class="hotarea <?=$side?>" aria-label="<?=$label?>">
+                <span class="arr <?=$side?>">
+                    <svg aria-hidden="true" viewBox="0 0 64 64" fill="none">
+                        <path d="M42.75 8.5L18.75 32.5L42.75 56.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+            </button>
+        <?endforeach?>
+    <?endif?>
 </div>

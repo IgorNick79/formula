@@ -6,6 +6,7 @@ $menuAssets = SITE_TEMPLATE_PATH . '/page_blocks/mobile-navigation';
 $catalogGroups = [
     'Найти букет по поводу' => $mmFinderData['POVOD'] ?? [],
     'Найти букет по цветку' => $mmFinderData['FLOWER_TYPE'] ?? [],
+    'Найти букет по бюджету' => $mmBudgetLinks,
 ];
 $levels = [
     'catalog' => [

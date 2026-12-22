@@ -1,3 +1,5 @@
+#menu-catalog .column-goods .hotarea { display: none; }
+
 @media (min-width: 1000px) {
     #menu-catalog {
         --menu-inset: clamp(20px, 4vw - 28.8px, 48px);
@@ -6,6 +8,35 @@
 
     #menu-catalog > div { min-width: 0; }
     #menu-catalog .column-goods .slick-dots { width: max-content; }
+    #menu-catalog .column-goods .hotarea {
+        display: block;
+        position: absolute;
+        top: 0;
+        /* Оставляем свободной область ссылки на товар и пагинации. */
+        bottom: min(45%, 250px);
+        width: calc(100% / 6);
+        cursor: none;
+    }
+    #menu-catalog .hotarea.prev { left: 0; }
+    #menu-catalog .hotarea.next { right: 0; }
+    #menu-catalog .hotarea .arr {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 64px;
+        height: 64px;
+        margin: -32px 0 0 -32px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s ease;
+    }
+    #menu-catalog .hotarea .arr.active { opacity: 1; }
+    #menu-catalog .hotarea:focus-visible .arr:not(.active) {
+        position: absolute;
+        inset: 50% auto auto 50%;
+        transform: none !important;
+        opacity: 1;
+    }
     #menu-catalog .column-main {
         flex: 0 0 max(50%, min(65%, 800px));
         overflow-y: auto;

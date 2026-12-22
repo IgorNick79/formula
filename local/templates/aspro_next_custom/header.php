@@ -315,6 +315,12 @@ $mmFinderData = getFinderFilterData([
     'POVOD'       => 'Найти букет по поводу',
     'FLOWER_TYPE' => 'Найти букет по цветку',
 ], 6, 18, true);
+$mmBudgetLinks = [
+    ['NAME' => 'до 5 000 ₽', 'URL' => '/catalog/all/filter/price-base-to-5000/apply/'],
+    ['NAME' => '5 000 – 10 000 ₽', 'URL' => '/catalog/all/filter/price-base-from-5000-to-10000/apply/'],
+    ['NAME' => '10 000 – 20 000 ₽', 'URL' => '/catalog/all/filter/price-base-from-10000-to-20000/apply/'],
+    ['NAME' => 'от 20 000 ₽', 'URL' => '/catalog/all/filter/price-base-from-20000/apply/'],
+];
 ?>
 
 <div class="mega-menu" id="menu-catalog" aria-hidden="true">
@@ -362,10 +368,9 @@ $mmFinderData = getFinderFilterData([
                 <div class="item">
                     <div class="ui l beige">Найти букет по бюджету</div>
                     <ul class="flex-column ui l">
-                        <li><a href="/catalog/all/filter/price-base-to-5000/apply/">до 5&nbsp;000&nbsp;₽</a></li>
-                        <li><a href="/catalog/all/filter/price-base-from-5000-to-10000/apply/">5&nbsp;000 – 10&nbsp;000&nbsp;₽</a></li>
-                        <li><a href="/catalog/all/filter/price-base-from-10000-to-20000/apply/">10&nbsp;000 – 20&nbsp;000&nbsp;₽</a></li>
-                        <li><a href="/catalog/all/filter/price-base-from-20000/apply/">от 20&nbsp;000&nbsp;₽</a></li>
+                        <?foreach ($mmBudgetLinks as $it):?>
+                            <li><a href="<?=htmlspecialcharsbx($it['URL'])?>"><?=htmlspecialcharsbx($it['NAME'])?></a></li>
+                        <?endforeach?>
                     </ul>
                 </div>
                 <div class="item">
