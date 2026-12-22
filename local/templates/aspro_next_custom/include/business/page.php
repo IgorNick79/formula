@@ -57,7 +57,7 @@ $faq = [
             <div class="items grid per6 business-track" tabindex="0" aria-label="Услуги для бизнеса">
                 <?php foreach ($services as $i => $label): ?>
                     <article class="item">
-                        <div class="im gradient tone ar cover round-clip"><img src="<?=$businessImages?>business-usluga-<?=$i + 1?>.jpg" alt="" width="546" height="546" loading="lazy"></div>
+                        <div class="im gradient ar cover round-clip"><img src="<?=$businessImages?>business-usluga-<?=$i + 1?>.jpg" alt="" width="546" height="546" loading="lazy"></div>
                         <h3 class="heading card"><?=nl2br(htmlspecialcharsbx($label), false)?></h3>
                     </article>
                 <?php endforeach; ?>
@@ -94,8 +94,8 @@ $faq = [
             <address class="ui l">
                 <a href="tel:+78123170800">+7 (812) 317-08-00</a>
                 <a href="mailto:info@formulabuketa.ru">info@formulabuketa.ru</a>
-                <a class="link-slide underline" href="https://t.me/formulabuketa"><img src="<?=$businessImages?>telegram.svg" alt="" width="16" height="16">Написать в Telegram</a>
-                <a class="link-slide underline" href="#business-request"><img src="<?=$businessImages?>mail.svg" alt="" width="16" height="16">Отправить заявку</a>
+                <a href="https://t.me/formulabuketa"><img src="<?=$businessImages?>telegram.svg" alt="" width="16" height="16"><span class="link-slide underline">Написать в Telegram</span></a>
+                <a href="#business-request"><img src="<?=$businessImages?>mail.svg" alt="" width="16" height="16"><span class="link-slide underline">Отправить заявку</span></a>
             </address>
         </div>
     </section>

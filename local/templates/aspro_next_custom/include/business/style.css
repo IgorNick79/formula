@@ -71,8 +71,16 @@
     font-style: normal;
     display: grid;
     justify-items: start;
-    gap: 12px;
+    gap: 8px;
 }
+.business-manager address a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    gap: 6px;
+}
+.business-manager address .link-slide { padding-block: 2px; font-size: inherit; }
+.business-manager address .link-slide::after { opacity: 1; }
 .business-faq .tab-item button.heading {
     display: flex;
     align-items: center;
@@ -113,7 +121,7 @@
     .business-clients .business-track { grid-auto-columns: 150px; }
     .business-process > .grid-gap { display: flex; flex-direction: column; gap: 24px; }
     .business-process-photo { order: -1; }
-    .business-manager { display: flex; flex-direction: column; gap: 16px; }
+    .business-page .business-manager.grid-gap { display: flex; flex-direction: column; gap: 16px; }
     .business-manager-info { padding-inline-start: 0; }
     .business-request { margin-inline: 0; }
 }
