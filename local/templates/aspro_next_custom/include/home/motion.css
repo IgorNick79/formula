@@ -8,8 +8,7 @@
 .has-hero .section-collection .all-collections .link-slide {
     line-height: 1.4;
 }
-.section-blog-main .items .image .tone { position: relative; }
-.section-blog-main .items .image .tone::after {
+.section-blog-main .block-main .tone::after {
     background: rgb(0 0 0 / 8%);
     pointer-events: none;
 }
@@ -19,6 +18,7 @@
     }
     /* Учитываем высоту плавающих слайдов вместе с подписями. */
     .has-hero .content > .section-services .slick-track { display: flow-root; }
+    .has-hero .content > .section-services .item .im { margin-bottom: var(--boxGap); }
     .section-blog-main .items .item:has(> .image) {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -176,8 +176,10 @@
             translate: 0;
             transition: opacity 500ms ease 150ms, translate 700ms var(--home-ease) 150ms;
         }
-        .has-hero .section-collection .item .im img { transition: transform 700ms var(--home-ease); }
-        .has-hero .section-collection .item:hover .im img { transform: scale(1.01); }
+        .has-hero .section-collection .item .im img,
+        .has-hero .section-blog-main .block-main .item .im img { transition: transform 700ms var(--home-ease); }
+        .has-hero .section-collection .item:hover .im img,
+        .has-hero .section-blog-main .block-main .item:hover .im img { transform: scale(1.01); }
         :is(.has-hero :is(.mb-grid, .mb-slider), #catalog-products, .product-reveal:is(.section-catalog, .business-examples)) .catalog .item {
             .image .im .img-hover, .image::after {
                 transition: opacity 250ms cubic-bezier(.45, 0, .25, 1);

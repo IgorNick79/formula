@@ -174,7 +174,7 @@ $getUrl = static function (array $item) use ($sectionsMap): string {
             <div class="block-main">
                 <div class="item grid-gap">
                     <?if ($fImg):?>
-                        <div class="im round-clip fill cover">
+                        <div class="im round-clip fill cover tone">
                             <a href="<?=htmlspecialcharsbx($fUrl)?>">
                                 <img src="<?=htmlspecialcharsbx($fImg)?>" alt="<?=htmlspecialcharsbx($featured['NAME'])?>">
                             </a>
@@ -208,7 +208,7 @@ $getUrl = static function (array $item) use ($sectionsMap): string {
                     <div class="item gap">
                         <?if ($img):?>
                         <div class="image">
-                            <div class="im round-clip ar cover tone">
+                            <div class="im round-clip ar cover">
                                 <a href="<?=htmlspecialcharsbx($url)?>">
                                     <img src="<?=htmlspecialcharsbx($img)?>" alt="<?=htmlspecialcharsbx($item['NAME'])?>">
                                 </a>
