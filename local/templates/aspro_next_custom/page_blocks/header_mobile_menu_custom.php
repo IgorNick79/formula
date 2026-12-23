@@ -17,7 +17,7 @@ $menuCollections = array_merge($_mmListCollections, $_mmListCompositions);
 $menuPromo = $_mmListCollections[0] ?? null;
 $levels = [
     'catalog' => ['title' => 'Каталог', 'all' => 'весь каталог', 'url' => SITE_DIR . 'catalog/all/'],
-    'collections' => ['title' => 'Коллекции', 'all' => 'все коллекции', 'url' => SITE_DIR . 'catalog/'],
+    'collections' => ['title' => 'Коллекции', 'all' => 'смотреть все', 'url' => SITE_DIR . 'catalog/'],
 ] + $navigationPanels;
 $menuVersion = max(filemtime(__DIR__ . '/mobile-navigation/style.css'), filemtime(__DIR__ . '/mobile-navigation/script.js'));
 ?>
