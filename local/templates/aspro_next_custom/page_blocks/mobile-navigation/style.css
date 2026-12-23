@@ -64,7 +64,6 @@ html:has(#mobile-navigation[open]), body:has(#mobile-navigation[open]) { overflo
 .has-sub [data-mobile-panel="root"] { transform: translateX(-90px); }
 #mobile-navigation section[data-mobile-panel] {
     background: #f3f1ee;
-    box-shadow: -8px 0 24px rgb(0 0 0 / 8%);
     transform: translateX(100%);
     transition: transform .6s ease-in-out;
 }
