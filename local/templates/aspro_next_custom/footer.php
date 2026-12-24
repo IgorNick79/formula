@@ -1,5 +1,11 @@
 <?IncludeTemplateLangFile(__FILE__);?>
 <?php
+// Штатный /404.php выводит старую разметку Аспро внутри рабочей области.
+if (defined('ERROR_404') && ERROR_404 === 'Y'
+    && str_contains((string)ob_get_contents(), 'class="page_error_block"')
+    && $APPLICATION->RestartWorkarea()) {
+    require __DIR__ . '/include/not-found/template.php';
+}
 if (!empty($aboutBodyBufferLevel) && ob_get_level() === $aboutBodyBufferLevel) {
     ob_end_clean();
     require __DIR__ . '/include/about/template.php';
