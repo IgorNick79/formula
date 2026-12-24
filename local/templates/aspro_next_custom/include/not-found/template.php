@@ -12,8 +12,9 @@ $notFoundCards = [];
 foreach (collectionsMenuSections()['collections'] as $collection) {
     if (trim($collection['CODE']) === '') continue;
     $notFoundCards[$collection['URL']] = $collection;
-    if (count($notFoundCards) === 3) break;
 }
+shuffle($notFoundCards);
+$notFoundCards = array_slice($notFoundCards, 0, 3);
 ?>
 <link rel="stylesheet" href="<?=SITE_TEMPLATE_PATH?>/include/not-found/style.css?v=<?=filemtime(__DIR__ . '/style.css')?>">
 <div class="not-found container">
