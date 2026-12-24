@@ -28,7 +28,6 @@ html:has(.vacancy-page) { scrollbar-gutter: stable; }
     box-shadow: inset 0 0 0 1px var(--Warm);
 }
 .vacancy-benefit img { flex: none; width: var(--vacancy-picture); height: var(--vacancy-picture); object-fit: cover; border-radius: 2px; }
-.vacancy-benefit:is(:first-child, :last-child) img { object-position: center bottom; }
 .vacancy-benefit h2, .vacancy-item h3, .vacancy-empty h2 { font-family: var(--TTquaris); font-weight: 300; }
 .vacancy-benefit-copy { display: grid; gap: 12px; }
 .vacancy-benefit .label { padding-inline-end: 32px; }
