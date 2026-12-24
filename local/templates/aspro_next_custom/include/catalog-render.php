@@ -18,7 +18,9 @@ if (!function_exists('renderCatalogItem')) {
         $imgHover = (string)$item['IMG_HOVER'];
         $badges   = (array)$item['BADGES'];
         $sizes    = (array)$item['SIZES'];
-        $buyId    = (int)($item['BUY_ITEM_ID'] ?: $id);
+        $units = $opts['BUYABLE_UNITS'][$id] ?? catalogBuyableUnits([$id])[$id];
+        $sizes = array_filter($sizes, static fn($size) => isset($units[$size['id']]));
+        $buyId = $sizes ? (int)reset($sizes)['id'] : (int)array_key_first($units);
         $hasSizes = $opts['SHOW_SIZES'] && !empty($sizes);
         ?>
         <div class="item">
@@ -73,12 +75,16 @@ if (!function_exists('renderCatalogItem')) {
                         <div></div>
                     <?endif?>
 
-                    <button type="button" class="button<?= $hasSizes ? '' : ' long' ?> white sm to-cart" data-catalog-buy
-                            data-item="<?=$buyId?>"
-                            data-iblockid="<?=CATALOG_IBLOCK_ID?>"
-                            data-quantity="1">
-                        Положить в корзину
-                    </button>
+                    <?if (!$buyId):?>
+                        <button type="button" class="button long white sm" disabled style="cursor: default">Под заказ</button>
+                    <?else:?>
+                        <button type="button" class="button<?= $hasSizes ? '' : ' long' ?> white sm to-cart" data-catalog-buy
+                                data-item="<?=$buyId?>"
+                                data-iblockid="<?=CATALOG_IBLOCK_ID?>"
+                                data-quantity="1">
+                            Положить в корзину
+                        </button>
+                    <?endif?>
                 </div>
             </div>
 
@@ -116,6 +122,7 @@ if (!function_exists('renderCatalogItems')) {
         if ($opts['CLASS']) $wrapClass .= ' ' . $opts['CLASS'];
 
         if ($opts['WRAPPER']) echo '<div class="' . htmlspecialcharsbx($wrapClass) . '">';
+        $opts['BUYABLE_UNITS'] = catalogBuyableUnits(array_column($items, 'ID'));
         foreach ($items as $item) renderCatalogItem($item, $opts);
         if ($opts['WRAPPER']) echo '</div>';
     }

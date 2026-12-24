@@ -50,9 +50,7 @@ $uid = 'slider_' . substr(md5($title . $link . $slides), 0, 8);
 
             <!-- Обертка для слайдера. Внутри рендерим карточки через renderCatalogItem -->
             <div class="catalog items">
-                <?foreach ($normalizedItems as $arItem):?>
-                    <?renderCatalogItem($arItem, ['SHOW_SIZES' => true]);?>
-                <?endforeach;?>
+                <?renderCatalogItems($normalizedItems, ['WRAPPER' => false]);?>
             </div>
         </div>
     </div>

@@ -5,6 +5,47 @@ use Bitrix\Main\Loader;
 
 if (!defined('CATALOG_IBLOCK_ID')) define('CATALOG_IBLOCK_ID', 18);
 
+// Возвращает для каждого товара ID доступных позиций с ценой для текущего покупателя.
+// Кеш действует только в пределах запроса, включая повторные карточки в слайдерах.
+function catalogBuyableUnits(array $ids): array
+{
+    static $cache = [];
+    $keys = array_fill_keys($ids, []);
+    $missing = array_keys(array_diff_key($keys, $cache));
+    if ($missing) {
+        Loader::includeModule('catalog');
+        $basePrice = CIBlockPriceTools::GetCatalogPrices(CATALOG_IBLOCK_ID, ['BASE'])['BASE'] ?? [];
+        $cache += $keys;
+        if (!empty($basePrice['CAN_BUY'])) {
+            $offers = CCatalogSKU::getOffersList($missing, CATALOG_IBLOCK_ID, [
+                'ACTIVE' => 'Y', 'ACTIVE_DATE' => 'Y',
+            ], ['ID']) ?: [];
+            $units = [];
+            foreach ($missing as $id) {
+                foreach (isset($offers[$id]) ? array_keys($offers[$id]) : [$id] as $unitId) {
+                    $units[$unitId] = $id;
+                }
+            }
+
+            $prices = \Bitrix\Catalog\PriceTable::getList([
+                'select' => ['PRODUCT_ID'],
+                'filter' => [
+                    '@PRODUCT_ID' => array_keys($units),
+                    '=CATALOG_GROUP_ID' => $basePrice['ID'],
+                    '>PRICE' => 0,
+                    '=PRODUCT.AVAILABLE' => 'Y',
+                    '!=PRODUCT.TYPE' => \Bitrix\Catalog\ProductTable::TYPE_SKU,
+                ],
+            ]);
+            while ($row = $prices->fetch()) {
+                $unitId = (int)$row['PRODUCT_ID'];
+                $cache[$units[$unitId]][$unitId] = true;
+            }
+        }
+    }
+    return array_intersect_key($cache, $keys);
+}
+
 if (!function_exists('catalogBadgeMap')) {
     function catalogBadgeMap(): array {
         return [
