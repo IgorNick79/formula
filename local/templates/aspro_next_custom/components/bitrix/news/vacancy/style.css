@@ -47,7 +47,7 @@ html:has(.vacancy-page) { scrollbar-gutter: stable; }
 .vacancy-description a { text-decoration: underline; }
 .vacancy-item-action { display: grid; align-content: start; gap: var(--vacancy-inset); padding-inline-end: var(--vacancy-inset); }
 .vacancy-item-action .button { width: min(100%, 320px); }
-.vacancy-steps ol { border-top: 1px solid var(--WhiteWarm); padding: calc(var(--vacancy-inset) * 2) 0 0; list-style: none; }
+.vacancy-steps ol { border-top: 1px solid var(--WhiteWarm); padding: var(--vacancy-inset) 0 0; list-style: none; }
 .vacancy-steps li { display: grid; gap: 12px; }
 .vacancy-steps .metric-m, .vacancy-item-action .metric-m { text-transform: uppercase; }
 .vacancy-empty { display: grid; justify-items: center; gap: 24px; padding-block: var(--vacancy-gap); text-align: center; }
