@@ -520,6 +520,17 @@ $(document).ready( function() {
 });
 
 $(function () {
+  // В старой разметке контактов часы иногда повторяются последней строкой адреса.
+  document.querySelectorAll('.section-contact .block-item:first-child .editorial').forEach(address => {
+    const hours = address.querySelector('p + p');
+    if (!hours) return;
+    const line = hours.previousElementSibling.lastChild;
+    if (line && line.previousSibling?.nodeName === 'BR' && line.textContent.trim() === hours.textContent.trim()) {
+      line.previousSibling.remove();
+      line.remove();
+    }
+  });
+
   const $tabs = $('.ui.l li');
   const $sections = $('.section-collection');
   let isScrolling = false;
@@ -548,11 +559,17 @@ $(function () {
     let destination = $target.offset().top;
     const anchor = this.closest('.section-anchor');
     if (anchor && matchMedia('(min-width: 1000px)').matches) {
-      const styles = getComputedStyle(document.body);
-      const compact = parseFloat(styles.getPropertyValue('--compact-nav-height')) || 0;
-      const extra = destination < window.scrollY ? parseFloat(styles.getPropertyValue('--compact-topline-height')) || 0 : 0;
-      destination -= anchor.offsetHeight;
-      if (destination >= window.innerHeight) destination -= compact + extra;
+      const photo = $target.is('.section-contact') && $target[0].querySelector('.images');
+      if (photo) {
+        const rect = photo.getBoundingClientRect();
+        destination = window.scrollY + rect.top + (rect.height - window.innerHeight) / 2;
+      } else {
+        const styles = getComputedStyle(document.body);
+        const compact = parseFloat(styles.getPropertyValue('--compact-nav-height')) || 0;
+        const extra = destination < window.scrollY ? parseFloat(styles.getPropertyValue('--compact-topline-height')) || 0 : 0;
+        destination -= anchor.offsetHeight;
+        if (destination >= window.innerHeight) destination -= compact + extra;
+      }
     }
     $('html, body').stop(true).animate(
       { scrollTop: destination },
