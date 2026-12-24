@@ -33,6 +33,7 @@ html:has(.vacancy-page) { scrollbar-gutter: stable; }
 .vacancy-benefit-copy { display: grid; gap: 12px; }
 .vacancy-benefit .label { padding-inline-end: 32px; }
 .vacancy-benefit-dots { display: none; }
+.vacancy-page > section.vacancy-list { margin-bottom: 0; }
 .vacancy-list > h2, .vacancy-steps > h2 { margin-bottom: var(--vacancy-inset); }
 .vacancy-item {
     display: grid;

@@ -41,7 +41,7 @@ $steps = [
                     <?php endif; ?>
                 </div>
                 <div class="vacancy-item-action">
-                    <?php if ($salary !== ''): ?><p class="metric-m"><?= htmlspecialcharsbx($salary) ?></p><?php endif; ?>
+                    <?php if ($salary !== ''): ?><p class="data metric-m"><?= htmlspecialcharsbx($salary) ?></p><?php endif; ?>
                     <?php if ($showForm): ?><button type="button" class="button l beige" data-popup="resume" data-vacancy-title="<?= $name ?>">Откликнуться</button><?php endif; ?>
                 </div>
             </article>
@@ -52,7 +52,7 @@ $steps = [
         <h2 class="heading l">Как мы знакомимся</h2>
         <ol>
             <?php foreach ($steps as $index => [$title, $description]): ?>
-                <li><span class="label strong">Шаг <?= $index + 1 ?></span><h3 class="metric-m"><?= $title ?></h3><p class="body xs"><?= $description ?></p></li>
+                <li><span class="label strong">Шаг <?= $index + 1 ?></span><h3 class="data metric-m"><?= $title ?></h3><p class="body m"><?= $description ?></p></li>
             <?php endforeach; ?>
         </ol>
     </section>
