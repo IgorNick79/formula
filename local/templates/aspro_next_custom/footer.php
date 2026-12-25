@@ -268,7 +268,7 @@ if (!empty($legalBodyBufferLevel) && ob_get_level() === $legalBodyBufferLevel) {
 ?>
 
 <script src="<?=SITE_TEMPLATE_PATH?>/js/slick.min.js"></script>
-<script src="<?=SITE_TEMPLATE_PATH?>/js/common.js" defer></script>
+<script src="<?=SITE_TEMPLATE_PATH?>/js/common.js?v=<?=filemtime(__DIR__ . '/js/common.js')?>" defer></script>
 
 </body>
 </html>

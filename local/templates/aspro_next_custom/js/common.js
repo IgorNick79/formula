@@ -1141,7 +1141,13 @@ $(function () {
             setTimeout(function () {
                 buttons.removeClass('is-loading clicked').prop('disabled', false).removeAttr('aria-busy');
                 purchase.removeClass('cart-loading').children('.cart-dots').remove();
-                purchase.filter('[data-catalog-buy]').each(syncCatalogButton);
+                var cards = purchase.filter('[data-catalog-buy]');
+                cards.each(syncCatalogButton);
+                // После ухода курсора оставляем подтверждение видимым ещё секунду.
+                var confirmed = cards.filter('.in-cart').addClass('cart-confirmed');
+                if (confirmed.length) {
+                    setTimeout(function () { confirmed.removeClass('cart-confirmed'); }, 1000);
+                }
             }, remaining);
         });
     });

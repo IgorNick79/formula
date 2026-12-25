@@ -198,7 +198,7 @@
                 translate: 0 min(8px, .4167vw);
                 transition: opacity 400ms ease, translate 600ms var(--home-ease);
             }
-            &:is(:hover, :focus-within) {
+            &:is(:hover, :focus-within, :has([data-catalog-buy]:is(.cart-loading, .cart-confirmed))) {
                 .image::after, .image .im .img-hover { opacity: 1; }
                 .buy { translate: 0; transition-delay: 120ms; }
             }
