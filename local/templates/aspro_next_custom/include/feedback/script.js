@@ -116,6 +116,7 @@
         if (form.querySelector('[type=submit]').disabled) return;
 
         const body = new FormData(form);
+        body.set('feedback_page', window.location.pathname);
         const currentStatus = form.querySelector('[data-feedback-status]');
         const pending = message('Отправляем…');
         if (currentStatus) currentStatus.replaceWith(pending);

@@ -1,6 +1,6 @@
 <?php if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die(); ?>
 <link rel="stylesheet" href="<?= SITE_TEMPLATE_PATH ?>/include/feedback/style.css">
-<script src="<?= SITE_TEMPLATE_PATH ?>/include/feedback/script.js" defer></script>
+<script src="<?= SITE_TEMPLATE_PATH ?>/include/feedback/script.js?v=<?=filemtime(__DIR__ . '/script.js')?>" defer></script>
 <dialog id="feedback-dialog" class="t-callback" aria-labelledby="feedback-title"
     data-feedback-url="/local/ajax/feedback.php?kind=callback"
     <?php if ($APPLICATION->GetCurDir() === SITE_DIR . 'contacts/'): ?> data-contact-form<?php endif; ?>>

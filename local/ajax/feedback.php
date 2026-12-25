@@ -100,6 +100,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $asproConsentField = in_array($kind, ['callback', 'resume'], true) ? 'licenses_popup' : 'licenses_inline';
     $_POST[$asproConsentField] = $_REQUEST[$asproConsentField] = 'Y';
 
+    if ($kind === 'callback') {
+        // Сохраняем данные запроса до постановки письма в очередь Битрикса.
+        AddEventHandler('main', 'OnBeforeEventAdd', static function ($event, $site, &$fields) use ($form) {
+            if ($event !== 'FORM_FILLING_CALLBACK' || (int)($fields['RS_FORM_ID'] ?? 0) !== (int)$form['ID']) {
+                return;
+            }
+            $fields['FB_IP'] = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: 'не определён';
+            $page = $_POST['feedback_page'] ?? parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_PATH);
+            $fields['FB_PAGE'] = is_string($page) && preg_match('~^/(?!/)[^?#\\\\\x00-\x20]{0,2048}$~D', $page)
+                ? 'https://formulabuketa.ru' . $page : 'не определена';
+        });
+    }
+
     // The form component redirects after saving. Return its success block to the AJAX caller.
     AddEventHandler('main', 'OnBeforeLocalRedirect', static function ($url) use ($kind, $form) {
         parse_str((string)parse_url($url, PHP_URL_QUERY), $result);
