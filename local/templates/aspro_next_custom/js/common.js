@@ -657,6 +657,7 @@ $(function () {
         var $sizes   = btn.closest('.sizes');
         var product = btn.closest('.section-product .product-item');
         var $buy = btn.closest('.buy')?.querySelector('[data-catalog-buy], .to-cart');
+        if ($buy?.classList.contains('cart-loading')) return;
         var $item    = btn.closest('.catalog .item');
         var offerId  = btn.getAttribute('data-offer-id');
         var priceNew = btn.getAttribute('data-price')     || '';
@@ -808,6 +809,7 @@ $(function () {
 
     var catalogBasket = new Set();
     function syncCatalogButton() {
+        if (this.classList.contains('cart-loading')) return;
         var added = catalogBasket.has(this.dataset.item);
         if (this.classList.contains('in-cart') === added && this.style.display !== 'none') return;
         this.classList.toggle('to-cart', !added);
@@ -1121,18 +1123,25 @@ $(function () {
             $('[data-catalog-buy][data-item="' + productId + '"]').removeClass('clicked');
         });
 
-        var buttons = $('[data-addons] .buy-set.to-cart.clicked[data-item="' + productId + '"]');
+        var buttons = $('[data-addons] .buy-set, [data-catalog-buy], .section-product .buy .to-cart')
+            .filter('.to-cart.clicked[data-item="' + productId + '"]');
         if (!buttons.length)
             return;
 
         var loadingStarted = performance.now();
         var minimumLoadingMs = 1500;
         buttons.addClass('is-loading').prop('disabled', true).attr('aria-busy', 'true');
+        var purchase = buttons.not('.buy-set');
+        purchase.addClass('cart-loading').append(
+            '<span class="cart-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
+        );
 
         xhr.always(function () {
             var remaining = Math.max(0, minimumLoadingMs - (performance.now() - loadingStarted));
             setTimeout(function () {
                 buttons.removeClass('is-loading clicked').prop('disabled', false).removeAttr('aria-busy');
+                purchase.removeClass('cart-loading').children('.cart-dots').remove();
+                purchase.filter('[data-catalog-buy]').each(syncCatalogButton);
             }, remaining);
         });
     });

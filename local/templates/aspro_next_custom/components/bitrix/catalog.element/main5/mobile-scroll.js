@@ -85,7 +85,15 @@ document.addEventListener('DOMContentLoaded', function () {
         buyButton.textContent = nextAction?.classList.contains('in-cart')
             ? 'В корзине'
             : price ? `Купить за ${price}` : 'Положить в корзину';
-        buyButton.disabled = !nextAction || nextAction.classList.contains('clicked');
+        const dots = nextAction?.querySelector('.cart-dots');
+        buyButton.classList.toggle('cart-loading', !!dots);
+        if (dots) {
+            buyButton.append(dots.cloneNode(true));
+            buyButton.setAttribute('aria-busy', 'true');
+        } else {
+            buyButton.removeAttribute('aria-busy');
+        }
+        buyButton.disabled = !!dots || !nextAction || nextAction.classList.contains('clicked');
 
         if (nextAction !== activeAction) {
             activeAction = nextAction || null;
