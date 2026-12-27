@@ -460,6 +460,22 @@ if (!empty($arSection['ID'])) {
 
 /* ───── Фильтр в хлебных крошках ───── */
 $smartFilterPath = (string)($arResult['VARIABLES']['SMART_FILTER_PATH'] ?? '');
+$stockLabels = ['in-stock' => 'В наличии', 'on-order' => 'Под заказ'];
+$stockSelected = [];
+$propertyPath = [];
+foreach (explode('/', $smartFilterPath) as $segment) {
+    if (str_starts_with($segment, 'availability-is-')) {
+        $stockSelected = explode('-or-', substr($segment, strlen('availability-is-')));
+    } else {
+        $propertyPath[] = $segment;
+    }
+}
+if (isset($_GET['set_filter']) || isset($_GET['del_filter'])) {
+    $stockSelected = [];
+    foreach ($stockLabels as $code => $label) {
+        if (($_GET['arrFilter_availability_' . $code] ?? '') === 'Y') $stockSelected[] = $code;
+    }
+}
 if ($smartFilterPath !== '') {
 
     /* Кеш свойств ИБ: lowercase CODE → данные свойства */
@@ -545,7 +561,7 @@ if ($smartFilterPath !== '') {
 		    $values   = array_filter(array_map('trim', explode('-or-', $m[2])));
 		    $resolved = [];
 		    foreach ($values as $i => $v) {
-		        $label = $prop ? resolveSmartFilterValue($prop, $v) : $v;
+		        $label = $m[1] === 'availability' ? ($stockLabels[$v] ?? '') : ($prop ? resolveSmartFilterValue($prop, $v) : $v);
 		        // все значения, кроме первого — с маленькой буквы
 		        if ($i > 0) {
 		            $label = mb_strtolower(mb_substr($label, 0, 1)) . mb_substr($label, 1);
@@ -694,7 +710,9 @@ if (empty($_REQUEST['set_filter']) && empty($_REQUEST['del_filter'])) {
 			        "SEF_RULE"             => $isAllSection
                         ? SITE_DIR . "catalog/all/filter/#SMART_FILTER_PATH#/apply/"
                         : "/catalog/#SECTION_CODE_PATH#/filter/#SMART_FILTER_PATH#/apply/",
-			        "SMART_FILTER_PATH"    => (string)($arResult["VARIABLES"]["SMART_FILTER_PATH"] ?? ""),  // ← фикс
+			        "SMART_FILTER_PATH"    => implode('/', $propertyPath),
+                    "FORMULA_STOCK" => $stockLabels,
+                    "FORMULA_STOCK_SELECTED" => $stockSelected,
 			        "HIDE_NOT_AVAILABLE"   => $arParams["HIDE_NOT_AVAILABLE"],
 			        "SORT_BUTTONS"         => $arParams["SORT_BUTTONS"],
 			        "SORT_PRICES"          => $arParams["SORT_PRICES"],

@@ -118,7 +118,42 @@ $activeLabel = $sortOptions[$currentSort]['label'] ?? 'популярности'
 
 $totalItems = (int)($arResult['ELEMENT_COUNT'] ?? 0);
 
-if (($arParams['FORMULA_ALL_CATALOG'] ?? '') === 'Y') {
+if (!empty($arParams['FORMULA_STOCK'])) {
+    require_once $_SERVER['DOCUMENT_ROOT'] . SITE_TEMPLATE_PATH . '/include/catalog-data.php';
+    // Сначала учитываем все остальные условия, включая цену и раздел, до пагинации.
+    $filterName = $arParams['FILTER_NAME'];
+    $countFilter = CProductQueryBuilder::convertOldFilter($component->makeFilter($filterName));
+    $rows = CIBlockElement::GetList([], $countFilter, false, false, ['ID']);
+    $ids = [];
+    while ($row = $rows->Fetch()) $ids[(int)$row['ID']] = true;
+    $groups = ['in-stock' => [], 'on-order' => []];
+    foreach (catalogBuyableUnits(array_keys($ids)) as $id => $units) {
+        $groups[$units ? 'in-stock' : 'on-order'][] = $id;
+    }
+    $selected = array_intersect_key($groups, array_flip($arParams['FORMULA_STOCK_SELECTED'] ?? []));
+    $totalItems = count($ids);
+    if (count($selected) === 1) {
+        $matching = reset($selected);
+        $GLOBALS[$filterName][] = ['ID' => $matching ?: -1];
+        $totalItems = count($matching);
+    }
+    $stockValues = [];
+    foreach ($arParams['FORMULA_STOCK'] as $code => $label) {
+        if (!$groups[$code] && !isset($selected[$code])) continue;
+        $name = 'arrFilter_availability_' . $code;
+        $stockValues[$code] = [
+            'VALUE' => $label, 'XML_ID' => $code, 'HTML_VALUE' => 'Y',
+            'CONTROL_ID' => $name, 'CONTROL_NAME' => $name,
+            'CHECKED' => isset($selected[$code]), 'DISABLED' => false,
+        ];
+    }
+    if ($groups['on-order'] || ($totalItems === 0 && $selected)) {
+        $visibleItems[] = [
+            'NAME' => 'Наличие', 'CODE' => 'availability', 'ID' => 0,
+            'DISPLAY_TYPE' => 'F', 'VALUES' => $stockValues,
+        ];
+    }
+} elseif (($arParams['FORMULA_ALL_CATALOG'] ?? '') === 'Y') {
     if (!isset($arResult['ELEMENT_COUNT'])) {
         $countFilter = $component->makeFilter($arParams['FILTER_NAME']);
         $totalItems = (int)CIBlockElement::GetList([], CProductQueryBuilder::convertOldFilter($countFilter), [], false);
@@ -206,7 +241,7 @@ $colorBackground = static function ($key, array $value): string {
 
     <div class="block-filters flex">
 	    <?/* ───── 1. Фильтры .select ───── */?>
-	    <div class="filters flex-grow ui l">
+	    <div class="filters flex-grow ui l" id="catalog-filter-options">
 		    <?foreach($visibleItems as $key => $arItem):
 		     /* Вставляем цену ПЕРЕД указанным свойством */
 		        if (!$priceRendered && $arItem['CODE'] === $priceBeforeCode && !empty($priceItem)) {
@@ -285,7 +320,7 @@ $colorBackground = static function ($key, array $value): string {
 	   		<?endforeach?>
 			<div class="reset-all" data-filter-reset-all hidden><a href="#" class="link-slide dashed underline">Сбросить все</a></div>
 	   	</div>
-	   	<div class="mobile-only filters-toggle">
+		<button class="mobile-only filters-toggle ui l" type="button" aria-expanded="false" aria-controls="catalog-filter-options">
 	   		<svg class="icon s" viewBox="0 0 16 16" fill="none">
 				<path d="M2 3H14M2 8H14M2 13H14" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
 				<ellipse cx="11.5" cy="8" rx="1.5" ry="2" fill="currentColor"/>
@@ -293,7 +328,7 @@ $colorBackground = static function ($key, array $value): string {
 				<ellipse cx="5.5" cy="13" rx="1.5" ry="2" fill="currentColor"/>
 			</svg>
 			<span>Все фильтры</span>
-		</div>
+		</button>
 	    <?/* ───── 2. Счётчик ───── */?>
 	    <div class="count label desktop-only" data-products-count>
 	        <?=$totalItems?> <?=declension($totalItems, ['букет', 'букета', 'букетов'])?>
@@ -389,6 +424,36 @@ $colorBackground = static function ($key, array $value): string {
         }
 
         var $resetAll = $(form).find('[data-filter-reset-all]');
+        var toggle = form.querySelector('.filters-toggle');
+        var options = form.querySelector('.filters');
+        var mobile = window.matchMedia('(max-width: 999px)');
+        function showFilters(open) {
+            if (!open && options.classList.contains('filters-expanded')) {
+                syncSelectsFromInputs();
+                var slider = $rangeInput.data('ionRangeSlider');
+                if (slider) {
+                    var from = parseFloat($minField.val()) || priceMin;
+                    var to = parseFloat($maxField.val()) || priceMax;
+                    slider.update({ from: from, to: to });
+                    updatePriceButtonText(from, to);
+                }
+            }
+            toggle.setAttribute('aria-expanded', String(open));
+            options.classList.toggle('filters-expanded', open);
+            options.querySelectorAll('.select.open').forEach(function (item) {
+                item.classList.remove('open');
+            });
+        }
+        toggle.addEventListener('click', function () {
+            showFilters(toggle.getAttribute('aria-expanded') !== 'true');
+        });
+        mobile.addEventListener('change', function () { showFilters(false); });
+        form.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && options.classList.contains('filters-expanded')) {
+                showFilters(false);
+                toggle.focus();
+            }
+        });
 
         function catalogBasePath() {
             return window.location.pathname.replace(/\/filter(\/.*)?\/apply\/?$/, '/');
@@ -451,24 +516,10 @@ $colorBackground = static function ($key, array $value): string {
 		}
 
         function syncSelectsFromInputs() {
-        	return;
-    		document.querySelectorAll('[data-filter-select]').forEach(function(select) {
-		        var $select = $(select);
-		        var activeCount = 0;
-		        $select.find('li[data-control-id]').each(function() {
-		            var $li = $(this);
-		            var input = document.getElementById($li.attr('data-control-id'));
-		            if (!input) return;
-		            if (input.checked) {
-		                $li.addClass('active');
-		                activeCount++;
-		            } else {
-		                $li.removeClass('active');
-		            }
-		        });
-		        $select.find('.circ').text(activeCount);
-		    });
-		}
+            options.querySelectorAll('[data-filter-select] li[data-control-id]').forEach(function (item) {
+                item.classList.toggle('active', item.querySelector('input').checked);
+            });
+        }
 
         function buildSefUrl() {
             var sefParts = [];
@@ -600,13 +651,22 @@ $colorBackground = static function ($key, array $value): string {
 		            BX.ajax.processScripts(ob.SCRIPT);
 		        }
 		        var $newCount = $tmp.find('[data-products-count]').first();
-		        if ($newCount.length) $('[data-products-count]').replaceWith($newCount);
+		        if ($newCount.length) $(form).find('[data-products-count]').text($newCount.text());
+                var stockSelector = '[data-filter-select][data-prop-code="availability"]';
+                $(form).find(stockSelector).remove();
+                $tmp.find(stockSelector).first().insertBefore($resetAll.first());
 		        if (window.history && history.replaceState) {
                     history.replaceState(null, '', buildSefUrl());
                 }
 
 		        $wrapper.removeClass('loading');
-		        syncSelectsFromInputs();
+                if (options.classList.contains('filters-expanded')) {
+                    showFilters(false);
+                    toggle.focus({preventScroll: true});
+                    if (toggle.getBoundingClientRect().top < 0) {
+                        toggle.scrollIntoView({block: 'center'});
+                    }
+                }
 		    })
 		    .catch(function(err) {
 		        if (request.signal.aborted) return;
@@ -642,8 +702,6 @@ $colorBackground = static function ($key, array $value): string {
 		            return formatted + ' ₽';
 		        },
 		        onFinish: function (data) {
-		            $minField.val(data.from);
-		            $maxField.val(data.to);
 		            updatePriceButtonText(data.from, data.to); 
 		        }
 		    });
@@ -651,6 +709,9 @@ $colorBackground = static function ($key, array $value): string {
 		    /* Кнопка «Применить» */
 		    $priceSelect.on('click', '[data-price-apply]', function (e) {
 		        e.preventDefault();
+                var range = $rangeInput.data('ionRangeSlider').result;
+                $minField.val(range.from > priceMin ? range.from : '');
+                $maxField.val(range.to < priceMax ? range.to : '');
 		        updatePriceCircle();
 		        reload();
 		        $priceSelect.removeClass('open');

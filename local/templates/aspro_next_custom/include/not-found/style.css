@@ -23,19 +23,33 @@
     gap: var(--action-gap);
 }
 .not-found-search .button { margin-top: calc(var(--boxGap) - var(--action-gap)); }
-.not-found-search label {
+.not-found-field {
+    position: relative;
     display: flex;
     align-items: flex-end;
     gap: 12px;
     width: 100%;
     height: var(--field-height);
 }
-.not-found-search label svg { margin-bottom: 7px; }
+.not-found-field label { display: flex; margin-bottom: 7px; }
+.not-found-field input::-webkit-search-cancel-button { display: none; }
+.not-found-clear {
+    position: absolute;
+    right: 0;
+    bottom: 1px;
+    width: 32px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    color: var(--Black);
+    cursor: pointer;
+}
+.not-found-field input:placeholder-shown + .not-found-clear { display: none; }
 .not-found-search input {
     flex: 1;
     min-width: 0;
     height: 100%;
-    padding: 12px 0 4px;
+    padding: 12px 32px 4px 0;
     border: 0;
     border-bottom: 1px solid var(--Black);
     border-radius: 0;

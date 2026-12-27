@@ -24,10 +24,15 @@ $notFoundCards = array_slice($notFoundCards, 0, 3);
         <p class="body m">Попробуйте поискать по названию, поводу или цвету</p>
     </div>
     <form class="not-found-search" role="search" action="<?=SITE_DIR?>catalog/" method="get">
-        <label>
-            <svg width="16" height="16" aria-hidden="true"><use href="#icon-search"></use></svg>
-            <input class="body m" type="search" name="q" maxlength="100" required aria-label="Поиск по каталогу" placeholder="Что ищете?">
-        </label>
+        <div class="not-found-field">
+            <label for="not-found-query">
+                <svg width="16" height="16" aria-hidden="true"><use href="#icon-search"></use></svg>
+            </label>
+            <input id="not-found-query" class="body m" type="search" name="q" maxlength="100" required aria-label="Поиск по каталогу" placeholder="Что ищете?">
+            <button type="reset" class="not-found-clear" aria-label="Очистить поиск">
+                <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+            </button>
+        </div>
         <button class="button beige" type="submit">Искать в каталоге</button>
         <a class="not-found-back ui l" href="<?=SITE_DIR?>">
             <svg width="16" height="16" aria-hidden="true"><use href="#icon-arrs"></use></svg>
@@ -58,6 +63,9 @@ $notFoundCards = array_slice($notFoundCards, 0, 3);
 </div>
 <script>
 document.body.classList.remove('has-hero');
+document.querySelector('.not-found-search').addEventListener('reset', function () {
+    this.elements.q.focus();
+});
 document.querySelector('.not-found-back').addEventListener('click', function (event) {
     if (history.length > 1 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
         event.preventDefault();
