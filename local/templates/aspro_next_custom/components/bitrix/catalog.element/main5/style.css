@@ -1,3 +1,16 @@
+.section-soon .viewed-alt {
+    display: none;
+    pointer-events: none;
+}
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+    .section-soon .viewed-alt {
+        display: block;
+        opacity: 0;
+        transition: opacity .3s;
+    }
+    .section-soon .item:hover .viewed-alt { opacity: 1; }
+}
+
 .section-product .product-item .buy .more_text.body {
     display: block;
     margin-top: 24px;

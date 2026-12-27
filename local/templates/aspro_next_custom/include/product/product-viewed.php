@@ -42,11 +42,21 @@ $rs = \CIBlockElement::GetList(
     ['*']
 );
 
+$photos = array_fill_keys($viewedIds, []);
+CIBlockElement::GetPropertyValuesArray($photos, 18, ['ID' => $viewedIds], ['CODE' => ['MORE_PHOTO']]);
 $items = [];
 while ($ob = $rs->GetNextElement()) {
     $el = $ob->GetFields();
     $imgId = $el['PREVIEW_PICTURE'] ?: $el['DETAIL_PICTURE'];
     $img = $imgId ? \CFile::GetPath($imgId) : SITE_TEMPLATE_PATH . '/images/no_photo_medium.png';
+    $hover = '';
+    foreach ((array)($photos[$el['ID']]['MORE_PHOTO']['VALUE'] ?? []) as $photoId) {
+        if (!$photoId || (int)$photoId === (int)$imgId) continue;
+        $preview = CFile::ResizeImageGet((int)$photoId, ['width' => 600, 'height' => 600], BX_RESIZE_IMAGE_EXACT);
+        if (empty($preview['src'])) continue;
+        $hover = $preview['src'];
+        break;
+    }
 
     $price = 0;
     $opt = \CCatalogProduct::GetOptimalPrice($el['ID'], 1, [], 'N', [], SITE_ID);
@@ -68,6 +78,7 @@ while ($ob = $rs->GetNextElement()) {
         'NAME'       => typographQuotes($el['~NAME'] ?? $el['NAME']),
         'URL'        => $el['DETAIL_PAGE_URL'] ?: '#',
         'IMG'        => $img,
+        'IMG_HOVER'  => $hover,
         'PRICE_HTML' => $price > 0 ? \CCurrencyLang::CurrencyFormat($price, 'RUB') : '',
         'SECTION'    => $section ? [
             'NAME' => $section['NAME'],
@@ -107,6 +118,13 @@ if (!$ordered) return;
                                 <img src="<?=htmlspecialcharsbx($item['IMG'])?>"
                                      alt="<?=htmlspecialcharsbx($item['NAME'])?>"
                                      data-skip-moving="true">
+                                <?if ($item['IMG_HOVER']):?>
+                                    <picture class="viewed-alt fill">
+                                        <source media="(min-width: 1000px) and (hover: hover) and (pointer: fine)"
+                                                srcset="<?=htmlspecialcharsbx($item['IMG_HOVER'])?>">
+                                        <img src="<?=htmlspecialcharsbx($item['IMG'])?>" alt="" loading="lazy" data-skip-moving="true">
+                                    </picture>
+                                <?endif?>
                             </a>
                         </div>
                     </div>
